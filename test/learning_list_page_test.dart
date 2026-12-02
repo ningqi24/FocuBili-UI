@@ -84,6 +84,47 @@ void main() {
     FlutterSecureStorage.setMockInitialValues(<String, String>{});
   });
 
+  testWidgets('学习清单可新建学科分组并过滤到该分组', (WidgetTester tester) async {
+    final LearningListService service = await _learningListService();
+    await service.addVideo(_learningVideo());
+    await tester.pumpWidget(
+      MaterialApp(home: LearningListPage(learningListService: service)),
+    );
+    await tester.pumpAndSettle();
+
+    // 新建分组：打开编辑弹窗，填名称，创建。
+    await tester.tap(find.byKey(const Key('create-learning-folder')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('learning-folder-name')), '数学');
+    await tester.tap(find.byKey(const Key('save-learning-folder')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('learning-folder-all')), findsOneWidget);
+    expect(find.byKey(const Key('learning-folder-ungrouped')), findsOneWidget);
+    final state = await service.loadState();
+    expect(state.folders, hasLength(1));
+    expect(state.folders.single.name, '数学');
+
+    // 过滤到该分组：分组内暂无条目，任务卡片应隐藏。
+    await tester.tap(
+      find.byKey(Key('learning-folder-${state.folders.single.id}')),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(Key('learning-list-${_learningVideo().bvid}:2001')),
+      findsNothing,
+    );
+
+    // 回到全部学科后任务重新出现。
+    await tester.tap(find.byKey(const Key('learning-folder-all')));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(Key('learning-list-${_learningVideo().bvid}:2001')),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('学习清单页面可以切换未开始、学习中和已完成状态', (WidgetTester tester) async {
     final LearningListService service = await _learningListService();
     await service.addVideo(_learningVideo());
