@@ -1,30 +1,30 @@
-import 'services/app_behavior_preferences_service.dart';
-import 'services/media_cache_service.dart';
-import 'services/cache_lifecycle.dart';
-import 'services/image_resource_cache.dart';
-import 'features/splash/splash_screen.dart';
 import 'dart:async';
 import 'dart:ui';
 
+import 'package:desktop_webview_window/desktop_webview_window.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:desktop_webview_window/desktop_webview_window.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:window_manager/window_manager.dart';
 
 import 'app.dart';
+import 'core/layout/device_orientation_policy.dart';
 import 'core/theme/app_theme.dart';
-import 'platform/platform_services.dart';
+import 'features/splash/splash_screen.dart';
 import 'platform/app_platform.dart';
 import 'platform/platform_capabilities.dart';
-import 'services/problem_diagnostics_service.dart';
+import 'platform/platform_services.dart';
+import 'services/app_behavior_preferences_service.dart';
+import 'services/app_layout_preferences_service.dart';
 import 'services/apple_video_capabilities.dart';
+import 'services/cache_lifecycle.dart';
+import 'services/image_resource_cache.dart';
 import 'services/linux_focus_notification_service.dart';
 import 'services/linux_mini_player.dart';
+import 'services/media_cache_service.dart';
+import 'services/problem_diagnostics_service.dart';
 import 'services/subscription_service.dart';
-import 'services/app_layout_preferences_service.dart';
-import 'core/layout/device_orientation_policy.dart';
 
 /// 注册框架和 Dart 未捕获错误的最小诊断记录；只保存固定操作名与异常类型，绝不保存异常原文或堆栈。
 void _installProblemDiagnostics() {
