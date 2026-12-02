@@ -43,3 +43,6 @@ android/app/build/
 # 工具生成的截图与临时分享包不进版本库（设计稿已归档到 docs/design/）。
 .screenshots/
 .trae-html-share-packages/
+
+# flutter test --coverage 输出
+coverage/

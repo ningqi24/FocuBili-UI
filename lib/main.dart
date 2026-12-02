@@ -173,16 +173,30 @@ Future<void> _precacheAssetImage(String asset) {
   return completer.future;
 }
 
+/// 记录启动阶段可降级的失败；只保留固定操作名与异常类型，符合诊断最小化原则。
+void _recordStartupFailure(String operation, Object error) {
+  unawaited(
+    ProblemDiagnosticsService().recordUnexpectedError(
+      operation: operation,
+      errorType: error.runtimeType.toString(),
+    ),
+  );
+}
+
 /// 启动动画期间并行加载资源、预热缓存与订阅；全部完成后才显示主界面。
 Future<void> _warmUpStartup() async {
   // 提前读取底栏风格，主框架首帧直接渲染目标样式，避免先闪一下经典五格底栏。
   try {
     await AppBehaviorPreferencesService().loadLiquidGlassBottomBar();
-  } catch (_) {}
+  } catch (error) {
+    _recordStartupFailure('startup_load_bottom_bar_style', error);
+  }
   await _preloadStartupResources();
   try {
     await CacheLifecycle.initialize();
-  } catch (_) {}
+  } catch (error) {
+    _recordStartupFailure('startup_cache_lifecycle', error);
+  }
   unawaited(ImageResourceCache.cleanLegacyCache());
   unawaited(
     ImageResourceCache.instance.status().catchError(
@@ -191,17 +205,21 @@ Future<void> _warmUpStartup() async {
   );
   if (PlatformServices.current.capabilities.mediaCacheBackend ==
       MediaCacheBackendKind.windowsMediaKit) {
-    try {
-      await WindowsMediaCacheService().maintain();
-    } catch (_) {}
+    // 缓存维护不阻塞首帧：失败只记录诊断，不阻断启动。
+    unawaited(
+      WindowsMediaCacheService().maintain().catchError((Object error) {
+        _recordStartupFailure('startup_windows_media_cache_maintain', error);
+      }),
+    );
   }
   // Reconcile persisted opt-in after an upgrade/restart; disabled by default.
   try {
     await SubscriptionService.instance.initialize();
     await SubscriptionService.instance.reconcileBackgroundSchedule();
-  } catch (_) {
+  } catch (error) {
     // Subscription storage/scheduler failures must not prevent app startup.
     // The subscriptions page exposes its persisted/error status for retry.
+    _recordStartupFailure('startup_subscription_restore', error);
   }
 }
 
