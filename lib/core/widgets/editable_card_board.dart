@@ -543,6 +543,50 @@ class _EditableCardBoardState extends State<EditableCardBoard>
               1.0,
               (constraints.maxWidth - widget.spacing * (columns - 1)) / columns,
             );
+            // 分组标题作为独立整行穿插在卡片之间，连续同组只在首张卡片上方出现一次。
+            final children = <Widget>[];
+            String? previousSection;
+            for (final card in visible) {
+              final section = card.sectionTitle;
+              if (section != null &&
+                  section.isNotEmpty &&
+                  section != previousSection) {
+                children.add(
+                  SizedBox(
+                    key: ValueKey('dashboard-section-$section'),
+                    width: constraints.maxWidth,
+                    child: _BoardSectionLabel(section),
+                  ),
+                );
+              }
+              previousSection = section;
+              children.add(
+                SizedBox(
+                  key: ValueKey('dashboard-card-${card.id}'),
+                  width: card.fullWidth ? constraints.maxWidth : width,
+                  child: _DashboardCardPlacement(
+                    key: _cardKeys.putIfAbsent(card.id, () => GlobalKey()),
+                    boardKey: _boardKey,
+                    animate: _dragging != null,
+                    child: _EditableCardTile(
+                      key: ValueKey(card.id),
+                      card: card,
+                      editing: _editing,
+                      desktop: desktop,
+                      wiggle: _wiggle,
+                      dragging: _dragging == card.id,
+                      width: card.fullWidth ? constraints.maxWidth : width,
+                      onHide: () => _hide(card.id),
+                      onRemovalFinished: () => _finishHide(card.id, generation),
+                      onMove: (step) => _moveStep(card.id, step),
+                      onDragStarted: () => _startDrag(card.id),
+                      onDragUpdate: _updateDrag,
+                      onDragEnd: (_) => _stopDrag(),
+                    ),
+                  ),
+                ),
+              );
+            }
             return DragTarget<String>(
               onWillAcceptWithDetails: (details) =>
                   _editing && _layout.order.contains(details.data),
@@ -552,34 +596,7 @@ class _EditableCardBoardState extends State<EditableCardBoard>
                 key: _boardKey,
                 spacing: widget.spacing,
                 runSpacing: widget.spacing,
-                children: [
-                  for (final card in visible)
-                    SizedBox(
-                      key: ValueKey('dashboard-card-${card.id}'),
-                      width: card.fullWidth ? constraints.maxWidth : width,
-                      child: _DashboardCardPlacement(
-                        key: _cardKeys.putIfAbsent(card.id, () => GlobalKey()),
-                        boardKey: _boardKey,
-                        animate: _dragging != null,
-                        child: _EditableCardTile(
-                          key: ValueKey(card.id),
-                          card: card,
-                          editing: _editing,
-                          desktop: desktop,
-                          wiggle: _wiggle,
-                          dragging: _dragging == card.id,
-                          width: card.fullWidth ? constraints.maxWidth : width,
-                          onHide: () => _hide(card.id),
-                          onRemovalFinished: () =>
-                              _finishHide(card.id, generation),
-                          onMove: (step) => _moveStep(card.id, step),
-                          onDragStarted: () => _startDrag(card.id),
-                          onDragUpdate: _updateDrag,
-                          onDragEnd: (_) => _stopDrag(),
-                        ),
-                      ),
-                    ),
-                ],
+                children: children,
               ),
             );
           },
@@ -628,5 +645,26 @@ class _EditableCardBoardState extends State<EditableCardBoard>
     _edgeTimer?.cancel();
     _wiggle.dispose();
     super.dispose();
+  }
+}
+
+/// 独立整行的分组标题，与上下卡片留出间距，不再骑在卡片内部或贴边。
+class _BoardSectionLabel extends StatelessWidget {
+  const _BoardSectionLabel(this.title);
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 8, bottom: 2),
+      child: Text(
+        title,
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
   }
 }

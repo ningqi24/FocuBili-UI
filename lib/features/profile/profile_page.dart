@@ -597,8 +597,6 @@ class _ProfilePageState extends State<ProfilePage> {
             ),
           ),
         ),
-        // 分组标题紧贴账号卡下沿，标出下方“学习资产”入口分组。
-        const _SectionLabel('学习资产', padding: EdgeInsets.only(top: 12)),
       ],
     );
   }
@@ -610,6 +608,7 @@ class _ProfilePageState extends State<ProfilePage> {
         icon: Icons.history_rounded,
         title: '观看记录',
         id: 'watch-history',
+        sectionTitle: '学习资产',
         // 观看记录入口函数打开只保存在本机的视频观看历史页面。
         onTap: () => Navigator.of(context).pushNamed(AppRoutes.watchHistory),
       ),
@@ -660,7 +659,6 @@ class _ProfilePageState extends State<ProfilePage> {
         title: '我的收藏',
         id: 'favorites',
         sectionTitle: '内容与系统',
-        fullWidth: true,
         // 收藏入口函数打开真实收藏夹列表，具体会话错误由目标页面明确显示。
         onTap: () => _openFavoriteFolders(),
       ),
@@ -707,7 +705,8 @@ class _ProfilePageState extends State<ProfilePage> {
           title: tile.title,
           icon: tile.icon,
           required: tile.id == 'settings',
-          fullWidth: tile.fullWidth,
+          // 分组标题下沉到卡片定义，由统一编辑区域作为独立整行绘制。
+          sectionTitle: tile.sectionTitle,
           // 功能卡构建函数保留入口原有导航及更新提示。
           builder: (_) => tile,
         ),
@@ -788,7 +787,6 @@ class _ProfileTile extends StatelessWidget {
     required this.title,
     required this.onTap,
     this.showBadge = false,
-    this.fullWidth = false,
     this.sectionTitle,
   });
 
@@ -798,10 +796,7 @@ class _ProfileTile extends StatelessWidget {
   final VoidCallback onTap;
   final bool showBadge;
 
-  /// 是否独占整行；分组起始条目用它承载分组标题。
-  final bool fullWidth;
-
-  /// 分组标题，骑在本行卡片上沿标出所属分组。
+  /// 所属分组标题；由 EditableCardBoard 作为独立整行绘制，与卡片本体分离。
   final String? sectionTitle;
 
   /// 创建约 46 高的紧凑行：凹槽图标徽标、标题、更新圆点和尾部箭头。
@@ -862,39 +857,7 @@ class _ProfileTile extends StatelessWidget {
         ),
       ),
     );
-    final String? heading = sectionTitle;
-    if (heading == null) {
-      return row;
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        _SectionLabel(heading, padding: const EdgeInsets.only(bottom: 8)),
-        row,
-      ],
-    );
-  }
-}
-
-/// 中性灰分组标题，骑在分组第一张卡片盒上标出分组范围。
-class _SectionLabel extends StatelessWidget {
-  /// 创建可配置留白的分组标题。
-  const _SectionLabel(this.title, {this.padding = EdgeInsets.zero});
-
-  final String title;
-  final EdgeInsetsGeometry padding;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: padding,
-      child: Text(
-        title,
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-          color: Theme.of(context).colorScheme.onSurfaceVariant,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-    );
+    // 分组标题由 EditableCardBoard 作为独立整行绘制，这里只返回卡片本体。
+    return row;
   }
 }

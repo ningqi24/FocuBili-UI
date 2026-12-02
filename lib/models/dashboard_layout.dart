@@ -11,6 +11,7 @@ class DashboardCardDefinition {
     this.required = false,
     this.available = true,
     this.fullWidth = false,
+    this.sectionTitle,
   });
   final String id;
   final String title;
@@ -19,6 +20,10 @@ class DashboardCardDefinition {
   final bool required;
   final bool available;
   final bool fullWidth;
+
+  /// 卡片所属分组标题；连续且相同的分组只在其第一张卡片上方渲染一次，
+  /// 由 [EditableCardBoard] 作为独立整行绘制，与卡片本身分离。
+  final String? sectionTitle;
 }
 
 /// 完整布局保留暂不可用以及新旧版本未知的编号。
