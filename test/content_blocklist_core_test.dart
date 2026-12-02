@@ -46,7 +46,7 @@ void main() {
         '某UP',
       );
       expect(
-        () => const ContentBlockRule(
+        () => ContentBlockRule(
           ContentBlockKind.videoTitleKeyword,
           'x' * 101,
         ).validated(),
