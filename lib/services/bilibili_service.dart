@@ -3,7 +3,9 @@ import 'dart:io';
 
 import '../models/video_preview.dart';
 import '../models/user_search.dart';
+import 'bilibili_http_user_agent.dart';
 import 'bilibili_request_policy.dart';
+import 'http_user_agent_preferences.dart';
 import 'offline_video_service.dart';
 
 /// 定义可替换的 JSON 请求函数，方便测试时不用真的访问网络。
@@ -1000,13 +1002,18 @@ class BilibiliVideoInfoService
 
   /// 发出不带 Cookie 的 HTTPS GET 请求，并返回详情接口的 JSON 文本。
   static Future<String> _requestPublicJson(Uri uri) async {
+    // 仅允许的公开元数据路由读取本机自定义 UA，读取失败回退默认标识。
+    final String? custom = BilibiliHttpUserAgent.allowsMetadata(uri)
+        ? await const HttpUserAgentPreferences().forRequest()
+        : null;
     final HttpClient client = HttpClient();
     try {
       final HttpClientRequest request = await client.getUrl(uri);
+      if (custom != null) request.followRedirects = false;
       final Map<String, String> requestHeaders =
           BilibiliRequestPolicy.publicJsonHeaders(
             uri,
-            userAgent: _desktopUserAgent,
+            userAgent: custom ?? _desktopUserAgent,
           );
       for (final MapEntry<String, String> header in requestHeaders.entries) {
         request.headers.set(header.key, header.value);

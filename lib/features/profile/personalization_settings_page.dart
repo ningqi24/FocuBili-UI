@@ -22,6 +22,7 @@ import 'double_tap_regions_page.dart';
 import 'player_control_size_page.dart';
 import 'settings_search_section.dart';
 import 'data_transfer_page.dart';
+import 'http_user_agent_settings_page.dart';
 
 /// 可选择的主题强调色预设，供设置页以色块形式展示。
 const List<(String, int)> _themeColorOptions = <(String, int)>[
@@ -1231,6 +1232,18 @@ class _PersonalizationSettingsPageState
           secondary: const Icon(Icons.system_update_alt_rounded),
           title: const Text('启动时检查更新'),
           subtitle: const Text('每次启动从 GitHub Release 检查新的正式版本。'),
+        ),
+        ListTile(
+          key: const Key('open-http-user-agent-settings'),
+          leading: const Icon(Icons.http_rounded),
+          title: const Text('HTTP User-Agent'),
+          subtitle: const Text('普通网络请求的兼容标识 · 可恢复默认'),
+          trailing: const Icon(Icons.chevron_right_rounded),
+          onTap: () => Navigator.of(context).push<void>(
+            MaterialPageRoute(
+              builder: (_) => const HttpUserAgentSettingsPage(),
+            ),
+          ),
         ),
         ListTile(
           key: const Key('open-cache-management'),
