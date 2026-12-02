@@ -30,8 +30,12 @@ mixin _PlayerVideoCoordinator
       generation == _partSwitchGeneration &&
       (bvid == null || bvid == _activeVideo.bvid);
 
-  /// 更新当前正在展示的视频资料。
+  /// 当前正在展示的视频资料。
+  VideoPreview get _activeVideo;
   set _activeVideo(VideoPreview value);
+
+  /// 播放器持有的标签会话由页面状态提供。
+  PlayerTagSession get _tagSession;
 
   /// 更新当前正在播放的分 P。
   set _currentPart(VideoPart value);
@@ -506,7 +510,6 @@ mixin _PlayerVideoCoordinator
     }
     setState(() {
       _activeVideo = video;
-      _tagSession.bind(video);
       _currentPart = targetPart;
       _playbackSnapshot = _playbackSnapshot.copyWith(
         phase: PlaybackPhase.loading,

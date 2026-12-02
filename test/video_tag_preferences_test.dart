@@ -1,8 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:focubili/features/player/player_page.dart';
-import 'package:focubili/models/video_preview.dart';
 import 'package:focubili/services/video_tag_preferences.dart';
 
 /// 验证视频标签显示偏好的持久化与默认值（不依赖界面）。

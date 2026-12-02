@@ -220,7 +220,7 @@ class _PlayerPageState extends State<PlayerPage>
   late final AppPlatform _appPlatform;
   @override
   late final BilibiliService _bilibiliService;
-  late final PlayerTagSession _tagSession;
+  final PlayerTagSession _tagSession = PlayerTagSession();
   @override
   late final BilibiliPublicContentService _publicContentService;
   late final BilibiliInteractionService _interactionService;
@@ -230,8 +230,18 @@ class _PlayerPageState extends State<PlayerPage>
   late final VideoNoteService _videoNoteService;
   @override
   late final ProblemDiagnosticsService _problemDiagnosticsService;
+  late VideoPreview _activeVideoBacking;
+
+  /// 切换视频时同步把新视频绑定到标签会话，标签按需重新加载。
   @override
-  late VideoPreview _activeVideo;
+  VideoPreview get _activeVideo => _activeVideoBacking;
+
+  @override
+  set _activeVideo(VideoPreview value) {
+    _tagSession.bind(value);
+    _activeVideoBacking = value;
+  }
+
   @override
   late VideoPart _currentPart;
   BilibiliInteractionState _interactionState = const BilibiliInteractionState();
@@ -422,7 +432,7 @@ class _PlayerPageState extends State<PlayerPage>
     _deviceStatusService =
         widget.deviceStatusService ?? const NativeDeviceStatusService();
     _bilibiliService = widget.bilibiliService ?? BilibiliVideoInfoService();
-    _tagSession = PlayerTagSession()
+    _tagSession
       ..initialize(_bilibiliService)
       ..bind(_activeVideo);
     _publicContentService =
