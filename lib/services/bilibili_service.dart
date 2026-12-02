@@ -739,6 +739,7 @@ class BilibiliVideoInfoService
           thumbnailUrl: _normalizeThumbnailUrl(_readText(item['pic'], '')),
           publishedAt: _parseUnixTime(item['pubdate']),
           playCount: _readInteger(item['play']),
+          ownerMid: _readInteger(item['mid']),
           categoryId: int.tryParse('${item['typeid'] ?? ''}'),
           tags: _readText(item['tag'], '')
               .split(',')

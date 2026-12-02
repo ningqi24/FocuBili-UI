@@ -122,11 +122,15 @@ class VideoSearchResult {
     required this.episodeCountText,
     this.categoryId,
     this.tags = const [],
+    this.ownerMid = 0,
   });
 
   final String bvid;
   final String title;
   final String ownerName;
+
+  /// UP 主编号；用于本地黑名单按稳定 UID 屏蔽，匿名/缺失时为 0。
+  final int ownerMid;
   final Duration duration;
   final String thumbnailUrl;
   final DateTime? publishedAt;

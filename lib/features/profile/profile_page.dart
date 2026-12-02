@@ -15,6 +15,7 @@ import '../../services/focus_session_service.dart';
 import '../../services/learning_list_service.dart';
 import '../../services/video_note_service.dart';
 import '../learning/learning_list_page.dart';
+import 'content_blocklist_page.dart';
 import 'favorite_folders_page.dart';
 import 'app_favorite_folders_page.dart';
 import 'followed_creators_page.dart';
@@ -675,6 +676,15 @@ class _ProfilePageState extends State<ProfilePage> {
         id: 'subscription-updates',
         onTap: () => Navigator.of(context).push<void>(
           MaterialPageRoute(builder: (_) => const SubscriptionUpdatesPage()),
+        ),
+      ),
+      _ProfileTile(
+        icon: Icons.block_rounded,
+        title: '内容屏蔽',
+        id: 'content-blocklist',
+        // 内容屏蔽页管理本机 UP 主/视频/标签/标题关键词黑名单。
+        onTap: () => Navigator.of(context).push<void>(
+          MaterialPageRoute(builder: (_) => const ContentBlocklistPage()),
         ),
       ),
       _ProfileTile(

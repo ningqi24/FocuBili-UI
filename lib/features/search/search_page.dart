@@ -15,7 +15,10 @@ import '../../models/user_search.dart';
 import '../../models/learning_list_entry.dart';
 import '../../models/video_preview.dart';
 import '../../models/search_content_filter.dart';
+import '../../models/content_blocklist.dart';
 import '../../services/search_content_filter_service.dart';
+import '../../services/content_blocklist_service.dart';
+import 'content_block_actions.dart';
 import '../../services/bilibili_service.dart';
 import '../../services/learning_list_service.dart';
 import '../../services/problem_diagnostics_service.dart';
@@ -29,7 +32,12 @@ import 'search_video_row.dart';
 enum _SearchMode { videos, users }
 
 /// 标识视频结果“更多选项”菜单中可以执行的操作。
-enum _SearchResultMenuAction { toggleLearningList, selectParts }
+enum _SearchResultMenuAction {
+  toggleLearningList,
+  selectParts,
+  blockVideo,
+  blockCreator,
+}
 
 /// 保存搜索筛选面板中的内容分区编号和中文名称。
 class _SearchCategory {
@@ -110,6 +118,7 @@ class _SearchPageState extends State<SearchPage> {
   final SearchContentFilterService _contentFilterService =
       const SearchContentFilterService();
   SearchContentFilter _contentFilter = const SearchContentFilter();
+  ContentBlocklist _blocklist = const ContentBlocklist();
   late final Future<void> _contentFilterReady;
   Timer? _suggestionDebounce;
   VideoPreview? _directResult;
@@ -151,13 +160,26 @@ class _SearchPageState extends State<SearchPage> {
     _searchFocusNode.addListener(_handleSearchFocusChange);
     _loadSearchHistory();
     _contentFilterReady = _loadContentFilter();
+    unawaited(_loadBlocklist());
+    ContentBlocklistService.changes.addListener(_reloadBlocklist);
     unawaited(_loadLearningListMembership());
+  }
+
+  /// 读取本机内容屏蔽规则；规则页修改后通过 changes 通知增量刷新。
+  Future<void> _loadBlocklist() async {
+    final ContentBlocklist list = await const ContentBlocklistService().load();
+    if (mounted) setState(() => _blocklist = list);
+  }
+
+  void _reloadBlocklist() {
+    unawaited(_loadBlocklist());
   }
 
   /// 释放输入、焦点、滚动和候选词计时器，避免页面销毁后继续请求。
   @override
   void dispose() {
     _requestGeneration++;
+    ContentBlocklistService.changes.removeListener(_reloadBlocklist);
     _suggestionDebounce?.cancel();
     _resultScrollController
       ..removeListener(_handleResultScroll)
@@ -224,8 +246,13 @@ class _SearchPageState extends State<SearchPage> {
   }
 
   /// Preserves raw results so changing local rules never loses fetched content.
-  List<VideoSearchResult> get _visibleSearchResults =>
-      _searchResults.where(_contentFilter.includes).toList(growable: false);
+  /// 内容屏蔽规则在展示层过滤，切换规则无需重新请求。
+  List<VideoSearchResult> get _visibleSearchResults => _searchResults
+      .where(
+        (result) =>
+            _contentFilter.includes(result) && _blocklist.includes(result),
+      )
+      .toList(growable: false);
 
   /// Counts only learning-rule exclusions, not results rejected solely for popularity.
   int get _filteredLearningCount => _contentFilter.learningOnly
@@ -796,6 +823,26 @@ class _SearchPageState extends State<SearchPage> {
         }
         unawaited(_addVideoToLearningList(video));
         break;
+      case _SearchResultMenuAction.blockVideo:
+        if (!mounted) break;
+        unawaited(
+          ContentBlockActions.video(
+            context,
+            bvid: video.bvid,
+            title: video.title,
+          ),
+        );
+        break;
+      case _SearchResultMenuAction.blockCreator:
+        if (!mounted || video.ownerMid <= 0) break;
+        unawaited(
+          ContentBlockActions.creator(
+            context,
+            mid: video.ownerMid,
+            name: video.ownerName,
+          ),
+        );
+        break;
     }
   }
 
@@ -816,6 +863,26 @@ class _SearchPageState extends State<SearchPage> {
           return;
         }
         unawaited(_addSearchResultToLearningList(result));
+        break;
+      case _SearchResultMenuAction.blockVideo:
+        if (!mounted) break;
+        unawaited(
+          ContentBlockActions.video(
+            context,
+            bvid: result.bvid,
+            title: result.title,
+          ),
+        );
+        break;
+      case _SearchResultMenuAction.blockCreator:
+        if (!mounted || result.ownerMid <= 0) break;
+        unawaited(
+          ContentBlockActions.creator(
+            context,
+            mid: result.ownerMid,
+            name: result.ownerName,
+          ),
+        );
         break;
     }
   }
@@ -1786,12 +1853,18 @@ class _SearchPageState extends State<SearchPage> {
         text: _errorMessage!,
       );
     }
-    final VideoPreview? directResult = _directResult;
+    final VideoPreview? rawDirectResult = _directResult;
+    // 直接命中的 BV 也遵守内容屏蔽规则，命中时按无结果展示。
+    final VideoPreview? directResult =
+        (rawDirectResult != null && _blocklist.includesPreview(rawDirectResult))
+        ? rawDirectResult
+        : null;
     if (directResult != null) {
       final VideoSearchResult directRow = VideoSearchResult(
         bvid: directResult.bvid,
         title: directResult.title,
         ownerName: directResult.ownerName,
+        ownerMid: directResult.ownerMid,
         duration: directResult.duration,
         thumbnailUrl: directResult.thumbnailUrl,
         publishedAt: directResult.publishedAt,
@@ -2048,6 +2121,24 @@ class _SearchPageState extends State<SearchPage> {
                     title: Text(isInLearningList ? '取消加入学习清单' : '加入学习清单'),
                   ),
                 ),
+                const PopupMenuDivider(),
+                PopupMenuItem<_SearchResultMenuAction>(
+                  value: _SearchResultMenuAction.blockVideo,
+                  child: ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(Icons.visibility_off_outlined),
+                    title: Text('屏蔽此视频'),
+                  ),
+                ),
+                if (result.ownerMid > 0)
+                  PopupMenuItem<_SearchResultMenuAction>(
+                    value: _SearchResultMenuAction.blockCreator,
+                    child: ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(Icons.person_off_outlined),
+                      title: Text('屏蔽此 UP 主'),
+                    ),
+                  ),
               ],
           // 更多菜单函数执行加入或取消加入，并阻止卡片同时跳转。
           onSelected: (_SearchResultMenuAction action) {
