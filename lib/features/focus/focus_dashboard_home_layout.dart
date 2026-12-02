@@ -57,7 +57,7 @@ extension _FocusDashboardHomeLayout on _FocusDashboardState {
                       onTap: () =>
                           Navigator.of(context).pushNamed(AppRoutes.about),
                       child: Text(
-                        'Focubili-UIX',
+                        'FocuBili-UI',
                         style: theme.textTheme.headlineSmall?.copyWith(
                           fontWeight: FontWeight.w800,
                           color: textColor,

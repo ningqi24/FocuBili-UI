@@ -55,7 +55,7 @@ class VideoNoteShareService {
           XFile(output.path, mimeType: _mimeTypeFor(package.extension)),
         ],
         fileNameOverrides: <String>[package.fileName],
-        text: 'Focubili-UIX时间点笔记，共 ${package.noteCount} 条。',
+        text: 'FocuBili-UI时间点笔记，共 ${package.noteCount} 条。',
         sharePositionOrigin: sharePositionOrigin,
       ),
     );

@@ -39,7 +39,7 @@ class FocusDashboard extends StatefulWidget {
     this.onOpenSubscriptions,
     this.layoutService,
     this.subscriptionService,
-    this.appBarTitle = 'Focubili-UIX',
+    this.appBarTitle = 'FocuBili-UI',
   });
 
   final FocusTimerController controller;

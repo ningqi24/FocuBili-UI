@@ -43,7 +43,7 @@ class LinuxNotificationClient implements WindowsNotificationClient {
   Future<bool> initialize() async {
     final ready = await _plugin.initialize(
       settings: const InitializationSettings(
-        linux: LinuxInitializationSettings(defaultActionName: '打开Focubili-UIX'),
+        linux: LinuxInitializationSettings(defaultActionName: '打开FocuBili-UI'),
       ),
     );
     if (ready != true) return false;

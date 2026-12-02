@@ -205,10 +205,10 @@ Future<void> _warmUpStartup() async {
   }
 }
 
-/// 初始化 Flutter 绑定、系统栏样式，并启动Focubili-UIX应用。
+/// 初始化 Flutter 绑定、系统栏样式，并启动FocuBili-UI应用。
 Future<void> main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
-  // WebView2 子窗口进程只绘制插件标题栏，不重复初始化完整Focubili-UIX应用。
+  // WebView2 子窗口进程只绘制插件标题栏，不重复初始化完整FocuBili-UI应用。
   if (runWebViewTitleBarWidget(args)) {
     return;
   }

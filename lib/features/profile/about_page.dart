@@ -165,7 +165,7 @@ class _AboutPageState extends State<AboutPage> {
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      'Focubili-UIX',
+                      'FocuBili-UI',
                       style: Theme.of(context).textTheme.headlineSmall
                           ?.copyWith(fontWeight: FontWeight.w800),
                     ),
@@ -204,7 +204,7 @@ class _AboutPageState extends State<AboutPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text('github.com/ningqi24/FocuBili-UI'),
-                        Text('给Focubili-UIX点个star叭~'),
+                        Text('给FocuBili-UI点个star叭~'),
                       ],
                     ),
                     trailing: const Icon(Icons.open_in_new_rounded),
@@ -229,7 +229,7 @@ class _AboutPageState extends State<AboutPage> {
                     subtitle: const Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Focubili-UIX交流群 · 1055054828'),
+                        Text('FocuBili-UI交流群 · 1055054828'),
                         Text('进来反馈问题，提供建议，相互交流，或是请开发者喝杯奶茶？'),
                       ],
                     ),

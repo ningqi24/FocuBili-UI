@@ -42,7 +42,7 @@ enum _SettingsLevel {
   appearanceAndApplication,
 }
 
-/// 展示Focubili-UIX的个性化选项，并把播放器手势偏好保存在当前设备。
+/// 展示FocuBili-UI的个性化选项，并把播放器手势偏好保存在当前设备。
 class PersonalizationSettingsPage extends StatefulWidget {
   /// 创建个性化设置页；测试可注入内存服务替代真实设备存储。
   const PersonalizationSettingsPage({
@@ -386,7 +386,7 @@ class _PersonalizationSettingsPageState
           builder: (BuildContext dialogContext) => AlertDialog(
             title: const Text('Windows 系统专注需要手动启动'),
             content: const Text(
-              '微软把自动启动系统专注设为受限功能，Focubili-UIX当前没有对应授权。开启后，应用会在每次专注开始时提醒你前往 Windows“时钟”手动启动，不会再用注册表模拟开启。',
+              '微软把自动启动系统专注设为受限功能，FocuBili-UI当前没有对应授权。开启后，应用会在每次专注开始时提醒你前往 Windows“时钟”手动启动，不会再用注册表模拟开启。',
             ),
             actions: <Widget>[
               TextButton(
@@ -421,7 +421,7 @@ class _PersonalizationSettingsPageState
         builder: (BuildContext dialogContext) => AlertDialog(
           title: const Text('允许控制勿扰模式'),
           content: const Text(
-            '首次使用需要在 Android 的“勿扰模式访问权限”中允许Focubili-UIX。专注视频播放时开启勿扰，用户暂停时恢复；快进、快退产生的短暂缓冲不会反复切换。',
+            '首次使用需要在 Android 的“勿扰模式访问权限”中允许FocuBili-UI。专注视频播放时开启勿扰，用户暂停时恢复；快进、快退产生的短暂缓冲不会反复切换。',
           ),
           actions: <Widget>[
             TextButton(
@@ -1022,7 +1022,7 @@ class _PersonalizationSettingsPageState
                 : _setWindowsClipboardDetectionEnabled,
             secondary: const Icon(Icons.content_paste_search_rounded),
             title: const Text('检测剪贴板中的 B站链接'),
-            subtitle: const Text('仅在Focubili-UIX位于前台时检查；发现可播放视频后先询问，不会自动打开。'),
+            subtitle: const Text('仅在FocuBili-UI位于前台时检查；发现可播放视频后先询问，不会自动打开。'),
           ),
       ],
     );
@@ -1140,7 +1140,7 @@ class _PersonalizationSettingsPageState
                 ? Text(
                     _focusPreferences.enableDoNotDisturb
                         ? '已开启提醒；请在 Windows“时钟”中手动启动系统专注。'
-                        : '关闭后不再提醒；Focubili-UIX不会修改 Windows 的全局通知设置。',
+                        : '关闭后不再提醒；FocuBili-UI不会修改 Windows 的全局通知设置。',
                   )
                 : Text(
                     !_focusPreferences.enableDoNotDisturb
