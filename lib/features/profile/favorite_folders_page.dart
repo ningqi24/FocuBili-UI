@@ -264,6 +264,7 @@ class _FavoriteFoldersPageState extends State<FavoriteFoldersPage> {
             title: folder.title,
             count: folder.mediaCount,
             available: folder.isAvailable,
+            isPrivate: folder.isPrivate == true,
             coverUrl: folder.coverUrl.isNotEmpty
                 ? folder.coverUrl
                 : (_fallbackCoverUrls[folder.mediaId] ?? ''),

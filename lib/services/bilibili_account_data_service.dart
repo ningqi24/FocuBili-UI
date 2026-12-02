@@ -465,12 +465,20 @@ class BilibiliAccountDataService {
     if (item == null || mediaId == null) {
       return null;
     }
+    // 收藏夹 attr 的第 0 位独立表示私密状态；缺失或非法时不推断为私密。
+    final Object? rawAttr = item['attr'];
+    final int? attr = switch (rawAttr) {
+      int value => value,
+      String value => int.tryParse(value.trim(), radix: 10),
+      _ => null,
+    };
     return FavoriteFolder(
       mediaId: mediaId,
       title: _readText(item['title'], '未命名收藏夹'),
       coverUrl: _normalizeHttpsUrl(_readText(item['cover'], '')),
       mediaCount: _readNonNegativeInt(item['media_count']) ?? 0,
       isAvailable: (_readInteger(item['state'] ?? item['status']) ?? 0) >= 0,
+      isPrivate: attr == null || attr < 0 ? null : (attr & 1) != 0,
     );
   }
 

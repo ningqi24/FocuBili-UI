@@ -163,9 +163,42 @@ void main() {
     expect(result.items.single.mediaId, 1001);
     expect(result.items.single.coverUrl, 'https://i0.hdslb.com/folder.jpg');
     expect(result.items.single.isAvailable, isTrue);
+    // attr 的第 0 位为 1 表示私密收藏夹。
+    expect(result.items.single.isPrivate, isTrue);
     expect(api.endpoints.single.path, '/x/v3/fav/folder/created/list-all');
     expect(api.endpoints.single.queryParameters['up_mid'], '42');
     expect(api.receivedCookies, <String>['SESSDATA=test-session']);
+  });
+
+  test('收藏夹私密状态按 attr 第 0 位判定，缺失或非法为未知', () async {
+    final _FakeSessionProvider session = _FakeSessionProvider(
+      state: _activeSession(),
+    );
+    final _RecordingAccountDataApi api = _RecordingAccountDataApi(
+      (Uri _) async => _ok('''
+        {
+          "code": 0,
+          "data": {
+            "count": 3,
+            "list": [
+              {"id": 1, "title": "公开", "cover": "", "media_count": 1, "attr": 0},
+              {"id": 2, "title": "私密", "cover": "", "media_count": 1, "attr": 1},
+              {"id": 3, "title": "未知", "cover": "", "media_count": 1}
+            ]
+          }
+        }
+      '''),
+    );
+    final AccountDataPage<FavoriteFolder> result = await _service(
+      session,
+      api,
+    ).loadFavoriteFolders();
+    final byId = {
+      for (final folder in result.items) folder.mediaId: folder.isPrivate,
+    };
+    expect(byId[1], isFalse);
+    expect(byId[2], isTrue);
+    expect(byId[3], isNull);
   });
 
   /// 验证收藏内容请求按页传递参数、保留失效项并过滤没有 BV 号的非法项。

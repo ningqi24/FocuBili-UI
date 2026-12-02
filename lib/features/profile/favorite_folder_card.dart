@@ -1,4 +1,5 @@
 import 'package:focubili/features/common/app_network_image.dart';
+import 'package:focubili/features/common/favorite_folder_privacy_badge.dart';
 import 'package:flutter/material.dart';
 
 /// 为账号收藏与本机收藏提供同一套自适应封面、名称和数量布局。
@@ -10,6 +11,7 @@ class FavoriteFolderCard extends StatelessWidget {
     required this.count,
     this.coverUrl = '',
     this.available = true,
+    this.isPrivate = false,
     this.onTap,
     this.actions,
   });
@@ -17,6 +19,9 @@ class FavoriteFolderCard extends StatelessWidget {
   final int count;
   final String coverUrl;
   final bool available;
+
+  /// 明确私密的收藏夹在封面左上角叠加锁定徽标；未知/公开不显示。
+  final bool isPrivate;
   final VoidCallback? onTap;
   final Widget? actions;
 
@@ -68,6 +73,12 @@ class FavoriteFolderCard extends StatelessWidget {
                                 errorWidget: (context, _, error) =>
                                     _placeholder(context),
                               ),
+                        if (isPrivate)
+                          const Positioned(
+                            top: 4,
+                            left: 4,
+                            child: FavoriteFolderPrivacyBadge(),
+                          ),
                       ],
                     ),
                   ),
