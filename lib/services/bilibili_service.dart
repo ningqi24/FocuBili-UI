@@ -40,6 +40,12 @@ abstract interface class BilibiliService {
 }
 
 /// 定义独立的用户搜索能力，避免要求所有旧视频服务测试替身同步实现新方法。
+/// 可选：为单个明确选中的公开视频按需读取标签（搜索列表不得逐行调用）。
+abstract interface class BilibiliVideoTagSource {
+  /// 读取指定 BV 的公开标签；无效或失败返回空列表由调用方降级处理。
+  Future<List<String>> loadVideoTags(String bvid);
+}
+
 abstract interface class BilibiliUserSearchService {
   /// 按关键词和筛选条件读取一页公开用户资料。
   Future<UserSearchPage> searchUsers(
@@ -51,7 +57,10 @@ abstract interface class BilibiliUserSearchService {
 
 /// 使用公开视频详情接口查询标题、UP 主和时长，不读取或保存用户 Cookie。
 class BilibiliVideoInfoService
-    implements BilibiliService, BilibiliUserSearchService {
+    implements
+        BilibiliVideoTagSource,
+        BilibiliService,
+        BilibiliUserSearchService {
   /// 创建服务；测试可传入自定义请求函数，正式 App 默认使用 HTTPS 请求。
   BilibiliVideoInfoService({
     JsonRequest? requestJson,
@@ -152,6 +161,20 @@ class BilibiliVideoInfoService
       }
     }
     return List<String>.unmodifiable(tags);
+  }
+
+  /// 按需读取单个公开视频的标签（详情页展开按钮使用），无效 BV 或失败返回空。
+  @override
+  Future<List<String>> loadVideoTags(String bvid) async {
+    if (!_bvidPattern.hasMatch(bvid)) return const <String>[];
+    try {
+      final String responseText = await _requestJson(
+        Uri.https(_apiHost, _videoTagsPath, <String, String>{'bvid': bvid}),
+      );
+      return _parseVideoTags(responseText);
+    } catch (_) {
+      return const <String>[];
+    }
   }
 
   /// 请求关键词视频搜索接口，并把 HTML 标记和接口字段转换为轻量结果列表。

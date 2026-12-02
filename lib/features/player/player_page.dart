@@ -43,6 +43,7 @@ import '../../services/problem_diagnostics_service.dart';
 import '../../services/bilibili_public_content_service.dart';
 import '../../services/bilibili_interaction_service.dart';
 import '../../services/bilibili_service.dart';
+import '../../services/video_tag_preferences.dart';
 import '../../services/watch_history_service.dart';
 import '../../services/learning_list_service.dart';
 import '../../services/offline_video_service.dart';
@@ -103,6 +104,7 @@ part 'player_video_coordinator.dart';
 part 'player_controls_view.dart';
 part 'player_feedback_view.dart';
 part 'player_details_view.dart';
+part 'player_video_tags.dart';
 part 'player_local_library.dart';
 part 'player_collection_view.dart';
 part 'player_page_view.dart';
@@ -218,6 +220,7 @@ class _PlayerPageState extends State<PlayerPage>
   late final AppPlatform _appPlatform;
   @override
   late final BilibiliService _bilibiliService;
+  late final PlayerTagSession _tagSession;
   @override
   late final BilibiliPublicContentService _publicContentService;
   late final BilibiliInteractionService _interactionService;
@@ -419,6 +422,9 @@ class _PlayerPageState extends State<PlayerPage>
     _deviceStatusService =
         widget.deviceStatusService ?? const NativeDeviceStatusService();
     _bilibiliService = widget.bilibiliService ?? BilibiliVideoInfoService();
+    _tagSession = PlayerTagSession()
+      ..initialize(_bilibiliService)
+      ..bind(_activeVideo);
     _publicContentService =
         widget.publicContentService ?? BilibiliHttpPublicContentService();
     _interactionService =
@@ -513,6 +519,7 @@ class _PlayerPageState extends State<PlayerPage>
   /// 离开页面前取消重试状态、订阅和计时器，释放原生资源并恢复竖屏与系统栏。
   @override
   void dispose() {
+    _tagSession.dispose();
     CacheLifecycle.subtitles.removeListener(_clearSubtitlesForPart);
     OfflineVideoService.revision.removeListener(_refreshOfflinePartState);
     unawaited(_downloadCompletionSubscription?.cancel());

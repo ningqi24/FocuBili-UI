@@ -23,6 +23,7 @@ import 'player_control_size_page.dart';
 import 'settings_search_section.dart';
 import 'data_transfer_page.dart';
 import 'http_user_agent_settings_page.dart';
+import 'video_tag_setting.dart';
 
 /// 可选择的主题强调色预设，供设置页以色块形式展示。
 const List<(String, int)> _themeColorOptions = <(String, int)>[
@@ -1039,6 +1040,7 @@ class _PersonalizationSettingsPageState
       icon: Icons.play_circle_outline_rounded,
       title: '播放与专注',
       children: <Widget>[
+        const VideoTagSetting(key: Key('video-tag-mode')),
         _buildDefaultQualityTile(forWifi: true),
         _buildDefaultQualityTile(forWifi: false),
         SwitchListTile.adaptive(

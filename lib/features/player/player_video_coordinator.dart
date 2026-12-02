@@ -506,6 +506,7 @@ mixin _PlayerVideoCoordinator
     }
     setState(() {
       _activeVideo = video;
+      _tagSession.bind(video);
       _currentPart = targetPart;
       _playbackSnapshot = _playbackSnapshot.copyWith(
         phase: PlaybackPhase.loading,

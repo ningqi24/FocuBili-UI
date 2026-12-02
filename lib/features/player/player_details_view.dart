@@ -699,22 +699,9 @@ extension _PlayerDetailsView on _PlayerPageState {
           const SizedBox(height: 12),
           _buildExpandableDescription(),
         ],
-        if (_activeVideo.tags.isNotEmpty) ...<Widget>[
-          const SizedBox(height: 12),
-          Wrap(
-            key: const Key('video-tags'),
-            spacing: 8,
-            runSpacing: 6,
-            children: _activeVideo.tags
-                .map(
-                  (String tag) => Chip(
-                    visualDensity: VisualDensity.compact,
-                    label: Text(tag),
-                  ),
-                )
-                .toList(growable: false),
-          ),
-        ],
+        const SizedBox(height: 4),
+        // 标签按需加载：默认在偏好允许时展示“展开标签”，点击后再请求。
+        PlayerVideoTags(session: _tagSession),
       ],
     );
   }
