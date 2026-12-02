@@ -3,7 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:focubili/features/focus/focus_dashboard.dart';
+import 'package:focubili/features/focus/focus_page.dart';
 import 'package:focubili/features/focus/focus_timer_controller.dart';
+import 'package:focubili/features/focus/focus_timer_scope.dart';
 import 'package:focubili/services/subscription_service.dart';
 
 /// 注册首页专注台的第一版用户流程组件测试。
@@ -149,16 +151,28 @@ void main() {
     );
     addTearDown(controller.dispose);
     await controller.initialize();
+    // hero=true 是首页内嵌的专注台；hero=false 是独立“专注”一级页，
+    // 订阅入口现在由 FocusPage 的 AppBar 提供，因此需要完整页面骨架。
     for (final hero in [true, false]) {
       await tester.pumpWidget(
         MaterialApp(
-          home: FocusDashboard(
-            key: ValueKey(hero),
-            controller: controller,
-            onOpenVideo: () {},
-            onOpenStatistics: () {},
-            onOpenProfile: hero ? () {} : null,
-          ),
+          home: hero
+              ? FocusDashboard(
+                  key: const ValueKey(true),
+                  controller: controller,
+                  onOpenVideo: () {},
+                  onOpenStatistics: () {},
+                  onOpenProfile: () {},
+                )
+              : FocusTimerScope(
+                  controller: controller,
+                  child: FocusPage(
+                    onOpenVideo: () {},
+                    onOpenStatistics: () {},
+                    onOpenSubscriptions: () {},
+                    onOpenLearningList: () {},
+                  ),
+                ),
         ),
       );
       await tester.pumpAndSettle();

@@ -39,7 +39,6 @@ class FocusDashboard extends StatefulWidget {
     this.onOpenSubscriptions,
     this.layoutService,
     this.subscriptionService,
-    this.appBarTitle = 'FocuBili-UI',
   });
 
   final FocusTimerController controller;
@@ -66,9 +65,6 @@ class FocusDashboard extends StatefulWidget {
   /// 可注入的首页布局存储，业务服务和专注计时不受布局编辑影响。
   final DashboardLayoutService? layoutService;
   final SubscriptionService? subscriptionService;
-
-  /// 独立专注页大标题；首页模式不使用该值。
-  final String appBarTitle;
 
   /// 创建保存目标输入和预设时长选择的页面状态。
   @override
@@ -724,36 +720,11 @@ class _FocusDashboardState extends State<FocusDashboard> {
           return _buildHomeScreen(context);
         }
         final double floatingBarInset = FloatingBottomBarInset.of(context);
+        // 独立专注页的 AppBar 由外层 FocusPage 提供，与“我的”页保持一致；
+        // 这里只负责页面内容，避免重复的页头骨架。
         final Widget content = CustomScrollView(
           controller: _scrollController,
           slivers: <Widget>[
-            SliverAppBar.large(
-              title: Text(widget.appBarTitle),
-              actions: <Widget>[
-                _buildSubscriptionButton(),
-                if (widget.onOpenLearningList != null)
-                  IconButton(
-                    key: const Key('open-learning-list'),
-                    // 学习清单按钮函数由首页打开完整任务管理页面。
-                    onPressed: widget.onOpenLearningList,
-                    icon: const Icon(Icons.menu_book_rounded),
-                    tooltip: '学习清单',
-                  ),
-                IconButton(
-                  key: const Key('open-focus-statistics'),
-                  // 统计按钮函数打开本机专注看板与统一记录管理页。
-                  onPressed: widget.onOpenStatistics,
-                  icon: const Icon(Icons.insights_rounded),
-                  tooltip: '专注数据',
-                ),
-                IconButton(
-                  // 顶部打开视频函数直接切换到搜索页。
-                  onPressed: widget.onOpenVideo,
-                  icon: const Icon(Icons.search_rounded),
-                  tooltip: '打开视频',
-                ),
-              ],
-            ),
             _buildCardsSliver(context, activeSession, finishedSession),
           ],
         );
