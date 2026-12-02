@@ -152,6 +152,9 @@ void main() {
   });
 
   testWidgets('学习清单可搜索分P，已完成分P会自动移到列表末尾', (WidgetTester tester) async {
+    // 分组筛选头部占用额外高度，使用较高视口验证两个分P同时渲染及排序行为。
+    await tester.binding.setSurfaceSize(const Size(800, 1200));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     final LearningListService service = await _learningListService();
     final VideoPreview video = _multiPartLearningVideo();
     await service.addVideo(video, part: video.parts.first);
