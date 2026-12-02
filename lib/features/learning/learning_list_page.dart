@@ -45,6 +45,8 @@ class _LearningListPageState extends State<LearningListPage> {
   bool _reordering = false;
   String? _openingStableId;
   String? _updatingStableId;
+  bool _newestFirst = false;
+  bool _sortSaving = false;
 
   /// 初始化服务、搜索控制器并读取设备上已有的学习任务。
   @override
@@ -53,7 +55,7 @@ class _LearningListPageState extends State<LearningListPage> {
     _learningListService = widget.learningListService ?? LearningListService();
     _videoService = widget.videoService ?? BilibiliVideoInfoService();
     _searchController = TextEditingController();
-    unawaited(_reloadEntries());
+    unawaited(_reloadEntries(loadSort: true));
   }
 
   /// 页面销毁时释放搜索控制器，避免输入资源残留在内存中。
@@ -64,19 +66,43 @@ class _LearningListPageState extends State<LearningListPage> {
   }
 
   /// 重新读取本机任务；刷新期间保留旧列表，避免界面突然跳为空白。
-  Future<void> _reloadEntries() async {
+  Future<void> _reloadEntries({bool loadSort = false}) async {
     if (mounted) {
       setState(() => _loading = true);
     }
     final List<LearningListEntry> entries = await _learningListService
         .loadEntries();
+    final bool? newestFirst = loadSort
+        ? await _learningListService.loadNewestFirst().catchError(
+            (Object _) => false,
+          )
+        : null;
     if (!mounted) {
       return;
     }
     setState(() {
       if (!_learningListService.readFailed) _entries = entries;
+      if (newestFirst != null) _newestFirst = newestFirst;
       _loading = false;
     });
+  }
+
+  /// 切换“最近加入优先 / 手动顺序”；保存失败保留原排序并提示。
+  Future<void> _setNewestFirst(bool value) async {
+    if (_sortSaving || _reordering || value == _newestFirst) return;
+    setState(() => _sortSaving = true);
+    try {
+      await _learningListService.saveNewestFirst(value);
+      if (mounted) setState(() => _newestFirst = value);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('学习清单排序保存失败，请重试。')));
+      }
+    } finally {
+      if (mounted) setState(() => _sortSaving = false);
+    }
   }
 
   /// 打开 AppBar 内的搜索输入框，并让软键盘立即聚焦到学习清单关键词。
@@ -118,23 +144,33 @@ class _LearningListPageState extends State<LearningListPage> {
     return haystack.contains(_query);
   }
 
-  /// 返回搜索结果中的未完成任务；服务已保证其为用户手动设定的顺序。
-  List<LearningListEntry> get _activeEntries => _entries
-      .where(
-        (LearningListEntry entry) =>
-            entry.status != LearningListStatus.completed &&
-            _matchesQuery(entry),
-      )
-      .toList(growable: false);
+  /// 按当前排序模式返回已筛选任务；最近加入优先不改变磁盘上的手动顺序。
+  List<LearningListEntry> _visibleEntries({required bool completed}) {
+    final List<LearningListEntry> entries = _entries
+        .where(
+          (LearningListEntry entry) =>
+              (entry.status == LearningListStatus.completed) == completed &&
+              _matchesQuery(entry),
+        )
+        .toList(growable: false);
+    if (_newestFirst) {
+      entries.sort((LearningListEntry a, LearningListEntry b) {
+        final int newest = b.addedAt.compareTo(a.addedAt);
+        if (newest != 0) return newest;
+        final int manual = a.sortOrder.compareTo(b.sortOrder);
+        return manual == 0 ? a.stableId.compareTo(b.stableId) : manual;
+      });
+    }
+    return entries;
+  }
 
-  /// 返回搜索结果中的已完成任务；它们始终在页面底部独立分区显示。
-  List<LearningListEntry> get _completedEntries => _entries
-      .where(
-        (LearningListEntry entry) =>
-            entry.status == LearningListStatus.completed &&
-            _matchesQuery(entry),
-      )
-      .toList(growable: false);
+  /// 返回未完成任务；服务已保证手动顺序，最近加入优先时按加入时间重排。
+  List<LearningListEntry> get _activeEntries =>
+      _visibleEntries(completed: false);
+
+  /// 返回已完成任务；它们始终在页面底部独立分区显示。
+  List<LearningListEntry> get _completedEntries =>
+      _visibleEntries(completed: true);
 
   /// 查询任务视频详情并打开播放器，返回后刷新可能由播放器更新的学习进度。
   Future<void> _openEntry(LearningListEntry entry) async {
@@ -918,6 +954,27 @@ class _LearningListPageState extends State<LearningListPage> {
             onPressed: _searching ? _closeSearch : _openSearch,
             icon: Icon(_searching ? Icons.close_rounded : Icons.search_rounded),
             tooltip: _searching ? '关闭搜索' : '搜索学习清单',
+          ),
+          PopupMenuButton<bool>(
+            key: const Key('learning-list-sort-menu'),
+            tooltip: '学习清单排序：${_newestFirst ? '最近加入优先' : '手动顺序'}',
+            enabled: !_sortSaving && !_reordering,
+            icon: Icon(
+              _newestFirst ? Icons.sort_by_alpha_rounded : Icons.sort_rounded,
+            ),
+            onSelected: _setNewestFirst,
+            itemBuilder: (BuildContext context) => <PopupMenuEntry<bool>>[
+              CheckedPopupMenuItem<bool>(
+                value: false,
+                checked: !_newestFirst,
+                child: const Text('手动顺序'),
+              ),
+              CheckedPopupMenuItem<bool>(
+                value: true,
+                checked: _newestFirst,
+                child: const Text('最近加入优先'),
+              ),
+            ],
           ),
           IconButton(
             key: const Key('reload-learning-list'),

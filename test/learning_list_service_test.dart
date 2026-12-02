@@ -215,4 +215,14 @@ void main() {
     expect(await service.loadEntries(), isEmpty);
     expect(preferences.containsKey('focubili_learning_list_v1'), isFalse);
   });
+
+  test('最近加入优先开关默认关闭并可持久化', () async {
+    final SharedPreferences preferences = await SharedPreferences.getInstance();
+    final LearningListService service = _service(preferences);
+    expect(await service.loadNewestFirst(), isFalse);
+    await service.saveNewestFirst(true);
+    expect(await service.loadNewestFirst(), isTrue);
+    await service.saveNewestFirst(false);
+    expect(await service.loadNewestFirst(), isFalse);
+  });
 }

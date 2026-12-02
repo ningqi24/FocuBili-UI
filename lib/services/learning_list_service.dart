@@ -21,6 +21,7 @@ class LearningListService {
        _watchHistoryService = watchHistoryService ?? WatchHistoryService();
 
   static const String _storageKey = 'focubili_learning_list_v2';
+  static const String _newestFirstKey = 'focubili_learning_list_newest_first';
   static const String _legacyStorageKey = 'focubili_learning_list_v1';
 
   /// 限制本机最多保存的任务数，避免长期使用后偏好设置无限增长。
@@ -50,6 +51,23 @@ class LearningListService {
   }
 
   /// 读取合法任务，失败时标记 readFailed 并保留磁盘原数据。
+  /// 是否按最近加入优先排序；失败回退 false（手动顺序）。
+  Future<bool> loadNewestFirst() async =>
+      (await _preferencesLoader()).getBool(_newestFirstKey) ?? false;
+
+  /// 保存最近加入优先开关；写入失败抛出存储异常由界面提示。
+  Future<void> saveNewestFirst(bool value) => _serialized(() async {
+    final preferences = await _preferencesLoader();
+    try {
+      if (!await preferences.setBool(_newestFirstKey, value)) {
+        throw const LearningListStorageException();
+      }
+    } catch (_) {
+      await preferences.reload();
+      rethrow;
+    }
+  });
+
   Future<List<LearningListEntry>> loadEntries() =>
       _serialized(() async {
         try {
