@@ -111,7 +111,8 @@ void main() {
         danmakuCount: 0,
         episodeCountText: '',
       );
-      expect(list.includes(result), isTrue);
+      // includes() 的语义是“未被屏蔽、可以包含”，命中标题关键词时应返回 false。
+      expect(list.includes(result), isFalse);
     });
   });
 
