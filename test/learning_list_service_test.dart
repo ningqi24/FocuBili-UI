@@ -216,6 +216,83 @@ void main() {
     expect(preferences.containsKey('focubili_learning_list_v1'), isFalse);
   });
 
+  test('学科分组：创建/重命名/移动条目/删除退回未分组', () async {
+    final SharedPreferences preferences = await SharedPreferences.getInstance();
+    final LearningListService service = _service(preferences);
+    await service.addVideo(_video());
+    final String bvid = _video().bvid;
+
+    var state = await service.createFolder('数学');
+    expect(state.folders, hasLength(1));
+    final String folderId = state.folders.single.id;
+    expect(state.folders.single.name, '数学');
+
+    final List<LearningListEntry> entries = await service.loadEntries();
+    final String stableId = entries.first.stableId;
+    state = await service.moveEntries({stableId}, folderId);
+    expect(entries.where((e) => e.stableId == stableId), hasLength(1));
+    expect(
+      (await service.loadState()).entries
+          .firstWhere((e) => e.stableId == stableId)
+          .folderId,
+      folderId,
+    );
+
+    state = await service.renameFolder(folderId, '高等数学');
+    expect(state.folders.firstWhere((f) => f.id == folderId).name, '高等数学');
+
+    // 删除分组后条目退回未分组，任务本身保留
+    state = await service.deleteFolder(folderId);
+    expect(state.folders, isEmpty);
+    expect((await service.loadEntries()).length, 1);
+    expect(
+      (await service.loadState()).entries
+          .firstWhere((e) => e.stableId == stableId)
+          .folderId,
+      isNull,
+    );
+    expect(bvid, isNotEmpty);
+  });
+
+  test('学科分组：拒绝空名、超长与重名', () async {
+    final SharedPreferences preferences = await SharedPreferences.getInstance();
+    final LearningListService service = _service(preferences);
+    await service.createFolder('数学');
+    expect(() => service.createFolder('   '), throwsArgumentError);
+    expect(() => service.createFolder('x' * 31), throwsArgumentError);
+    expect(() => service.createFolder('数学'), throwsArgumentError);
+  });
+
+  test('旧版扁平数组自动迁移到带分组的 v3，条目保留', () async {
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'focubili_learning_list_v2': jsonEncode(<Object?>[
+        <String, Object>{
+          'bvid': 'BVkeep000001',
+          'title': '迁移任务',
+          'ownerName': 'UP',
+          'thumbnailUrl': '',
+          'partCid': 1,
+          'partPageNumber': 1,
+          'partTitle': '第一节',
+          'positionMs': 0,
+          'durationMs': 60000,
+          'status': 'notStarted',
+          'addedAt': '2026-07-26T00:00:00.000Z',
+          'updatedAt': '2026-07-26T00:00:00.000Z',
+        },
+      ]),
+    });
+    final SharedPreferences preferences = await SharedPreferences.getInstance();
+    final LearningListService service = _service(preferences);
+    final state = await service.loadState();
+    expect(state.entries, hasLength(1));
+    expect(state.folders, isEmpty);
+    // 迁移后写入的是带 schemaVersion 的对象而非数组
+    final String? raw = preferences.getString('focubili_learning_list_v2');
+    expect(raw, isNotNull);
+    expect(jsonDecode(raw!), isA<Map<String, dynamic>>());
+  });
+
   test('最近加入优先开关默认关闭并可持久化', () async {
     final SharedPreferences preferences = await SharedPreferences.getInstance();
     final LearningListService service = _service(preferences);
