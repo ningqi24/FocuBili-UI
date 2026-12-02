@@ -47,8 +47,16 @@ jobs:
       - name: Analyze Dart code
         run: flutter analyze --no-pub
 
-      - name: Run Flutter tests
-        run: flutter test --no-pub
+      - name: Run Flutter tests with coverage
+        run: flutter test --no-pub --coverage
+
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-lcov
+          path: coverage/lcov.info
+          retention-days: 14
+          if-no-files-found: warn
 
       - name: Check Beta publication tools without network or signing
         run: python3 -m unittest discover -s tool -p test_beta_release.py -v
