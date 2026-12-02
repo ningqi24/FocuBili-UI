@@ -230,17 +230,12 @@ class _PlayerPageState extends State<PlayerPage>
   late final VideoNoteService _videoNoteService;
   @override
   late final ProblemDiagnosticsService _problemDiagnosticsService;
-  late VideoPreview _activeVideoBacking;
-
-  /// 切换视频时同步把新视频绑定到标签会话，标签按需重新加载。
   @override
-  VideoPreview get _activeVideo => _activeVideoBacking;
+  late VideoPreview _activeVideo;
 
+  /// 视频切换后把新视频绑定到标签会话，标签按需重新加载。
   @override
-  set _activeVideo(VideoPreview value) {
-    _tagSession.bind(value);
-    _activeVideoBacking = value;
-  }
+  void _onActiveVideoChanged(VideoPreview video) => _tagSession.bind(video);
 
   @override
   late VideoPart _currentPart;

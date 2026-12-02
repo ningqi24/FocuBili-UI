@@ -30,12 +30,11 @@ mixin _PlayerVideoCoordinator
       generation == _partSwitchGeneration &&
       (bvid == null || bvid == _activeVideo.bvid);
 
-  /// 当前正在展示的视频资料。
-  VideoPreview get _activeVideo;
+  /// 更新当前正在展示的视频资料。
   set _activeVideo(VideoPreview value);
 
-  /// 播放器持有的标签会话由页面状态提供。
-  PlayerTagSession get _tagSession;
+  /// 视频资料被替换后的回调（例如重新绑定按需加载的标签会话）。
+  void _onActiveVideoChanged(VideoPreview video);
 
   /// 更新当前正在播放的分 P。
   set _currentPart(VideoPart value);
@@ -508,6 +507,7 @@ mixin _PlayerVideoCoordinator
     if (!mounted) {
       return;
     }
+    _onActiveVideoChanged(video);
     setState(() {
       _activeVideo = video;
       _currentPart = targetPart;
