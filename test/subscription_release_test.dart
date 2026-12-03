@@ -27,7 +27,7 @@ import 'subscription_background_test.dart' show AtomicSnapshots;
 import 'subscription_compact_ui_test.dart'
     show loadBetaReviewFonts, captureSubscriptionUi;
 import 'subscription_performance_probe_test.dart'
-    show CountingSnapshots, feedFixture;
+    show CountingSnapshots, feedFixture, feedFixtureClock;
 import 'subscription_service_test.dart' show Content, source, item;
 
 class BatchVideos implements BilibiliService {
@@ -139,8 +139,13 @@ void main() {
     'message order follows arrival dates even when a collection adds an old publication',
     () async {
       final data = fixture(2);
-      data['feed'][0]['publishedAt'] = DateTime(2010).toIso8601String();
-      data['feed'][1]['publishedAt'] = DateTime(2027).toIso8601String();
+      // 发布时间在 14 天保留窗口内，仅用于验证排序按到达时间。
+      data['feed'][0]['publishedAt'] = now
+          .subtract(const Duration(days: 10))
+          .toIso8601String();
+      data['feed'][1]['publishedAt'] = now
+          .add(const Duration(days: 1))
+          .toIso8601String();
       final store = AtomicSnapshots()..value = jsonEncode(data);
       final s = SubscriptionService(snapshotStore: store, clock: () => now);
       addTearDown(s.dispose);
@@ -292,7 +297,7 @@ void main() {
 
   test('bulk pause/resume is one persisted generation change', () async {
     final store = CountingSnapshots()..value = jsonEncode(fixture(1));
-    final s = SubscriptionService(snapshotStore: store);
+    final s = SubscriptionService(snapshotStore: store, clock: () => now);
     addTearDown(s.dispose);
     await s.initialize();
     final generation = s.notificationGeneration;
@@ -576,7 +581,7 @@ void main() {
     'batch learning saves selected tasks without changing reads and avoids duplicates',
     (tester) async {
       final store = AtomicSnapshots()..value = jsonEncode(fixture(2));
-      final s = SubscriptionService(snapshotStore: store);
+      final s = SubscriptionService(snapshotStore: store, clock: () => now);
       addTearDown(s.dispose);
       final learning = LearningListService();
       final videos = BatchVideos();
@@ -639,7 +644,7 @@ void main() {
     tester,
   ) async {
     final store = AtomicSnapshots()..value = jsonEncode(fixture(1));
-    final s = SubscriptionService(snapshotStore: store);
+    final s = SubscriptionService(snapshotStore: store, clock: () => now);
     addTearDown(s.dispose);
     await s.initialize();
     await tester.pumpWidget(

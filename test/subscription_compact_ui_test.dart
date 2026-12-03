@@ -19,7 +19,7 @@ import 'package:focubili/models/video_preview.dart';
 
 import 'subscription_service_test.dart' show Content;
 import 'subscription_performance_probe_test.dart'
-    show CountingSnapshots, feedFixture;
+    show CountingSnapshots, feedFixture, feedFixtureClock;
 import 'refactor_r3_feedback_test.dart' show video, FeedbackPlayback;
 
 class _Videos implements BilibiliService {
@@ -213,6 +213,7 @@ void main() {
       final service = SubscriptionService(
         snapshotStore: store,
         contentService: content,
+        clock: () => feedFixtureClock,
       );
       addTearDown(service.dispose);
       await service.initialize();
@@ -303,6 +304,7 @@ void main() {
       final service = SubscriptionService(
         snapshotStore: store,
         contentService: content,
+        clock: () => feedFixtureClock,
       );
       addTearDown(service.dispose);
       await service.initialize();

@@ -8,7 +8,8 @@ import 'package:focubili/services/subscription_service.dart';
 import 'package:focubili/services/subscription_history_store.dart';
 import 'package:focubili/services/bilibili_public_content_service.dart';
 import 'subscription_background_test.dart' show AtomicSnapshots;
-import 'subscription_performance_probe_test.dart' show feedFixture;
+import 'subscription_performance_probe_test.dart'
+    show feedFixture, feedFixtureClock;
 import 'support/subscription_public_pages.dart';
 
 class InterruptingHistory extends MemorySubscriptionHistoryStore {
@@ -113,7 +114,10 @@ void main() {
         ..value = jsonEncode(unknown)
         ..backup = raw;
       final original = store.value;
-      final service = SubscriptionService(snapshotStore: store);
+      final service = SubscriptionService(
+        snapshotStore: store,
+        clock: () => feedFixtureClock,
+      );
       addTearDown(service.dispose);
       await service.initialize();
       expect(service.storageError, isNotNull);
@@ -124,7 +128,10 @@ void main() {
         'creator:1': {'status': 'broken'},
       };
       store.value = jsonEncode(corrupt);
-      final recovered = SubscriptionService(snapshotStore: store);
+      final recovered = SubscriptionService(
+        snapshotStore: store,
+        clock: () => feedFixtureClock,
+      );
       addTearDown(recovered.dispose);
       await recovered.initialize();
       expect(recovered.feed.length, 2);
