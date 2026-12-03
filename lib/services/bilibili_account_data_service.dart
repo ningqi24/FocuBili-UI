@@ -132,6 +132,10 @@ class BilibiliAccountDataService {
   final BilibiliAccountSessionProvider _sessionProvider;
   final BilibiliAccountDataApi _api;
 
+  /// 返回当前已登录账号的 mid；未登录或会话未知时为 null。
+  Future<int?> currentAccountMid() async =>
+      (await _openReadSession()).account?.mid;
+
   /// 在同一个只读会话内完整读取远端关注分组及成员；任何失败都不返回半份资料。
   Future<FollowingGroupImport> loadFollowingGroups({
     bool verifyMemberPagination = false,
