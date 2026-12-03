@@ -95,11 +95,13 @@ void main() {
   });
 
   test('rejects invalid identity', () {
-    final doc = validDoc();
-    (doc['lastParts'] as List).first = <String, Object?>{
-      'bvid': 'not-a-bv',
-      'cid': 10,
-      'pageNumber': 1,
+    final doc = <String, Object?>{
+      'format': NativePlaybackProgressExport.format,
+      'version': 1,
+      'lastParts': <Object?>[
+        {'bvid': 'not-a-bv', 'cid': 10, 'pageNumber': 1},
+      ],
+      'parts': <Object?>[],
     };
     expect(
       () => NativePlaybackProgressExport.validate(doc),
