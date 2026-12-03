@@ -23,7 +23,17 @@ class SubtitleMemoryCache {
   final int capacityBytes;
   final usage = ValueNotifier<int>(0);
   final _entries =
-      <Object, ({SubtitleCueLoadResult value, int size, DateTime expires})>{};
+      <
+        Object,
+        ({
+          SubtitleCueLoadResult value,
+          int size,
+          DateTime expires,
+          String? bvid,
+          int? cid,
+          String? trackId,
+        })
+      >{};
 
   SubtitleCueLoadResult? get(Object key, DateTime now) {
     final entry = _entries.remove(key);
@@ -36,7 +46,14 @@ class SubtitleMemoryCache {
     return entry.value;
   }
 
-  void put(Object key, SubtitleCueLoadResult value, DateTime now) {
+  void put(
+    Object key,
+    SubtitleCueLoadResult value,
+    DateTime now, {
+    String? bvid,
+    int? cid,
+    String? trackId,
+  }) {
     final size = value.cues.fold<int>(
       0,
       (sum, cue) => sum + utf8.encode(cue.content).length + 16,
@@ -51,9 +68,35 @@ class SubtitleMemoryCache {
       value: value,
       size: size,
       expires: now.add(const Duration(minutes: 5)),
+      bvid: bvid,
+      cid: cid,
+      trackId: trackId,
     );
     usage.value += size;
   }
+
+  /// 只导出已解析的文本/时间戳与公开视频身份；会话令牌、账号修订号和
+  /// 临时 URL 都不离开缓存。
+  List<Map<String, Object?>> exportCues(DateTime now) => <Map<String, Object?>>[
+    for (final entry in _entries.values)
+      if (entry.expires.isAfter(now) &&
+          entry.bvid != null &&
+          entry.cid != null &&
+          entry.trackId != null)
+        <String, Object?>{
+          'bvid': entry.bvid,
+          'cid': entry.cid,
+          'trackId': entry.trackId,
+          'cues': <Map<String, Object?>>[
+            for (final cue in entry.value.cues)
+              <String, Object?>{
+                'fromMs': cue.from.inMilliseconds,
+                'toMs': cue.to.inMilliseconds,
+                'content': cue.content,
+              },
+          ],
+        },
+  ];
 
   void removeWhere(bool Function(Object) test) {
     for (final key in _entries.keys.where(test).toList()) {
@@ -179,7 +222,14 @@ class CachedPlayerOverlayService implements PlayerOverlayService {
         );
       }
       if (result.status == SubtitleLoadStatus.available) {
-        _cache.put(key, result, _clock());
+        _cache.put(
+          key,
+          result,
+          _clock(),
+          bvid: bvid,
+          cid: cid,
+          trackId: trackId,
+        );
         SubtitleDiagnosticLog.instance.record(
           bvid: bvid,
           cid: cid,

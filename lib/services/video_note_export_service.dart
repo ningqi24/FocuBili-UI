@@ -102,6 +102,52 @@ class VideoNoteExportService {
     );
   }
 
+  /// 在统一导出中同时写入 Markdown 和可回导 JSON，并共用一份截图。
+  /// 返回缺失（文件不存在或无法读取）的截图数量。
+  Future<int> addToUnifiedArchive(
+    Archive archive,
+    List<VideoNote> notes,
+  ) async {
+    if (notes.isEmpty) return 0;
+    final Map<String, Uint8List> images = <String, Uint8List>{};
+    final Map<String, String> imagePathsByNoteId = <String, String>{};
+    int missing = 0;
+    for (final VideoNote note in notes) {
+      final String? sourcePath = note.framePath;
+      if (sourcePath == null || sourcePath.trim().isEmpty) continue;
+      try {
+        final File file = File(sourcePath);
+        if (!await file.exists()) {
+          missing++;
+          continue;
+        }
+        final String extension = _safeImageExtension(sourcePath);
+        final String archivePath =
+            'notes/images/' + _safeName(note.id) + '.' + extension;
+        images[archivePath] = await file.readAsBytes();
+        imagePathsByNoteId[note.id] = archivePath;
+      } catch (_) {
+        missing++;
+      }
+    }
+    archive.add(
+      ArchiveFile.string(
+        'notes/focubili_notes.md',
+        _buildMarkdown(notes, imagePathsByNoteId),
+      ),
+    );
+    archive.add(
+      ArchiveFile.string(
+        'notes/focubili_notes.json',
+        _buildJson(notes, imagePathsByNoteId),
+      ),
+    );
+    for (final MapEntry<String, Uint8List> image in images.entries) {
+      archive.add(ArchiveFile.bytes(image.key, image.value));
+    }
+    return missing;
+  }
+
   /// 生成通用 Markdown，元数据使用普通列表，截图使用相对路径便于其他软件读取。
   String _buildMarkdown(
     List<VideoNote> notes,

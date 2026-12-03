@@ -268,6 +268,61 @@ class SubscriptionService extends ChangeNotifier {
     }
   }
 
+  /// 可移植的本机订阅快照：不含通知租约、认领集合或运行时状态。
+  /// 只读取已保存的数据，不发起任何网络请求。
+  Future<Map<String, Object?>> exportLocalData() async {
+    await initialize();
+    if (!_loaded) throw const SubscriptionStorageException();
+    // 历史批次只读已下载内容；任何缺失都视为快照不可导出。
+    final Map<String, Object?> history = <String, Object?>{};
+    for (final MapEntry<String, SubscriptionHistoryJob> entry
+        in _historyJobs.entries) {
+      final SubscriptionHistoryJob job = entry.value;
+      final Map<String, SubscriptionFeedItem> items =
+          <String, SubscriptionFeedItem>{};
+      for (int index = 0; index < job.batches; index++) {
+        final SubscriptionHistoryBatch? batch = await historyStorage.read(
+          job.id,
+          index,
+        );
+        if (batch == null) throw const SubscriptionStorageException();
+        for (final SubscriptionFeedItem item in batch.items) {
+          if (job.ids.contains(item.bvid)) {
+            items.putIfAbsent(item.bvid, () => item);
+          }
+        }
+      }
+      if (job.batches > 0 && !items.keys.toSet().containsAll(job.ids)) {
+        throw const SubscriptionStorageException();
+      }
+      history[entry.key] = items.values
+          .map((SubscriptionFeedItem item) => item.toJson())
+          .toList();
+    }
+    return <String, Object?>{
+      'format': 'focubili.subscriptions',
+      'version': 1,
+      'enabled': enabled,
+      'notificationsEnabled': notificationsEnabled,
+      'backgroundRefreshEnabled': backgroundRefreshEnabled,
+      'sources': <Map<String, Object?>>[
+        for (final SubscriptionSource source in _sources.values)
+          <String, Object?>{
+            'kind': source.kind.name,
+            'mid': source.mid,
+            'seasonId': source.seasonId,
+            'name': source.name,
+            'paused': source.paused,
+            'imageUrl': source.imageUrl,
+          },
+      ],
+      'feed': <Map<String, Object?>>[
+        for (final SubscriptionFeedItem item in _feed.values) item.toJson(),
+      ],
+      'history': history,
+    };
+  }
+
   Map<String, Object?> _json() => {
     'version': 2,
     'leaseOwner': _leaseOwner,
