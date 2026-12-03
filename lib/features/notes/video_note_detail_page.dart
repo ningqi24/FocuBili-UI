@@ -12,6 +12,7 @@ import '../../models/video_preview.dart';
 import '../../services/bilibili_service.dart';
 import '../../services/video_note_service.dart';
 import '../../services/video_note_share_service.dart';
+import 'video_note_body_editor.dart';
 import 'video_note_composer.dart';
 import 'video_note_frames_view.dart';
 import 'video_note_share_preview.dart';
@@ -457,21 +458,25 @@ class _VideoNoteDetailPageState extends State<VideoNoteDetailPage> {
           ),
         ),
         const Divider(height: 28),
-        TextField(
-          key: const Key('note-detail-body-field'),
+        // 正文编辑器在启用 Markdown 偏好时提供只读预览，否则仍是同一个输入框。
+        VideoNoteBodyEditor(
           controller: _bodyController,
-          enabled: !_saving,
-          minLines: 8,
-          maxLines: null,
-          maxLength: 6000,
-          style: theme.textTheme.bodyLarge?.copyWith(height: 1.55),
-          decoration: const InputDecoration(
-            hintText: '写下此刻的想法…',
-            filled: false,
-            border: InputBorder.none,
-            enabledBorder: InputBorder.none,
-            focusedBorder: InputBorder.none,
-            contentPadding: EdgeInsets.zero,
+          field: TextField(
+            key: const Key('note-detail-body-field'),
+            controller: _bodyController,
+            enabled: !_saving,
+            minLines: 8,
+            maxLines: null,
+            maxLength: 6000,
+            style: theme.textTheme.bodyLarge?.copyWith(height: 1.55),
+            decoration: const InputDecoration(
+              hintText: '写下此刻的想法…',
+              filled: false,
+              border: InputBorder.none,
+              enabledBorder: InputBorder.none,
+              focusedBorder: InputBorder.none,
+              contentPadding: EdgeInsets.zero,
+            ),
           ),
         ),
         if (includeFrame) _buildFrameSection(),

@@ -52,6 +52,8 @@ dependencies:
   # 使用 Flutter 官方中文 Material 文案，让日期、时间和系统选择器保持中文。
   flutter_localizations:
     sdk: flutter
+  # 笔记正文的 Markdown 预览与安全链接打开；与上游 v1.9.0 使用同一实现。
+  flutter_markdown_plus: ^1.0.12
   # iOS 26 液态玻璃底栏；真实着色器折射，Skia/Web 自动降级，Android 无原生代码。
   # 1.16.1 原包将 iOS 最低版本限制为 15.0；本地内置版本只下调部署目标到 13.0，
   # 以继续支持 iOS 13/14，原生代码和 Dart 实现保持不变。

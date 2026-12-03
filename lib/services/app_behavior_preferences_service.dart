@@ -21,6 +21,8 @@ class AppBehaviorPreferencesService {
       'app_behavior.watch_history_enabled';
   static const String _wbiSigningEnabledKey =
       'app_behavior.wbi_signing_enabled';
+  static const String _noteMarkdownEnabledKey =
+      'app_behavior.note_markdown_enabled';
 
   /// 液态玻璃底栏开关的存储键，主框架和设置页共用同一键读取当前风格。
   static const String liquidGlassBottomBarKey =
@@ -71,6 +73,14 @@ class AppBehaviorPreferencesService {
   /// 保存播放请求签名开关，写入失败时让设置页恢复原值。
   Future<bool> saveWbiSigningEnabled(bool enabled) =>
       _saveBool(_wbiSigningEnabledKey, enabled);
+
+  /// 已有笔记也默认按纯文本显示，直到用户主动启用 Markdown。
+  Future<bool> loadNoteMarkdownEnabled() =>
+      _loadBool(_noteMarkdownEnabledKey, defaultValue: false);
+
+  /// 只保存正文显示偏好，不改动任何笔记。
+  Future<bool> saveNoteMarkdownEnabled(bool enabled) =>
+      _saveBool(_noteMarkdownEnabledKey, enabled);
 
   /// 读取底栏风格开关；没有旧配置或读取失败时默认启用液态玻璃底栏。
   Future<bool> loadLiquidGlassBottomBar() async {
