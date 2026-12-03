@@ -6,7 +6,9 @@ import '../../core/layout/adaptive_page_frame.dart';
 import '../../core/layout/adaptive_two_column_list.dart';
 import '../../models/account_collection.dart';
 import '../../services/bilibili_account_data_service.dart';
+import '../../services/bilibili_interaction_service.dart';
 import '../../services/bilibili_service.dart';
+import 'favorite_folder_edit_dialog.dart';
 import 'favorite_videos_page.dart';
 import 'favorite_folder_card.dart';
 
@@ -17,6 +19,7 @@ class FavoriteFoldersPage extends StatefulWidget {
     super.key,
     this.accountDataService,
     this.bilibiliService,
+    this.interactionService,
   });
 
   /// 可选的账号数据服务，未传入时复用当前 WebView 会话的默认服务。
@@ -24,6 +27,9 @@ class FavoriteFoldersPage extends StatefulWidget {
 
   /// 可选的公开视频详情服务，会传给收藏内容页用于打开可播放视频。
   final BilibiliService? bilibiliService;
+
+  /// 可选的互动服务，用于编辑自己创建的收藏夹名称与可见性。
+  final BilibiliInteractionService? interactionService;
 
   /// 创建管理收藏夹首次读取、刷新、状态和页面跳转的状态对象。
   @override
@@ -34,6 +40,8 @@ class FavoriteFoldersPage extends StatefulWidget {
 class _FavoriteFoldersPageState extends State<FavoriteFoldersPage> {
   late final BilibiliAccountDataService _accountDataService;
   late final BilibiliService _bilibiliService;
+  late final BilibiliInteractionService _interactionService;
+  int? _accountMid;
   final TextEditingController _searchController = TextEditingController();
   final Map<int, String> _fallbackCoverUrls = <int, String>{};
   AccountDataPage<FavoriteFolder>? _page;
@@ -47,7 +55,10 @@ class _FavoriteFoldersPageState extends State<FavoriteFoldersPage> {
     _accountDataService =
         widget.accountDataService ?? BilibiliAccountDataService();
     _bilibiliService = widget.bilibiliService ?? BilibiliVideoInfoService();
+    _interactionService =
+        widget.interactionService ?? BilibiliInteractionService();
     unawaited(_loadFolders());
+    unawaited(_loadAccountMid());
   }
 
   /// 释放收藏夹搜索输入控制器。
@@ -123,6 +134,37 @@ class _FavoriteFoldersPageState extends State<FavoriteFoldersPage> {
           }
         }
       });
+    }
+  }
+
+  /// 读取当前账号 mid，用于拒绝编辑他人或过期账号的收藏夹。
+  Future<void> _loadAccountMid() async {
+    try {
+      final int? mid = await _accountDataService.currentAccountMid();
+      if (mounted) setState(() => _accountMid = mid);
+    } catch (_) {
+      // 读取失败时保持为空，编辑入口不可用。
+    }
+  }
+
+  /// 编辑自己创建的收藏夹名称与可见性；成功后刷新列表。
+  Future<void> _editFolder(FavoriteFolder folder) async {
+    final int? mid = _accountMid;
+    if (mid == null || mid <= 0) {
+      _showMessage('请先登录后再编辑收藏夹。');
+      return;
+    }
+    final bool stillCurrent = mounted;
+    final FavoriteFolderEditable? updated = await showFavoriteFolderEditDialog(
+      context,
+      service: _interactionService,
+      mediaId: folder.mediaId,
+      ownerMid: mid,
+      isCurrent: () => mounted && stillCurrent,
+    );
+    if (updated != null && mounted) {
+      _showMessage('收藏夹已更新。');
+      await _loadFolders();
     }
   }
 
@@ -269,6 +311,21 @@ class _FavoriteFoldersPageState extends State<FavoriteFoldersPage> {
                 ? folder.coverUrl
                 : (_fallbackCoverUrls[folder.mediaId] ?? ''),
             onTap: () => _openFolder(folder),
+            actions: (_accountMid ?? 0) > 0
+                ? PopupMenuButton<String>(
+                    key: Key('favorite-folder-menu-${folder.mediaId}'),
+                    tooltip: '更多操作',
+                    onSelected: (value) {
+                      if (value == 'edit') _editFolder(folder);
+                    },
+                    itemBuilder: (_) => <PopupMenuEntry<String>>[
+                      PopupMenuItem<String>(
+                        value: 'edit',
+                        child: Text('编辑名称与可见性'),
+                      ),
+                    ],
+                  )
+                : null,
           );
         },
       ),
