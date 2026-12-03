@@ -64,7 +64,9 @@ class SubscriptionService extends ChangeNotifier {
   static const storageKey = 'focubili_subscriptions_v1';
   static const backupKey = '${storageKey}_backup';
   static const displayLimit = 500;
-  static const readRetention = Duration(days: 7);
+
+  /// 订阅条目按“内容时间”（发布时间早于发现时间时取发布时间）保留 14 天。
+  static const feedRetention = Duration(days: 14);
   final AppPlatform _platform;
   final NativeSubscriptionScheduler? _nativeScheduler;
   final BilibiliPublicContentService content;
@@ -144,18 +146,32 @@ class SubscriptionService extends ChangeNotifier {
     _unreadCount = null;
   }
 
+  /// 内容时间：已知发布时间早于发现时间时取发布时间，否则取发现时间。
+  DateTime _contentTime(SubscriptionFeedItem item) {
+    final DateTime? published = item.publishedAt;
+    return published != null && published.isBefore(item.discoveredAt)
+        ? published
+        : item.discoveredAt;
+  }
+
+  /// 条目是否已超出 14 天保留窗口（严格早于截止时间才算过期）。
+  bool _expired(SubscriptionFeedItem item, DateTime now) =>
+      _contentTime(item).isBefore(now.subtract(feedRetention));
+
   List<SubscriptionSource> get sources => List.unmodifiable(_sources.values);
   List<SubscriptionFeedItem> get feed => _feedView ??= List.unmodifiable(
-    _feed.values.toList()..sort((a, b) {
-      if ((a.readAt == null) != (b.readAt == null)) {
-        return a.readAt == null ? -1 : 1;
-      }
-      final date = b.discoveredAt.compareTo(a.discoveredAt);
-      return date != 0 ? date : a.bvid.compareTo(b.bvid);
-    }),
+    _feed.values.where((item) => !_expired(item, _clock())).toList()
+      ..sort((a, b) {
+        if ((a.readAt == null) != (b.readAt == null)) {
+          return a.readAt == null ? -1 : 1;
+        }
+        final date = b.discoveredAt.compareTo(a.discoveredAt);
+        return date != 0 ? date : a.bvid.compareTo(b.bvid);
+      }),
   );
-  int get unreadCount =>
-      _unreadCount ??= _feed.values.where((e) => e.readAt == null).length;
+  int get unreadCount => _unreadCount ??= _feed.values
+      .where((e) => e.readAt == null && !_expired(e, _clock()))
+      .length;
   SourceCheckpoint? checkpoint(String key) => _checkpoints[key];
   bool Function()? suppressNotifications;
   Future<bool> Function(int count)? notifySummary;
@@ -234,15 +250,13 @@ class SubscriptionService extends ChangeNotifier {
       }
       _loaded = true;
       await _nativeScheduler?.initialize(runBackgroundCheck);
-      final cutoff = _clock().subtract(readRetention);
-      if (_feed.values.any(
-        (item) => item.readAt != null && !item.readAt!.isAfter(cutoff),
-      )) {
-        await clearExpiredRead();
+      final now = _clock();
+      if (_feed.values.any((item) => _expired(item, now))) {
+        await clearExpiredFeed();
       }
       if (!_disposed && !AppPlatformDetector.isFlutterTest) {
         _retentionTimer ??= Timer.periodic(const Duration(hours: 1), (_) {
-          unawaited(clearExpiredRead().catchError((Object _) {}));
+          unawaited(clearExpiredFeed().catchError((Object _) {}));
         });
       }
       _schedule();
@@ -352,7 +366,7 @@ class SubscriptionService extends ChangeNotifier {
           // An action may partially change memory before failing. Force rollback
           // and every CAS replay to restore a fresh authoritative snapshot.
           _snapshotText = null;
-          _pruneExpiredRead();
+          _pruneExpiredFeed();
           return await action();
         } catch (error) {
           actionFailure = error;
@@ -695,21 +709,27 @@ class SubscriptionService extends ChangeNotifier {
     _invalidateFeed();
   });
 
-  void _pruneExpiredRead() {
-    final cutoff = _clock().subtract(readRetention);
-    final expired = _feed.values
-        .where((item) => item.readAt != null && !item.readAt!.isAfter(cutoff))
+  /// 删除内容时间超出 14 天保留窗口的条目；已读与否不影响判断。
+  void _pruneExpiredFeed() {
+    final DateTime now = _clock();
+    final List<String> expired = _feed.values
+        .where((item) => _expired(item, now))
         .map((e) => e.bvid)
         .toList();
     if (expired.isEmpty) return;
-    for (final bvid in expired) {
+    // 保留去重/已提示记录，避免旧条目被重新发现后再次弹出通知。
+    _announced.addAll(expired);
+    _notificationClaims.addAll(expired);
+    for (final String bvid in expired) {
       _feed.remove(bvid);
     }
-    // Keep announced/seen and learning/history records: old items must not reappear.
     _invalidateFeed();
   }
 
-  Future<void> clearExpiredRead() => _mutate(_pruneExpiredRead);
+  Future<void> clearExpiredFeed() => _mutate(_pruneExpiredFeed);
+
+  /// 兼容旧调用点；现在等同于按内容龄清理。
+  Future<void> clearExpiredRead() => clearExpiredFeed();
 
   void setForeground(bool value) {
     _foreground = value;

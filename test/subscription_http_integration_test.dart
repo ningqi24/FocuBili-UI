@@ -235,8 +235,9 @@ void main() {
         (jsonDecode(store.value!) as Map)['notificationClaims'],
         hasLength(1000),
       );
-      now = now.add(const Duration(days: 8));
-      await service.clearExpiredRead();
+      // 超出 14 天内容龄后清理会删除条目，但已提示/已认领记录保留，不再重复通知。
+      now = now.add(const Duration(days: 15));
+      await service.clearExpiredFeed();
       await service.refresh(manual: true);
       expect(notifications, hasLength(999));
     },

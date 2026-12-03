@@ -59,41 +59,60 @@ void main() {
           as Map<String, dynamic>;
 
   test(
-    'startup and periodic cleanup use readAt exact seven-day boundary, preserving dedupe',
+    'cleanup keeps content up to exactly fourteen days by content time',
     () async {
       var time = now;
       final data = fixture(5);
       final feed = data['feed'] as List;
-      feed[0]['readAt'] = now
-          .subtract(const Duration(days: 7))
+      // feed[0]：恰好 14 天前发布（边界，应保留）
+      feed[0]['discoveredAt'] = now.toIso8601String();
+      feed[0]['publishedAt'] = now
+          .subtract(const Duration(days: 14))
           .toIso8601String();
-      feed[1]['readAt'] = now
-          .subtract(const Duration(days: 7, seconds: 1))
+      // feed[1]：14 天零 1 秒前发布（应过期）
+      feed[1]['discoveredAt'] = now.toIso8601String();
+      feed[1]['publishedAt'] = now
+          .subtract(const Duration(days: 14, seconds: 1))
           .toIso8601String();
-      feed[2]['readAt'] = now
-          .subtract(
-            const Duration(days: 6, hours: 23, minutes: 59, seconds: 59),
-          )
+      // feed[2]：无发布时间，发现于恰好 14 天前（边界，应保留）
+      feed[2]['discoveredAt'] = now
+          .subtract(const Duration(days: 14))
           .toIso8601String();
-      feed[3]['readAt'] = null;
-      feed[4]['readAt'] = now.add(const Duration(days: 1)).toIso8601String();
+      feed[2]['publishedAt'] = null;
+      // feed[3]：全新未读（应保留）
+      feed[3]['discoveredAt'] = now.toIso8601String();
+      feed[3]['publishedAt'] = null;
+      // feed[4]：未来发布时间，内容时间退化为发现时间（应保留）
+      feed[4]['discoveredAt'] = now.toIso8601String();
+      feed[4]['publishedAt'] = now
+          .add(const Duration(days: 1))
+          .toIso8601String();
       data['announced'] = [for (var i = 0; i < 5; i++) 'fixture$i'];
       final store = AtomicSnapshots()..value = jsonEncode(data);
       final s = SubscriptionService(snapshotStore: store, clock: () => time);
       addTearDown(s.dispose);
       await s.initialize();
-      expect(s.feed.map((e) => e.bvid), ['fixture3', 'fixture2', 'fixture4']);
+      // 只应保留 0/2/3/4；1 已按 14 天内容龄清理。
+      expect(s.feed.map((e) => e.bvid).toSet(), {
+        'fixture0',
+        'fixture2',
+        'fixture3',
+        'fixture4',
+      });
+      // 已提示记录仍保留，避免旧条目重弹。
       expect((jsonDecode(store.value!) as Map)['announced'], hasLength(5));
-      time = now.add(const Duration(seconds: 1));
-      await s.clearExpiredRead();
-      expect(s.feed.map((e) => e.bvid), ['fixture3', 'fixture4']);
       final restarted = SubscriptionService(
         snapshotStore: store,
         clock: () => time,
       );
       addTearDown(restarted.dispose);
       await restarted.initialize();
-      expect(restarted.feed.map((e) => e.bvid), ['fixture3', 'fixture4']);
+      expect(restarted.feed.map((e) => e.bvid).toSet(), {
+        'fixture0',
+        'fixture2',
+        'fixture3',
+        'fixture4',
+      });
     },
   );
 
