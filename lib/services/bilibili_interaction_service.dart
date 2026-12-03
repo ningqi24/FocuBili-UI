@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'app_behavior_preferences_service.dart';
 import 'bilibili_auth_service.dart';
+import 'cache_lifecycle.dart';
 
 /// 保存一次 B 站互动接口的 HTTP 状态和 JSON 正文，测试时可替换真实网络。
 class BilibiliInteractionResponse {
@@ -107,6 +108,19 @@ class BilibiliFavoriteFolder {
   final int mediaCount;
   final bool containsVideo;
 }
+
+/// 收藏夹编辑器只允许修改的元数据。
+typedef FavoriteFolderEditable = ({
+  String title,
+  bool isPrivate,
+  bool canRename,
+});
+
+typedef _FavoriteFolderEditSnapshot = ({
+  FavoriteFolderEditable editable,
+  String intro,
+  String cover,
+});
 
 /// 表示互动请求失败；消息不包含 Cookie、账号或请求正文。
 class BilibiliInteractionException implements Exception {
@@ -342,6 +356,144 @@ class BilibiliInteractionService {
     }
     return BilibiliFavoriteFolder(mediaId: mediaId, title: normalizedTitle);
   }
+
+  /// 读取收藏夹权威元数据，供编辑器确认可改名与当前可见性。
+  Future<FavoriteFolderEditable> loadFavoriteFolderForEdit({
+    required int mediaId,
+    required int expectedMid,
+    required bool Function() isCurrent,
+  }) async {
+    final _InteractionSession session = await _openFolderEditorSession(
+      mediaId,
+      expectedMid,
+      isCurrent,
+    );
+    return (await _readFolderForEdit(mediaId, session, isCurrent)).editable;
+  }
+
+  /// 只应用用户显式修改：先重读服务端元数据，避免覆盖已变化的简介/封面或过期可见性。
+  Future<FavoriteFolderEditable> editFavoriteFolder({
+    required int mediaId,
+    required int expectedMid,
+    required FavoriteFolderEditable original,
+    required String title,
+    required bool isPrivate,
+    required bool Function() isCurrent,
+  }) async {
+    final String normalizedTitle = title.trim();
+    if (normalizedTitle.isEmpty ||
+        (title != original.title && normalizedTitle.runes.length > 20)) {
+      throw const BilibiliInteractionException('收藏夹名称须为 1 至 20 个字符。');
+    }
+    final _InteractionSession session = await _openFolderEditorSession(
+      mediaId,
+      expectedMid,
+      isCurrent,
+    );
+    final _FavoriteFolderEditSnapshot latest = await _readFolderForEdit(
+      mediaId,
+      session,
+      isCurrent,
+    );
+    if (latest.editable != original) {
+      throw const BilibiliInteractionException('收藏夹已在别处更改，请关闭后重新打开。');
+    }
+    if (!latest.editable.canRename && title != original.title) {
+      throw const BilibiliInteractionException('B 站默认收藏夹不支持改名。');
+    }
+    final FavoriteFolderEditable updated = (
+      canRename: latest.editable.canRename,
+      title: title == original.title ? original.title : normalizedTitle,
+      isPrivate: isPrivate,
+    );
+    if (updated == original) return original;
+    await _postData(
+      Uri.https(_apiHost, '/x/v3/fav/folder/edit'),
+      session,
+      <String, String>{
+        'media_id': '$mediaId',
+        'title': updated.title,
+        'privacy': isPrivate ? '1' : '0',
+        'intro': latest.intro,
+        'cover': latest.cover,
+      },
+    );
+    if (!isCurrent() || !_matchesCurrentScope(session)) {
+      throw _staleSession;
+    }
+    return updated;
+  }
+
+  /// 打开收藏夹编辑器会话：只读保护、账号身份与可见性都必须一致。
+  Future<_InteractionSession> _openFolderEditorSession(
+    int mediaId,
+    int expectedMid,
+    bool Function() isCurrent,
+  ) async {
+    if (mediaId <= 0 || expectedMid <= 0 || !isCurrent()) throw _staleSession;
+    if (await _behaviorPreferencesService.loadAccountReadOnly()) {
+      throw const BilibiliInteractionException(
+        '账号只读已开启，请先在“设置 - 账号与隐私”中关闭后再操作。',
+      );
+    }
+    if (!isCurrent()) throw _staleSession;
+    final _InteractionSession session = await _openSession();
+    if (!isCurrent() || session.accountMid != expectedMid) throw _staleSession;
+    return session;
+  }
+
+  /// 读取收藏夹 info 并校验归属、可见性位与名称，供编辑/展示共用。
+  Future<_FavoriteFolderEditSnapshot> _readFolderForEdit(
+    int mediaId,
+    _InteractionSession session,
+    bool Function() isCurrent,
+  ) async {
+    final Map<Object?, Object?> data = await _getData(
+      Uri.https(_apiHost, '/x/v3/fav/folder/info', <String, String>{
+        'media_id': '$mediaId',
+      }),
+      session,
+    );
+    if (!isCurrent() || !_matchesCurrentScope(session)) throw _staleSession;
+    final Object? upper = data['upper'];
+    final List<int> owners = <int>[
+      if (_readInteger(data['mid']) > 0) _readInteger(data['mid']),
+      if (upper is Map && _readInteger(upper['mid']) > 0)
+        _readInteger(upper['mid']),
+    ];
+    if (_readInteger(data['id']) != mediaId ||
+        owners.isEmpty ||
+        owners.any((int mid) => mid != session.accountMid)) {
+      throw const BilibiliInteractionException('只能编辑当前账号自己创建的收藏夹。');
+    }
+    final int attrValue = _readInteger(data['attr']);
+    if (!data.containsKey('attr') || attrValue < 0) {
+      throw const BilibiliInteractionException('未能确认收藏夹可见性，暂不能编辑。');
+    }
+    final Object? title = data['title'];
+    final Object? intro = data['intro'];
+    final Object? cover = data['cover'];
+    if (title is! String ||
+        title.trim().isEmpty ||
+        !data.containsKey('intro') ||
+        (intro != null && intro is! String) ||
+        cover is! String) {
+      throw const BilibiliInteractionException('收藏夹资料不完整，未修改原有设置。');
+    }
+    return (
+      editable: (
+        title: title,
+        isPrivate: (attrValue & 1) != 0,
+        canRename: (attrValue & 2) != 0,
+      ),
+      intro: intro as String? ?? '',
+      cover: cover,
+    );
+  }
+
+  /// 会话是否仍属于当前账号作用域（用于拒绝切号后的过期写操作）。
+  bool _matchesCurrentScope(_InteractionSession session) =>
+      CacheLifecycle.accountScope == 'mid:${session.accountMid}';
 
   /// 把视频加入或移出用户明确选择的单个收藏夹。
   Future<void> setFavoriteFolder({
@@ -602,6 +754,10 @@ class BilibiliInteractionService {
   }
 
   /// 请求 POST 接口并自动附加 csrf 与 csrf_token 字段。
+  static const _staleSession = BilibiliInteractionException(
+    '账号已切换，此次操作未提交。请重新打开后再试。',
+  );
+
   Future<Map<Object?, Object?>> _postData(
     Uri endpoint,
     _InteractionSession session,

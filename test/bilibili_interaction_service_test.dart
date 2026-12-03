@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:focubili/services/app_behavior_preferences_service.dart';
 import 'package:focubili/services/bilibili_auth_service.dart';
 import 'package:focubili/services/bilibili_interaction_service.dart';
+import 'package:focubili/services/cache_lifecycle.dart';
 
 /// 为互动服务测试提供可控的账号只读状态。
 class _InteractionBehaviorPreferences extends AppBehaviorPreferencesService {
@@ -112,6 +113,12 @@ BilibiliInteractionService _createInteractionService({
 }
 
 void main() {
+  /// 编辑收藏夹需要当前账号作用域；测试固定为 mid:42。
+  setUp(() {
+    CacheLifecycle.accountScope = 'mid:42';
+    CacheLifecycle.account.value = 1;
+  });
+
   /// 验证默认只读门禁会在真正发起账号写请求前拒绝操作。
   test('账号只读开启时不发起互动写请求', () async {
     final _RecordedInteractionRequest request = _RecordedInteractionRequest();
@@ -409,6 +416,125 @@ void main() {
     );
     await expectLater(
       service.createFavoriteFolder(title: 'x' * 21),
+      throwsA(isA<BilibiliInteractionException>()),
+    );
+    expect(request.endpoints, isEmpty);
+  });
+
+  /// 验证编辑收藏夹会先读元数据再提交，且只提交名称与可见性。
+  test('编辑收藏夹重读元数据后提交新标题与可见性', () async {
+    final _RecordedInteractionRequest request = _RecordedInteractionRequest(
+      responses: <String, String>{
+        '/x/v3/fav/folder/info':
+            '{"code":0,"data":{"id":555,"mid":42,"title":"旧名","intro":"备注","cover":"http://i0.hdslb.com/c.jpg","attr":3}}',
+        '/x/v3/fav/folder/edit': '{"code":0,"data":{}}',
+      },
+    );
+    final BilibiliInteractionService service = _createInteractionService(
+      request: request,
+    );
+    const FavoriteFolderEditable original = (
+      title: '旧名',
+      isPrivate: true,
+      canRename: true,
+    );
+    final FavoriteFolderEditable updated = await service.editFavoriteFolder(
+      mediaId: 555,
+      expectedMid: 42,
+      original: original,
+      title: '新名',
+      isPrivate: false,
+      isCurrent: () => true,
+    );
+    expect(updated.title, '新名');
+    expect(updated.isPrivate, isFalse);
+    final editBody = request.bodies.last;
+    expect(_formFields(editBody), containsPair('title', '新名'));
+    expect(_formFields(editBody), containsPair('privacy', '0'));
+    expect(_formFields(editBody), containsPair('intro', '备注'));
+  });
+
+  /// 验证名称未变且可见性未变时不发起写请求。
+  test('收藏夹无变化时不提交编辑', () async {
+    final _RecordedInteractionRequest request = _RecordedInteractionRequest(
+      responses: <String, String>{
+        '/x/v3/fav/folder/info':
+            '{"code":0,"data":{"id":556,"mid":42,"title":"同名","intro":"","cover":"","attr":3}}',
+      },
+    );
+    final BilibiliInteractionService service = _createInteractionService(
+      request: request,
+    );
+    const FavoriteFolderEditable original = (
+      title: '同名',
+      isPrivate: true,
+      canRename: true,
+    );
+    final updated = await service.editFavoriteFolder(
+      mediaId: 556,
+      expectedMid: 42,
+      original: original,
+      title: '同名',
+      isPrivate: true,
+      isCurrent: () => true,
+    );
+    expect(updated, original);
+    expect(
+      request.endpoints.map((Uri e) => e.path),
+      isNot(contains('/x/v3/fav/folder/edit')),
+    );
+  });
+
+  /// 验证默认收藏夹（不可改名）改名被拒绝。
+  test('默认收藏夹不支持改名', () async {
+    final _RecordedInteractionRequest request = _RecordedInteractionRequest(
+      responses: <String, String>{
+        '/x/v3/fav/folder/info':
+            '{"code":0,"data":{"id":557,"mid":42,"title":"默认","intro":"","cover":"","attr":1}}',
+      },
+    );
+    final BilibiliInteractionService service = _createInteractionService(
+      request: request,
+    );
+    const FavoriteFolderEditable original = (
+      title: '默认',
+      isPrivate: true,
+      canRename: false,
+    );
+    await expectLater(
+      service.editFavoriteFolder(
+        mediaId: 557,
+        expectedMid: 42,
+        original: original,
+        title: '改名',
+        isPrivate: true,
+        isCurrent: () => true,
+      ),
+      throwsA(isA<BilibiliInteractionException>()),
+    );
+  });
+
+  /// 验证只读保护下编辑收藏夹被拒绝。
+  test('只读开启时拒绝编辑收藏夹', () async {
+    final _RecordedInteractionRequest request = _RecordedInteractionRequest();
+    final BilibiliInteractionService service = _createInteractionService(
+      request: request,
+      readOnly: true,
+    );
+    const FavoriteFolderEditable original = (
+      title: '旧名',
+      isPrivate: false,
+      canRename: true,
+    );
+    await expectLater(
+      service.editFavoriteFolder(
+        mediaId: 558,
+        expectedMid: 42,
+        original: original,
+        title: '新名',
+        isPrivate: false,
+        isCurrent: () => true,
+      ),
       throwsA(isA<BilibiliInteractionException>()),
     );
     expect(request.endpoints, isEmpty);
