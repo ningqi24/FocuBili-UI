@@ -69,11 +69,17 @@ class VideoNoteService {
     final int existingIndex = notes.indexWhere(
       (VideoNote item) => item.id == normalized.id,
     );
-    String? obsoleteFramePath;
+    // 多画面：只清理本次保存后不再被引用的旧画面文件。
+    final List<String> obsoleteFramePaths = <String>[];
     if (existingIndex >= 0) {
       final VideoNote previous = notes[existingIndex];
-      if (previous.framePath != normalized.framePath) {
-        obsoleteFramePath = previous.framePath;
+      final Set<String> retained = normalized.allFrames
+          .map((VideoNoteFrame frame) => frame.path)
+          .toSet();
+      for (final VideoNoteFrame frame in previous.allFrames) {
+        if (!retained.contains(frame.path)) {
+          obsoleteFramePaths.add(frame.path);
+        }
       }
       notes[existingIndex] = normalized;
     } else {
@@ -88,10 +94,11 @@ class VideoNoteService {
     final Set<String> retainedIds = limited
         .map((VideoNote item) => item.id)
         .toSet();
-    final List<String?> removedFrames = notes
-        .where((VideoNote item) => !retainedIds.contains(item.id))
-        .map((VideoNote item) => item.framePath)
-        .toList(growable: false);
+    final List<String> removedFrames = <String>[
+      for (final VideoNote item in notes)
+        if (!retainedIds.contains(item.id))
+          for (final VideoNoteFrame frame in item.allFrames) frame.path,
+    ];
     final saved = await preferences.setString(
       storageKey,
       jsonEncode(
@@ -100,9 +107,11 @@ class VideoNoteService {
     );
     if (!saved) throw StateError('笔记保存失败');
     _changes.add(normalized.bvid);
-    await _deleteFrameIfPresent(obsoleteFramePath);
-    for (final String? framePath in removedFrames) {
-      await _deleteFrameIfPresent(framePath);
+    for (final String path in obsoleteFramePaths) {
+      await _deleteFrameIfPresent(path);
+    }
+    for (final String path in removedFrames) {
+      await _deleteFrameIfPresent(path);
     }
   }
 
@@ -128,8 +137,12 @@ class VideoNoteService {
       ),
     );
     if (!saved) throw StateError('笔记删除失败');
-    if (removed != null) _changes.add(removed.bvid);
-    await _deleteFrameIfPresent(removed?.framePath);
+    if (removed != null) {
+      _changes.add(removed.bvid);
+      for (final VideoNoteFrame frame in removed.allFrames) {
+        await _deleteFrameIfPresent(frame.path);
+      }
+    }
   }
 
   /// 将本机 JSON 解码为去重后的笔记列表，损坏数据会被安全忽略。
