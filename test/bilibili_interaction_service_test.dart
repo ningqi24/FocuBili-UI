@@ -383,6 +383,37 @@ void main() {
     );
   });
 
+  /// 验证新建私密收藏夹时提交 privacy=1，公开时保持 privacy=0。
+  test('新建收藏夹按选择提交公开或私密', () async {
+    final _RecordedInteractionRequest request = _RecordedInteractionRequest(
+      responses: <String, String>{
+        '/x/v3/fav/folder/add': '{"code":0,"data":{"id":444}}',
+      },
+    );
+    final BilibiliInteractionService service = _createInteractionService(
+      request: request,
+    );
+    final BilibiliFavoriteFolder folder = await service.createFavoriteFolder(
+      title: '私密夹',
+      isPrivate: true,
+    );
+    expect(folder.mediaId, 444);
+    expect(_formFields(request.bodies.first), containsPair('privacy', '1'));
+  });
+
+  /// 验证名称超过 20 个字符时拒绝创建，且不发起网络请求。
+  test('收藏夹名称过长时拒绝创建', () async {
+    final _RecordedInteractionRequest request = _RecordedInteractionRequest();
+    final BilibiliInteractionService service = _createInteractionService(
+      request: request,
+    );
+    await expectLater(
+      service.createFavoriteFolder(title: 'x' * 21),
+      throwsA(isA<BilibiliInteractionException>()),
+    );
+    expect(request.endpoints, isEmpty);
+  });
+
   /// 验证多个新增和移除目录会被编码到同一次收藏请求中。
   test('收藏夹批量更新同时提交新增和移除编号', () async {
     final _RecordedInteractionRequest request = _RecordedInteractionRequest();

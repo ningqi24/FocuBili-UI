@@ -313,13 +313,17 @@ class BilibiliInteractionService {
     return _parseFavoriteFolders(data['list']);
   }
 
-  /// 创建一个公开收藏夹，并返回可立即用于收藏当前视频的目录摘要。
+  /// 按用户明确选择的可见性创建收藏夹，并返回可立即收藏当前视频的目录摘要。
   Future<BilibiliFavoriteFolder> createFavoriteFolder({
     required String title,
+    bool isPrivate = false,
   }) async {
     final String normalizedTitle = title.trim();
     if (normalizedTitle.isEmpty) {
       throw const BilibiliInteractionException('收藏夹名称不能为空。');
+    }
+    if (normalizedTitle.runes.length > 20) {
+      throw const BilibiliInteractionException('收藏夹名称须为 1 至 20 个字符。');
     }
     final _InteractionSession session = await _openSession();
     final Map<Object?, Object?> data = await _postData(
@@ -328,7 +332,7 @@ class BilibiliInteractionService {
       <String, String>{
         'title': normalizedTitle,
         'intro': '',
-        'privacy': '0',
+        'privacy': isPrivate ? '1' : '0',
         'cover': '',
       },
     );
