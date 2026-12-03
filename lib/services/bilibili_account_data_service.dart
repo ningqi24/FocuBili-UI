@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 
 import '../models/account_collection.dart';
+import '../models/following_group.dart';
 import 'bilibili_auth_service.dart';
 
 /// 保存一次账号数据 HTTP 请求的状态码和正文，方便网络层与解析层独立测试。
@@ -117,6 +118,9 @@ class BilibiliAccountDataService {
       '/x/v3/fav/folder/created/list-all';
   static const String _favoriteResourcesPath = '/x/v3/fav/resource/list';
   static const String _followingsPath = '/x/relation/followings';
+  static const String _followingGroupsPath = '/x/relation/tags';
+  static const String _followingGroupMembersPath = '/x/relation/tag';
+  static const int _followingGroupPageSize = 20;
   static const String _subscribedCollectionsPath =
       '/x/v3/fav/folder/collected/list';
   static final RegExp _bvidPattern = RegExp(r'^BV[0-9A-Za-z]{10}$');
@@ -127,6 +131,118 @@ class BilibiliAccountDataService {
 
   final BilibiliAccountSessionProvider _sessionProvider;
   final BilibiliAccountDataApi _api;
+
+  /// 在同一个只读会话内完整读取远端关注分组及成员；任何失败都不返回半份资料。
+  Future<FollowingGroupImport> loadFollowingGroups({
+    bool verifyMemberPagination = false,
+  }) async {
+    final _AccountReadSession session = await _openReadSession();
+    final AccountDataPage<FollowingGroup>? failure =
+        _sessionFailurePage<FollowingGroup>(session, page: 1);
+    if (failure != null) throw StateError(failure.message!);
+    final int mid = session.account!.mid;
+    final _AccountApiResult response = await _request(
+      Uri.https(_apiHost, _followingGroupsPath),
+      session,
+    );
+    final Object? rawGroups = _followingGroupData(response, page: 1);
+    if (rawGroups is! List) throw StateError('读取 B 站分组失败，请重试');
+    final List<FollowingGroup> groups = <FollowingGroup>[];
+    final Set<int> seen = <int>{};
+    for (final Object? raw in rawGroups) {
+      final Map<Object?, Object?>? map = _asObject(raw);
+      final int? id = _readInteger(map?['tagid']);
+      if (map == null || id == null) {
+        throw StateError('B 站分组资料不完整，请重试');
+      }
+      // 默认/全部是浏览入口，不作为本机分组导入；保留特别关注 (-10)。
+      if (id == 0 || id == -20 || !seen.add(id)) continue;
+      final Iterable<FollowedCreator> members =
+          await _loadFollowingGroupMembers(
+            session,
+            id,
+            expectedCount: _readNonNegativeInt(map['count']),
+            verifyMemberPagination: verifyMemberPagination,
+          );
+      groups.add(
+        FollowingGroup(
+          id: 'remote_$id',
+          remoteId: id,
+          name: _readText(map['name'], '分组 $id'),
+          members: members,
+        ),
+      );
+    }
+    final _AccountReadSession current = await _openReadSession();
+    final AccountDataPage<FollowingGroup>? validationFailure =
+        _sessionFailurePage<FollowingGroup>(current, page: 1);
+    if (validationFailure != null) {
+      throw StateError(validationFailure.message!);
+    }
+    if (current.account!.mid != mid) throw StateError('账号已变化，请重新导入');
+    return FollowingGroupImport(mid, List<FollowingGroup>.unmodifiable(groups));
+  }
+
+  Future<Iterable<FollowedCreator>> _loadFollowingGroupMembers(
+    _AccountReadSession session,
+    int id, {
+    required int? expectedCount,
+    required bool verifyMemberPagination,
+  }) async {
+    final Map<int, FollowedCreator> members = <int, FollowedCreator>{};
+    // 镜像必须看到成功的空末页；分组总数过时（包括报 0）可能漏掉一整页。
+    for (
+      int page = 1;
+      verifyMemberPagination ||
+          expectedCount == null ||
+          members.length < expectedCount;
+      page++
+    ) {
+      if (page > 1000) throw StateError('分组过大，导入已停止');
+      final _AccountApiResult result = await _request(
+        Uri.https(_apiHost, _followingGroupMembersPath, <String, String>{
+          'mid': '${session.account!.mid}',
+          'tagid': '$id',
+          'pn': '$page',
+          'ps': '$_followingGroupPageSize',
+          'order_type': '',
+        }),
+        session,
+      );
+      final Object? items = _followingGroupData(result, page: page);
+      if (items == null || (items is List && items.isEmpty)) {
+        if (expectedCount != null && members.length < expectedCount) {
+          throw StateError('B 站分组成员数有变化，请重试');
+        }
+        break;
+      }
+      if (items is! List) throw StateError('读取 B 站分组成员失败，请重试');
+      final int previousCount = members.length;
+      for (final Object? item in items) {
+        final FollowedCreator? creator = _parseFollowedCreator(item);
+        if (creator == null) throw StateError('B 站分组成员资料不完整，请重试');
+        if (verifyMemberPagination && members.containsKey(creator.mid)) {
+          throw StateError('B 站分组分页异常，请重试');
+        }
+        members.putIfAbsent(creator.mid, () => creator);
+      }
+      if (members.length == previousCount) {
+        throw StateError('B 站分组分页异常，请重试');
+      }
+    }
+    return members.values;
+  }
+
+  Object? _followingGroupData(_AccountApiResult response, {required int page}) {
+    final AccountDataPage<FollowingGroup>? failure =
+        _responseFailurePage<FollowingGroup>(response, page: page);
+    if (failure != null) throw StateError(failure.message!);
+    final Map<Object?, Object?> root = response.root!;
+    if (!root.containsKey('data')) {
+      throw StateError('B 站没有返回分组资料，请重试');
+    }
+    return root['data'];
+  }
 
   /// 读取当前已登录账号自己创建的收藏夹，不会读取其他账号或执行收藏操作。
   Future<AccountDataPage<FavoriteFolder>> loadFavoriteFolders() async {
