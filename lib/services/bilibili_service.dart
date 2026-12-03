@@ -772,6 +772,7 @@ class BilibiliVideoInfoService
               .where((tag) => tag.isNotEmpty)
               .toList(),
           danmakuCount: _readInteger(item['danmaku'] ?? item['video_review']),
+          favoriteCount: _readInteger(item['favorites'] ?? item['favorite']),
           episodeCountText: _stripHtml(
             _readText(item['episode_count_text'], ''),
           ),
@@ -786,6 +787,8 @@ class BilibiliVideoInfoService
       results: List<VideoSearchResult>.unmodifiable(results),
       page: page == 1 && requestedPage > 1 ? requestedPage : page,
       totalPages: totalPages,
+      // 保留服务端原始页码，供多分类搜索校验翻页是否真正推进。
+      reportedPage: page,
     );
   }
 

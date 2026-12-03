@@ -123,6 +123,8 @@ class VideoSearchResult {
     this.categoryId,
     this.tags = const [],
     this.ownerMid = 0,
+    this.favoriteCount = 0,
+    this.additionalReportedOwnerMids = const <int>{},
   });
 
   final String bvid;
@@ -139,6 +141,12 @@ class VideoSearchResult {
   final String episodeCountText;
   final int? categoryId;
   final List<String> tags;
+
+  /// 收藏数；用于"最多收藏"排序，接口未给出时为 0。
+  final int favoriteCount;
+
+  /// 同一 BV 在其他结果里出现过的 UP 主编号，用于合并重复行时补充屏蔽判断。
+  final Set<int> additionalReportedOwnerMids;
 }
 
 /// 定义关键词视频搜索的排序方式。
@@ -205,11 +213,15 @@ class VideoSearchPage {
     required this.results,
     required this.page,
     required this.totalPages,
+    this.reportedPage,
   });
 
   final List<VideoSearchResult> results;
   final int page;
   final int totalPages;
+
+  /// 服务端回报的原始页码（用于多分类搜索校验翻页推进）；未提供时为 null。
+  final int? reportedPage;
 
   /// 判断服务端是否仍有下一页结果可以加载。
   bool get hasMore => page < totalPages;
