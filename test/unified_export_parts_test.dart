@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:focubili/models/player_overlay_data.dart';
-import 'package:focubili/models/subscription.dart';
 import 'package:focubili/models/video_note.dart';
 import 'package:focubili/services/cached_player_overlay_service.dart';
 import 'package:focubili/services/subscription_service.dart';
