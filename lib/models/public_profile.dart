@@ -40,6 +40,9 @@ class CreatorVideo {
     required this.coverUrl,
     required this.duration,
     this.partCount = 1,
+    this.ownerMid = 0,
+    this.ownerName = '',
+    this.tags = const <String>[],
     this.publishedAt,
     this.stats = const VideoStats(),
   });
@@ -49,6 +52,13 @@ class CreatorVideo {
   final String coverUrl;
   final Duration duration;
   final int partCount;
+
+  /// 投稿归属 UP 的编号与名称，用于屏蔽判定；未知时为 0/空。
+  final int ownerMid;
+  final String ownerName;
+
+  /// 投稿公开标签，用于按标签屏蔽；未知时为空。
+  final List<String> tags;
   final DateTime? publishedAt;
   final VideoStats stats;
 }

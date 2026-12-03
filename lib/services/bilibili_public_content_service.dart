@@ -586,6 +586,15 @@ class BilibiliHttpPublicContentService
         CreatorVideo(
           bvid: bvid,
           title: _readText(item['title'], '未命名视频'),
+          ownerMid:
+              _readPositiveInt(item['mid']) ??
+              _readPositiveInt(_readObject(item['owner'])['mid']) ??
+              0,
+          ownerName: _readText(
+            item['author'],
+            _readText(_readObject(item['owner'])['name'], ''),
+          ),
+          tags: _readKnownCreatorTags(item['tag'] ?? item['tags']),
           coverUrl: _normalizeThumbnailUrl(
             _readText(item['pic'] ?? item['cover'], ''),
           ),
@@ -608,6 +617,22 @@ class BilibiliHttpPublicContentService
   }
 
   /// 优先读取投稿接口的分P字段；字段缺失时只识别“全748集”一类明确标题。
+  /// 只接受同一页响应里明确给出的标签；不额外请求详情。
+  List<String> _readKnownCreatorTags(Object? raw) {
+    final Iterable<String> tags = switch (raw) {
+      String text => text.split(','),
+      List<Object?> values => values.map(
+        (value) => value is String
+            ? value
+            : _readText(_readObject(value)['tag_name'], ''),
+      ),
+      _ => const <String>[],
+    };
+    return List<String>.unmodifiable(
+      tags.map((tag) => tag.trim()).where((tag) => tag.isNotEmpty).toSet(),
+    );
+  }
+
   int _parseCreatorPartCount(Map<Object?, Object?> item) {
     final int directCount = _readNonNegativeInt(
       item['videos'] ?? item['page_count'] ?? item['pages_count'],
