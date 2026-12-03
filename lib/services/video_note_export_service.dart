@@ -122,8 +122,8 @@ class VideoNoteExportService {
           continue;
         }
         final String extension = _safeImageExtension(sourcePath);
-        final String archivePath =
-            'notes/images/' + _safeName(note.id) + '.' + extension;
+        final String safeId = _safeName(note.id);
+        final String archivePath = 'notes/images/$safeId.$extension';
         images[archivePath] = await file.readAsBytes();
         imagePathsByNoteId[note.id] = archivePath;
       } catch (_) {
