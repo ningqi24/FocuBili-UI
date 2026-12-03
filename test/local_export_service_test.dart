@@ -66,7 +66,7 @@ void main() {
   });
 
   test('扩展名取自文件名', () {
-    const request = LocalExportRequest(
+    final request = LocalExportRequest(
       fileName: 'shot.WEBP',
       bytes: Uint8List(0),
     );
