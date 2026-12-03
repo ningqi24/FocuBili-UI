@@ -18,6 +18,7 @@ import '../../models/search_content_filter.dart';
 import '../../models/content_blocklist.dart';
 import '../../services/search_content_filter_service.dart';
 import '../../services/content_blocklist_service.dart';
+import '../../services/multi_category_video_search.dart';
 import 'content_block_actions.dart';
 import '../../services/bilibili_service.dart';
 import '../../services/learning_list_service.dart';
@@ -137,6 +138,11 @@ class _SearchPageState extends State<SearchPage> {
   int _totalPages = 0;
   int _activeEpisodeCountLookups = 0;
   VideoSearchFilter _filter = const VideoSearchFilter();
+
+  /// 多选内容分区（2–5 个）时启用合并搜索；最多 1 个时沿用普通搜索。
+  Set<int> _categoryIds = const <int>{};
+  MultiCategorySearchPool? _categoryPool;
+  MultiCategoryVideoSearch? _categorySearch;
   UserSearchFilter _userFilter = const UserSearchFilter();
   List<UserSearchResult> _userResults = const <UserSearchResult>[];
   _SearchMode _searchMode = _SearchMode.videos;
@@ -330,10 +336,37 @@ class _SearchPageState extends State<SearchPage> {
       final VideoPreview? directResult = opensDirectly
           ? await _service.lookupVideo(input)
           : null;
-      final VideoSearchPage? searchPage =
-          opensDirectly || _searchMode == _SearchMode.users
-          ? null
-          : await _service.searchVideos(input, page: 1, filter: _filter);
+      // 多选分区（2–5 个）时改用多分类合并搜索，保持单一搜索入口不变。
+      final bool multiCategory =
+          !opensDirectly &&
+          _searchMode == _SearchMode.videos &&
+          _categoryIds.length >= 2 &&
+          _categoryIds.length <= MultiCategoryVideoSearch.maxSelectedCategories;
+      _categorySearch?.close();
+      _categorySearch = null;
+      VideoSearchPage? searchPage;
+      if (multiCategory) {
+        final MultiCategoryVideoSearch engine = MultiCategoryVideoSearch(
+          service: _service,
+          pool: _categoryPool ??= MultiCategorySearchPool(),
+          keyword: input,
+          filter: _filter,
+          categoryIds: _categoryIds,
+        );
+        await engine.loadNext();
+        _categorySearch = engine;
+        searchPage = VideoSearchPage(
+          results: engine.results,
+          page: 1,
+          totalPages: engine.hasNext ? 2 : 1,
+        );
+      } else if (!opensDirectly && _searchMode != _SearchMode.users) {
+        searchPage = await _service.searchVideos(
+          input,
+          page: 1,
+          filter: _filter,
+        );
+      }
       final UserSearchPage? userPage = _searchMode == _SearchMode.users
           ? await _userSearchService.searchUsers(
               input,
@@ -433,6 +466,22 @@ class _SearchPageState extends State<SearchPage> {
           _totalPages = nextPage.totalPages;
           _loadingMore = false;
         });
+        return;
+      }
+      final MultiCategoryVideoSearch? engine = _categorySearch;
+      if (engine != null) {
+        await engine.loadNext();
+        if (!mounted ||
+            generation != _requestGeneration ||
+            mode != _searchMode) {
+          return;
+        }
+        setState(() {
+          _searchResults = engine.results;
+          _currentPage = engine.hasNext ? _currentPage + 1 : _totalPages;
+          _loadingMore = false;
+        });
+        _scheduleFilteredPage();
         return;
       }
       final VideoSearchPage nextPage = await _service.searchVideos(
@@ -1049,6 +1098,9 @@ class _SearchPageState extends State<SearchPage> {
     await _contentFilterReady;
     if (!mounted) return;
     VideoSearchFilter editingFilter = _filter;
+    // 多选分区草稿；确认时才回写页面状态并发起新的搜索。
+    Set<int> editingCategories = _categoryIds;
+    Set<int> confirmedCategories = _categoryIds;
     SearchContentFilter editingContent = _contentFilter;
     final formKey = GlobalKey<FormState>();
     final VideoSearchFilter? selectedFilter =
@@ -1114,18 +1166,32 @@ class _SearchPageState extends State<SearchPage> {
                           runSpacing: 4,
                           children: _categories
                               .map((_SearchCategory category) {
-                                return ChoiceChip(
+                                final int? id = category.id;
+                                final bool selected = id == null
+                                    ? editingCategories.isEmpty
+                                    : editingCategories.contains(id);
+                                return FilterChip(
                                   label: Text(category.label),
-                                  selected:
-                                      editingFilter.categoryId == category.id,
-                                  // 分区选择函数更新筛选面板中的临时内容分区。
+                                  selected: selected,
+                                  // 分区为多选：2–5 个时使用合并搜索，0–1 个保持原行为。
                                   onSelected: (_) {
                                     setModalState(() {
-                                      editingFilter = editingFilter.copyWith(
-                                        categoryId: category.id,
-                                        categoryLabel: category.label,
-                                        clearCategory: category.id == null,
-                                      );
+                                      if (id == null) {
+                                        editingCategories = <int>{};
+                                      } else if (editingCategories.contains(
+                                        id,
+                                      )) {
+                                        editingCategories = <int>{
+                                          ...editingCategories,
+                                        }..remove(id);
+                                      } else if (editingCategories.length <
+                                          MultiCategoryVideoSearch
+                                              .maxSelectedCategories) {
+                                        editingCategories = <int>{
+                                          ...editingCategories,
+                                          id,
+                                        };
+                                      }
                                     });
                                   },
                                 );
@@ -1144,6 +1210,7 @@ class _SearchPageState extends State<SearchPage> {
                                 editingFilter = VideoSearchFilter(
                                   order: editingFilter.order,
                                 );
+                                editingCategories = <int>{};
                                 editingContent = const SearchContentFilter();
                                 formKey.currentState?.reset();
                               });
@@ -1157,6 +1224,7 @@ class _SearchPageState extends State<SearchPage> {
                             // 筛选应用函数把临时条件返回搜索页面。
                             onPressed: () {
                               if (formKey.currentState!.validate()) {
+                                confirmedCategories = editingCategories;
                                 Navigator.of(context).pop(editingFilter);
                               }
                             },
@@ -1184,6 +1252,7 @@ class _SearchPageState extends State<SearchPage> {
     setState(() {
       _filter = selectedFilter;
       _contentFilter = editingContent;
+      _categoryIds = Set<int>.unmodifiable(confirmedCategories);
     });
     if (_controller.text.trim().isNotEmpty) {
       unawaited(_submitSearch());
