@@ -11,7 +11,6 @@ import '../../services/bilibili_service.dart';
 import '../../services/video_note_service.dart';
 import '../../services/video_note_export_service.dart';
 import '../../services/video_note_share_service.dart';
-import 'video_note_composer.dart';
 import 'video_note_list_tile.dart';
 import 'video_note_detail_page.dart';
 
