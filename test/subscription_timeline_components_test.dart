@@ -55,9 +55,10 @@ void main() {
       ),
     );
     await tester.pump();
+    final Text title = tester.widget<Text>(find.text('视频 BV2'));
     expect(find.text('视频 BV2'), findsOneWidget);
-    // 封面语义标签区分已读/未读。
-    expect(find.bySemanticsLabel('已读'), findsWidgets);
+    // 已读条目标题字重为 w500，未读为 w700。
+    expect(title.style?.fontWeight, FontWeight.w500);
     expect(tester.takeException(), isNull);
   });
 
