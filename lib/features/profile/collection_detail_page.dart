@@ -6,13 +6,16 @@ import 'package:flutter/material.dart';
 import '../../core/layout/adaptive_page_frame.dart';
 import '../../core/layout/adaptive_two_column_list.dart';
 import '../../core/router/app_router.dart';
+import '../../models/content_blocklist.dart';
 import '../../models/public_profile.dart';
 import '../../models/subscription.dart';
 import '../../models/video_preview.dart';
 import '../../services/bilibili_public_content_service.dart';
+import '../../services/content_blocklist_service.dart';
 import '../../services/bilibili_service.dart';
 import '../../services/learning_list_service.dart';
 import '../../services/subscription_service.dart';
+import '../common/discovery_blocklist.dart';
 import '../learning/learning_add_sheet.dart';
 import '../subscriptions/subscription_updates_page.dart';
 
@@ -90,6 +93,8 @@ class _CollectionDetailPageState extends State<CollectionDetailPage> {
   String? _openingBvid;
   String? _addingBvid;
   Set<String> _learningListBvids = const <String>{};
+  ContentBlocklist _blocklist = const ContentBlocklist();
+  int _hiddenByBlocklist = 0;
 
   /// 初始化服务、滚动监听，并读取合集第一页。
   @override
@@ -97,6 +102,8 @@ class _CollectionDetailPageState extends State<CollectionDetailPage> {
     super.initState();
     _publicContentService =
         widget.publicContentService ?? BilibiliHttpPublicContentService();
+    unawaited(_loadBlocklist());
+    ContentBlocklistService.changes.addListener(_reloadBlocklist);
     _videoService = widget.videoService ?? BilibiliVideoInfoService();
     _learningListService = widget.learningListService ?? LearningListService();
     _scrollController.addListener(_loadMoreNearBottom);
@@ -117,6 +124,7 @@ class _CollectionDetailPageState extends State<CollectionDetailPage> {
   /// 移除滚动监听并释放控制器。
   @override
   void dispose() {
+    ContentBlocklistService.changes.removeListener(_reloadBlocklist);
     _scrollController
       ..removeListener(_loadMoreNearBottom)
       ..dispose();
@@ -213,6 +221,37 @@ class _CollectionDetailPageState extends State<CollectionDetailPage> {
   }
 
   /// 查询点击视频的完整分P信息后打开播放器，避免用合集卡片的轻量数据直接播放。
+  /// 读取本机内容屏蔽规则；屏蔽页修改后通过 changes 通知刷新。
+  Future<void> _loadBlocklist() async {
+    final ContentBlocklist list = await const ContentBlocklistService().load();
+    if (mounted) setState(() => _blocklist = list);
+  }
+
+  void _reloadBlocklist() {
+    unawaited(_loadBlocklist());
+  }
+
+  /// 投稿是否被本机内容屏蔽命中（结合合集 UP 归属）。
+  bool _isVideoBlocked(CreatorVideo item) =>
+      _blocklist.isNotEmpty &&
+      blocksCreatorPost(
+        _blocklist,
+        item,
+        profileMid: widget.collection.ownerMid,
+        profileName: widget.collection.ownerName,
+      );
+
+  /// 过滤被屏蔽投稿，并记录本页隐藏数量。
+  List<CreatorVideo> _visibleVideos(List<CreatorVideo> loaded) {
+    if (!_blocklist.isNotEmpty) {
+      _hiddenByBlocklist = 0;
+      return loaded;
+    }
+    final visible = loaded.where((item) => !_isVideoBlocked(item)).toList();
+    _hiddenByBlocklist = loaded.length - visible.length;
+    return visible;
+  }
+
   Future<void> _openVideo(CreatorVideo item) async {
     if (_openingBvid != null || _addingBvid != null) {
       return;
@@ -481,6 +520,14 @@ class _CollectionDetailPageState extends State<CollectionDetailPage> {
         ),
       );
     }
+    final List<CreatorVideo> visible = _visibleVideos(_videos);
+    if (visible.isEmpty) {
+      return Center(
+        child: _hiddenByBlocklist > 0
+            ? DiscoveryBlocklistNotice(hiddenCount: _hiddenByBlocklist)
+            : Text(_errorMessage ?? '这个合集暂时没有可播放视频'),
+      );
+    }
     return RefreshIndicator(
       // 下拉刷新函数重新读取合集第一页。
       onRefresh: _loadFirstPage,
@@ -489,8 +536,16 @@ class _CollectionDetailPageState extends State<CollectionDetailPage> {
         controller: _scrollController,
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-        header: _buildHeader(),
-        itemCount: _videos.length,
+        header: _hiddenByBlocklist > 0
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  _buildHeader(),
+                  DiscoveryBlocklistNotice(hiddenCount: _hiddenByBlocklist),
+                ],
+              )
+            : _buildHeader(),
+        itemCount: visible.length,
         footer: _loadingMore
             ? const Padding(
                 padding: EdgeInsets.all(16),
@@ -499,7 +554,7 @@ class _CollectionDetailPageState extends State<CollectionDetailPage> {
             : const SizedBox(height: 8),
         mainAxisSpacing: 10,
         itemBuilder: (BuildContext context, int index) {
-          return _buildVideoTile(_videos[index]);
+          return _buildVideoTile(visible[index]);
         },
       ),
     );

@@ -462,6 +462,47 @@ void main() {
     expect(find.byTooltip('选择更多分 P'), findsWidgets);
   });
 
+  /// 验证合集详情页按本机屏蔽隐藏视频并显示提示。
+  testWidgets('合集详情按本机屏蔽隐藏视频', (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      ContentBlocklistService.storageKey:
+          '{"version":1,"videos":{"BV1GJ411x7h7":"合集中的独立视频"},"creators":{},"rules":{}}',
+    });
+    addTearDown(
+      () => SharedPreferences.setMockInitialValues(<String, Object>{}),
+    );
+    await tester.binding.setSurfaceSize(const Size(900, 1400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      _host(
+        CollectionDetailPage(
+          collection: const CreatorCollection(
+            id: 900,
+            ownerMid: 7,
+            title: '测试合集',
+            coverUrl: '',
+            description: '多支独立视频',
+            totalCount: 2,
+            previewVideos: <CreatorVideo>[],
+          ),
+          publicContentService: _FakePublicContentService(),
+          videoService: _FakeVideoService(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const Key('collection-video-BV1GJ411x7h7')),
+      findsNothing,
+    );
+    expect(
+      find.byKey(const Key('collection-video-BV1Q541167Qg')),
+      findsOneWidget,
+    );
+    expect(find.textContaining('黑名单已隐藏'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   /// 验证合集条目右侧播放图标被学习清单图标替换，并支持再次点击取消。
   testWidgets('合集详情明确选择P，取消面板不修改任务', (WidgetTester tester) async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
