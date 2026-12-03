@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:focubili/features/common/app_network_image.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
@@ -13,6 +12,7 @@ import '../../services/video_note_service.dart';
 import '../../services/video_note_export_service.dart';
 import '../../services/video_note_share_service.dart';
 import 'video_note_composer.dart';
+import 'video_note_list_tile.dart';
 import 'video_note_detail_page.dart';
 
 /// 在“我的”页面统一搜索、查看和删除保存在本机的时间点笔记。
@@ -370,153 +370,20 @@ class _VideoNotesPageState extends State<VideoNotesPage> {
   }
 
   /// 创建固定为 16:9 的视频封面，而不是把笔记截图误当成列表封面。
-  Widget _buildVideoCover(VideoNote note) {
-    final ColorScheme colors = Theme.of(context).colorScheme;
-    final Widget placeholder = Container(
-      color: colors.surfaceContainerHighest,
-      alignment: Alignment.center,
-      child: const Icon(Icons.ondemand_video_rounded),
-    );
-    if (note.videoCoverUrl.isEmpty) {
-      return placeholder;
-    }
-    return AppNetworkImage(
-      key: Key('managed-video-note-cover-${note.id}'),
-      imageUrl: note.videoCoverUrl,
-      fit: BoxFit.cover,
-      // 封面加载函数使用相同占位布局，避免图片出现前卡片跳动。
-      placeholder: (BuildContext context, String url) => placeholder,
-      // 封面错误函数回退到视频图标，搜索和详情入口仍保持可用。
-      errorWidget: (BuildContext context, String url, Object error) =>
-          placeholder,
-    );
-  }
-
-  /// 创建包含视频封面、笔记标题、视频标题、时间信息和菜单的列表卡片。
+  /// 使用统一的笔记列表卡片展示标题、正文摘要、来源与操作。
   Widget _buildNoteCard(VideoNote note) {
-    final ThemeData theme = Theme.of(context);
-    final ColorScheme colors = theme.colorScheme;
-    return Card(
+    return KeyedSubtree(
       key: Key('managed-video-note-${note.id}'),
-      margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        // 笔记卡点击函数在选择模式切换选中状态，否则进入独立详情页。
+      child: VideoNoteListTile(
+        note: note,
+        query: _query,
+        selecting: _selectionMode,
+        selected: _selectedNoteIds.contains(note.id),
         onTap: _selectionMode
             ? () => _toggleNoteSelection(note)
             : () => _openNote(note),
-        // 笔记卡长按函数进入批量选择模式并选中当前笔记。
         onLongPress: () => _startSelection(note),
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              if (_selectionMode) ...<Widget>[
-                Checkbox(
-                  value: _selectedNoteIds.contains(note.id),
-                  // 复选框函数与整张卡片共享相同选择逻辑。
-                  onChanged: (_) => _toggleNoteSelection(note),
-                ),
-                const SizedBox(width: 4),
-              ],
-              ClipRRect(
-                borderRadius: BorderRadius.circular(10),
-                child: SizedBox(
-                  width: 132,
-                  height: 74,
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: <Widget>[
-                      _buildVideoCover(note),
-                      Positioned(
-                        right: 6,
-                        bottom: 5,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 7,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.black.withValues(alpha: 0.72),
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: Text(
-                            formatVideoNotePosition(note.position),
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: SizedBox(
-                  height: 74,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Text(
-                        note.title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w800,
-                          height: 1.2,
-                        ),
-                      ),
-                      const Spacer(),
-                      Text(
-                        note.videoTitle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: colors.onSurfaceVariant,
-                        ),
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        formatVideoNoteDateTime(note.createdAt),
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: colors.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              if (!_selectionMode)
-                PopupMenuButton<String>(
-                  key: Key('managed-video-note-menu-${note.id}'),
-                  tooltip: '笔记操作',
-                  // 菜单选择函数把删除操作交给带确认框的统一删除流程。
-                  onSelected: (String value) {
-                    if (value == 'delete') {
-                      _deleteNote(note);
-                    }
-                  },
-                  itemBuilder: (BuildContext context) =>
-                      const <PopupMenuEntry<String>>[
-                        PopupMenuItem<String>(
-                          value: 'delete',
-                          child: ListTile(
-                            dense: true,
-                            leading: Icon(Icons.delete_outline_rounded),
-                            title: Text('删除笔记'),
-                          ),
-                        ),
-                      ],
-                ),
-            ],
-          ),
-        ),
+        onDelete: () => _deleteNote(note),
       ),
     );
   }
