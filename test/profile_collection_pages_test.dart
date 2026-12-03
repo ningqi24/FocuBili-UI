@@ -15,6 +15,8 @@ import 'package:focubili/services/bilibili_account_data_service.dart';
 import 'package:focubili/services/bilibili_interaction_service.dart';
 import 'package:focubili/services/bilibili_public_content_service.dart';
 import 'package:focubili/services/bilibili_service.dart';
+import 'package:focubili/models/content_blocklist.dart';
+import 'package:focubili/services/content_blocklist_service.dart';
 import 'package:focubili/services/learning_list_service.dart';
 import 'package:focubili/services/watch_history_service.dart';
 
@@ -279,6 +281,35 @@ Widget _host(Widget child) {
 void main() {
   /// 用户主页的账号读取使用空内存容器，不访问 Windows 系统凭据。
   setUp(() => FlutterSecureStorage.setMockInitialValues(<String, String>{}));
+
+  /// 验证本机屏蔽了某投稿后主页不再显示该投稿，并给出隐藏提示。
+  testWidgets('用户主页按本机屏蔽隐藏投稿并提示', (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      ContentBlocklistService.storageKey:
+          '{"version":1,"videos":{"BV1GJ411x7h7":"测试投稿"},"creators":{},"rules":{}}',
+    });
+    addTearDown(
+      () => SharedPreferences.setMockInitialValues(<String, Object>{}),
+    );
+    await tester.binding.setSurfaceSize(const Size(450, 1200));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      _host(
+        UserProfilePage(
+          mid: 7,
+          publicContentService: _FakePublicContentService(),
+          videoService: _FakeVideoService(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    // 被屏蔽的 BV 不应出现在列表中。
+    expect(find.text('测试投稿'), findsNothing);
+    // 其余投稿仍在。
+    expect(find.text('测试投稿 2'), findsOneWidget);
+    expect(find.textContaining('黑名单已隐藏'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 
   /// 验证用户主页只有投稿、专栏和合集标签，不出现消息入口。
   testWidgets('用户主页显示投稿专栏合集且不显示消息', (WidgetTester tester) async {

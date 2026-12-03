@@ -11,12 +11,15 @@ import '../../features/common/watch_history_badge.dart';
 import '../../models/public_profile.dart';
 import '../../models/subscription.dart';
 import '../../models/video_preview.dart';
+import '../../models/content_blocklist.dart';
 import '../../models/watch_history_entry.dart';
 import '../../services/bilibili_public_content_service.dart';
+import '../../services/content_blocklist_service.dart';
 import '../../services/bilibili_interaction_service.dart';
 import '../../services/bilibili_service.dart';
 import '../../services/learning_list_service.dart';
 import '../../services/subscription_service.dart';
+import '../common/discovery_blocklist.dart';
 import '../learning/learning_add_sheet.dart';
 import '../subscriptions/subscription_updates_page.dart';
 import '../../services/watch_history_service.dart';
@@ -97,6 +100,8 @@ class _UserProfilePageState extends State<UserProfilePage>
   final Set<String> _partCountLookupAttemptedBvids = <String>{};
   final Map<String, int> _resolvedPartCounts = <String, int>{};
   int _activePartCountLookups = 0;
+  ContentBlocklist _blocklist = const ContentBlocklist();
+  int _hiddenByBlocklist = 0;
 
   /// 初始化公开服务、标签控制器和滚动分页监听。
   @override
@@ -116,6 +121,39 @@ class _UserProfilePageState extends State<UserProfilePage>
     unawaited(_loadFirstContentPage());
     unawaited(_loadWatchHistory());
     unawaited(_loadLearningListMembership());
+    unawaited(_loadBlocklist());
+    ContentBlocklistService.changes.addListener(_reloadBlocklist);
+  }
+
+  /// 读取本机内容屏蔽规则；屏蔽页修改后通过 changes 通知刷新。
+  Future<void> _loadBlocklist() async {
+    final ContentBlocklist list = await const ContentBlocklistService().load();
+    if (mounted) setState(() => _blocklist = list);
+  }
+
+  void _reloadBlocklist() {
+    unawaited(_loadBlocklist());
+  }
+
+  /// 投稿是否被本机内容屏蔽命中。
+  bool _isVideoBlocked(CreatorVideo item) =>
+      _blocklist.isNotEmpty &&
+      blocksCreatorPost(
+        _blocklist,
+        item,
+        profileMid: widget.mid,
+        profileName: _profile?.name ?? widget.initialName,
+      );
+
+  /// 过滤掉被屏蔽的投稿，并记录本页隐藏数量供提示条使用。
+  List<CreatorVideo> _visibleVideos(List<CreatorVideo> loaded) {
+    if (!_blocklist.isNotEmpty) {
+      _hiddenByBlocklist = 0;
+      return loaded;
+    }
+    final visible = loaded.where((item) => !_isVideoBlocked(item)).toList();
+    _hiddenByBlocklist = loaded.length - visible.length;
+    return visible;
   }
 
   /// 读取本机学习清单中的 BV 集合，供投稿卡片显示加入或已加入图标。
@@ -186,6 +224,7 @@ class _UserProfilePageState extends State<UserProfilePage>
   /// 移除监听并释放标签与滚动控制器。
   @override
   void dispose() {
+    ContentBlocklistService.changes.removeListener(_reloadBlocklist);
     _tabController
       ..removeListener(_handleTabChanged)
       ..dispose();
@@ -1456,17 +1495,30 @@ class _UserProfilePageState extends State<UserProfilePage>
       );
     }
     if (_selectedTab == _CreatorTab.videos) {
+      final List<CreatorVideo> visible = _visibleVideos(
+        _items.whereType<CreatorVideo>().toList(),
+      );
+      if (visible.isEmpty) {
+        return Center(
+          child: _hiddenByBlocklist > 0
+              ? DiscoveryBlocklistNotice(hiddenCount: _hiddenByBlocklist)
+              : const Text('暂无公开投稿'),
+        );
+      }
       return RefreshIndicator(
         // 投稿列表下拉刷新函数重新读取当前筛选条件的第一页。
         onRefresh: _loadFirstContentPage,
         child: AdaptiveTwoColumnList(
           key: const Key('creator-video-list'),
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-          itemCount: _items.length,
+          itemCount: visible.length,
+          header: _hiddenByBlocklist > 0
+              ? DiscoveryBlocklistNotice(hiddenCount: _hiddenByBlocklist)
+              : null,
           footer: _buildLoadingFooter(),
           mainAxisSpacing: 12,
           itemBuilder: (BuildContext context, int index) {
-            return _buildVideoCard(_items[index] as CreatorVideo);
+            return _buildVideoCard(visible[index]);
           },
         ),
       );
