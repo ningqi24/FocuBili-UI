@@ -523,6 +523,25 @@ mixin _PlayerOverlayCoordinator
           onCommitFontSize: _commitSubtitleFontSize,
           diagnosticReport: () =>
               SubtitleDiagnosticLog.instance.report(bvid: bvid, cid: cid),
+          // 导出时才读取该轨完整时间轴；视频已切换时拒绝旧面板的请求。
+          loadCues: (SubtitleTrack track) async {
+            if (!isCurrentVideo()) {
+              return const SubtitleCueLoadResult.unavailable(
+                message: '视频已切换，请重新打开字幕设置。',
+              );
+            }
+            try {
+              final SubtitleCueLoadResult result = await _playerOverlayService
+                  .loadSubtitleCues(bvid: bvid, cid: cid, trackId: track.id);
+              return isCurrentVideo()
+                  ? result
+                  : const SubtitleCueLoadResult.unavailable(
+                      message: '视频已切换，请重新打开字幕设置。',
+                    );
+            } catch (_) {
+              return const SubtitleCueLoadResult.unavailable();
+            }
+          },
         ),
       );
     } finally {

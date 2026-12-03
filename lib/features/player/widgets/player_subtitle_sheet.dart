@@ -6,6 +6,8 @@ import 'package:flutter/services.dart';
 import '../../../models/playback_preferences.dart';
 import '../../../models/player_overlay_data.dart';
 import '../../../core/theme/app_text_scale.dart';
+import '../../../services/local_export_service.dart';
+import '../../../services/subtitle_export_service.dart';
 
 /// 在同一个面板选择字幕、刷新失败请求与预览字号，不把网络失败藏在短提示里。
 class PlayerSubtitleSheet extends StatefulWidget {
@@ -22,6 +24,8 @@ class PlayerSubtitleSheet extends StatefulWidget {
     this.diagnosticReport,
     this.initialResult,
     this.selectedTrackId,
+    this.loadCues,
+    this.exportService = const LocalExportService(),
   });
 
   final String videoLabel;
@@ -35,6 +39,12 @@ class PlayerSubtitleSheet extends StatefulWidget {
   final Future<double> Function(double) onCommitFontSize;
   final String Function()? diagnosticReport;
 
+  /// 为指定字幕轨加载完整时间轴；为空时面板不显示导出入口。
+  final Future<SubtitleCueLoadResult> Function(SubtitleTrack track)? loadCues;
+
+  /// 用户主动选择的另存目标；不接触账号或网络。
+  final LocalExportService exportService;
+
   /// 创建管理面板读取状态和实时字号预览的状态对象。
   @override
   State<PlayerSubtitleSheet> createState() => _PlayerSubtitleSheetState();
@@ -44,6 +54,7 @@ class _PlayerSubtitleSheetState extends State<PlayerSubtitleSheet> {
   SubtitleTrackLoadResult? _result;
   late double _fontSize;
   bool _loading = false;
+  bool _exporting = false;
   String? _warning;
   int _fontRevision = 0;
 
@@ -105,6 +116,52 @@ class _PlayerSubtitleSheetState extends State<PlayerSubtitleSheet> {
   }
 
   /// 恢复原有的 16 号字幕并立即保存。
+  /// 导出所选字幕轨的完整时间轴；只在用户点选后读取条目并另存。
+  Future<void> _exportCues(
+    SubtitleTrack track,
+    SubtitleExportFormat format,
+  ) async {
+    if (_exporting || !widget.isCurrentVideo()) return;
+    setState(() => _exporting = true);
+    try {
+      final cueResult = await widget.loadCues!(track);
+      if (!mounted || !widget.isCurrentVideo()) return;
+      if (cueResult.status != SubtitleLoadStatus.available ||
+          cueResult.cues.isEmpty) {
+        _showNotice(cueResult.message);
+        return;
+      }
+      final package = const SubtitleExportService().buildPackage(
+        cues: cueResult.cues,
+        format: format,
+        videoLabel: widget.videoLabel,
+        trackLabel: track.label,
+      );
+      final path = await widget.exportService.save(
+        fileName: package.fileName,
+        bytes: package.bytes,
+        dialogTitle: '保存已有字幕',
+      );
+      if (mounted && path != null) {
+        _showNotice('已导出 ${package.cueCount} 条字幕（完整时间轴）。');
+      }
+    } catch (error) {
+      if (mounted) {
+        _showNotice(
+          error is LocalExportException ? error.message : '字幕文件生成失败，请稍后重试。',
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _exporting = false);
+    }
+  }
+
+  void _showNotice(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
   void _resetFontSize() {
     _previewFontSize(PlaybackPreferences.defaultSubtitleFontSize);
     unawaited(_commitFontSize(_fontSize));
@@ -296,9 +353,46 @@ class _PlayerSubtitleSheetState extends State<PlayerSubtitleSheet> {
                         subtitle: track.language.isEmpty
                             ? null
                             : Text(track.language),
-                        trailing: widget.selectedTrackId == track.id
-                            ? const Icon(Icons.check_rounded)
-                            : null,
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            if (widget.selectedTrackId == track.id)
+                              const Icon(Icons.check_rounded),
+                            // 仅在调用方提供条目加载能力时显示导出入口。
+                            if (widget.loadCues != null && !track.isLocked)
+                              PopupMenuButton<SubtitleExportFormat>(
+                                key: ValueKey('export-subtitle-${track.id}'),
+                                tooltip: '导出字幕时间轴',
+                                enabled: !_exporting && widget.isCurrentVideo(),
+                                onSelected: (format) =>
+                                    _exportCues(track, format),
+                                itemBuilder: (context) =>
+                                    const <
+                                      PopupMenuEntry<SubtitleExportFormat>
+                                    >[
+                                      PopupMenuItem<SubtitleExportFormat>(
+                                        value: SubtitleExportFormat.srt,
+                                        child: Text('导出 SRT'),
+                                      ),
+                                      PopupMenuItem<SubtitleExportFormat>(
+                                        value: SubtitleExportFormat.text,
+                                        child: Text('导出文本（含时间轴）'),
+                                      ),
+                                    ],
+                                icon: _exporting
+                                    ? const SizedBox.square(
+                                        dimension: 18,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                        ),
+                                      )
+                                    : const Icon(
+                                        Icons.download_rounded,
+                                        size: 20,
+                                      ),
+                              ),
+                          ],
+                        ),
                         // 将稳定轨道编号交回播放器，地址和读取流程仍由服务掌管。
                         onTap: track.isLocked
                             ? null
