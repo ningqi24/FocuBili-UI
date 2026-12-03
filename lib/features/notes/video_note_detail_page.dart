@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:focubili/features/common/app_network_image.dart';
@@ -12,6 +13,7 @@ import '../../services/bilibili_service.dart';
 import '../../services/video_note_service.dart';
 import '../../services/video_note_share_service.dart';
 import 'video_note_composer.dart';
+import 'video_note_frames_view.dart';
 import 'video_note_share_preview.dart';
 
 /// 允许测试替换播放器目标页，同时保留视频、分P和时间点三项跳转参数。
@@ -306,10 +308,10 @@ class _VideoNoteDetailPageState extends State<VideoNoteDetailPage> {
     );
   }
 
-  /// 构建正文末尾的自适应截图；保持原始比例并允许点击进入全屏浏览。
+  /// 构建正文末尾的截图区；多张画面按顺序排列，点击进入全屏浏览。
   Widget _buildFrameSection() {
-    final String? framePath = _note.framePath;
-    if (framePath == null || framePath.isEmpty) {
+    final List<VideoNoteFrame> frames = _note.allFrames;
+    if (frames.isEmpty) {
       return const SizedBox.shrink();
     }
     return Column(
@@ -320,7 +322,7 @@ class _VideoNoteDetailPageState extends State<VideoNoteDetailPage> {
         Row(
           children: <Widget>[
             Text(
-              '视频截图',
+              frames.length > 1 ? '视频截图 · ${frames.length} 张' : '视频截图',
               style: Theme.of(
                 context,
               ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
@@ -331,42 +333,13 @@ class _VideoNoteDetailPageState extends State<VideoNoteDetailPage> {
             Text('点击放大', style: Theme.of(context).textTheme.bodySmall),
           ],
         ),
-        const SizedBox(height: 12),
-        Align(
-          alignment: Alignment.center,
-          child: Material(
-            color: Colors.black,
-            borderRadius: BorderRadius.circular(16),
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              key: const Key('open-note-frame-fullscreen'),
-              // 截图点击函数进入支持缩放的全屏浏览页。
-              onTap: () => _openFrameFullscreen(framePath),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxWidth: MediaQuery.sizeOf(context).width - 40,
-                  maxHeight: MediaQuery.sizeOf(context).height * 0.72,
-                ),
-                child: Image.file(
-                  File(framePath),
-                  fit: BoxFit.contain,
-                  // 截图错误函数显示明确说明，仍保留笔记的文字内容。
-                  errorBuilder:
-                      (
-                        BuildContext context,
-                        Object error,
-                        StackTrace? stackTrace,
-                      ) {
-                        return const SizedBox(
-                          width: 280,
-                          height: 180,
-                          child: Center(child: Text('截图文件不存在')),
-                        );
-                      },
-                ),
-              ),
-            ),
-          ),
+        const SizedBox(height: 4),
+        // 详情页只读浏览多画面，不提供编辑回调。
+        VideoNoteFramesView(
+          frames: frames,
+          maxFrameHeight: MediaQuery.sizeOf(context).height * 0.72,
+          onOpen: (VideoNoteFrame frame) =>
+              unawaited(_openFrameFullscreen(frame.path)),
         ),
       ],
     );
