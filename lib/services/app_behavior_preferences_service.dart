@@ -21,7 +21,9 @@ class AppBehaviorPreferencesService {
       'app_behavior.watch_history_enabled';
   static const String _wbiSigningEnabledKey =
       'app_behavior.wbi_signing_enabled';
-  static const String _noteMarkdownEnabledKey =
+
+  /// 笔记 Markdown 显示偏好键；统一导出/迁移按此键识别。
+  static const String noteMarkdownEnabledKey =
       'app_behavior.note_markdown_enabled';
 
   /// 液态玻璃底栏开关的存储键，主框架和设置页共用同一键读取当前风格。
@@ -76,11 +78,11 @@ class AppBehaviorPreferencesService {
 
   /// 已有笔记也默认按纯文本显示，直到用户主动启用 Markdown。
   Future<bool> loadNoteMarkdownEnabled() =>
-      _loadBool(_noteMarkdownEnabledKey, defaultValue: false);
+      _loadBool(noteMarkdownEnabledKey, defaultValue: false);
 
   /// 只保存正文显示偏好，不改动任何笔记。
   Future<bool> saveNoteMarkdownEnabled(bool enabled) =>
-      _saveBool(_noteMarkdownEnabledKey, enabled);
+      _saveBool(noteMarkdownEnabledKey, enabled);
 
   /// 读取底栏风格开关；没有旧配置或读取失败时默认启用液态玻璃底栏。
   Future<bool> loadLiquidGlassBottomBar() async {

@@ -9,6 +9,12 @@ class PlaybackPreferencesService {
   /// 创建播放器配置服务；默认通过 SharedPreferences 保存开关。
   const PlaybackPreferencesService();
 
+  /// 以下键与上游 v1.9.0 保持同一字符串，便于统一导出/迁移识别。
+  static const subtitleOpacityKey = 'playback_preferences.subtitle_opacity';
+  static const autoEnableSubtitlesKey =
+      'playback_preferences.auto_enable_subtitles';
+  static const subtitlePriorityKey = 'playback_preferences.subtitle_priority';
+
   static const String _doubleTapSeekKey =
       'playback_preferences.enable_double_tap_seek';
   static const _speedsKey = 'playback_preferences.speeds';
