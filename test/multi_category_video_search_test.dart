@@ -7,8 +7,7 @@ import 'package:focubili/services/multi_category_video_search.dart';
 /// 用固定分页数据模拟服务，验证多分类搜索的并发、去重与排序。
 class _FakeService implements BilibiliService {
   _FakeService(this.pages);
-  final Map<String, List<VideoSearchResult>> Function(int categoryId, int page)
-  pages;
+  final List<VideoSearchResult> Function(int categoryId, int page) pages;
   final List<String> calls = [];
 
   @override
@@ -52,14 +51,14 @@ VideoSearchResult _row(String bvid, {int play = 0, int? ownerMid}) =>
 /// 注册多分类搜索结果合并、去重与按指标排序的测试。
 void main() {
   test('两个分类合并结果并按服务端位置去重', () async {
-    final service = _FakeService(
-      (category, page) =>
-          {
-            1: page == 1 ? [_row('BV1xx411c7mD'), _row('BVboth000001')] : [],
-            2: page == 1 ? [_row('BVboth000001'), _row('BV2xx411c7mD')] : [],
-          }[category] ??
-          const <VideoSearchResult>[],
-    );
+    final service = _FakeService((category, page) {
+      if (page != 1) return const <VideoSearchResult>[];
+      return switch (category) {
+        1 => [_row('BV1xx411c7mD'), _row('BVboth000001')],
+        2 => [_row('BVboth000001'), _row('BV2xx411c7mD')],
+        _ => const <VideoSearchResult>[],
+      };
+    });
     final search = MultiCategoryVideoSearch(
       service: service,
       pool: MultiCategorySearchPool(),
@@ -79,13 +78,12 @@ void main() {
   });
 
   test('最多播放排序按 playCount 降序', () async {
-    final service = _FakeService(
-      (category, page) => page != 1
-          ? const <VideoSearchResult>[]
-          : category == 1
+    final service = _FakeService((int category, int page) {
+      if (page != 1) return const <VideoSearchResult>[];
+      return category == 1
           ? [_row('BVlow', play: 5)]
-          : [_row('BVhigh', play: 99)],
-    );
+          : [_row('BVhigh', play: 99)];
+    });
     final search = MultiCategoryVideoSearch(
       service: service,
       pool: MultiCategorySearchPool(),
@@ -117,7 +115,9 @@ void main() {
         failOnce = false;
         throw StateError('boom');
       }
-      return page == 1 ? [_row('BVcat${category}01')] : const [];
+      return page == 1
+          ? <VideoSearchResult>[_row('BVcat${category}01')]
+          : const <VideoSearchResult>[];
     });
     final search = MultiCategoryVideoSearch(
       service: service,
