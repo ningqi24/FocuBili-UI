@@ -27,7 +27,7 @@ import 'subscription_background_test.dart' show AtomicSnapshots;
 import 'subscription_compact_ui_test.dart'
     show loadBetaReviewFonts, captureSubscriptionUi;
 import 'subscription_performance_probe_test.dart'
-    show CountingSnapshots, feedFixture, feedFixtureClock;
+    show CountingSnapshots, feedFixture;
 import 'subscription_service_test.dart' show Content, source, item;
 
 class BatchVideos implements BilibiliService {
