@@ -92,7 +92,7 @@ void main() {
       0x60,
       0x82,
     ];
-    final file = File(temp.path + '/' + name)..writeAsBytesSync(bytes);
+    final file = File('${temp.path}/$name')..writeAsBytesSync(bytes);
     return file.path;
   }
 
