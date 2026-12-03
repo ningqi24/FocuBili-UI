@@ -628,6 +628,7 @@ class _FakePlayerInteractionService extends BilibiliInteractionService {
   int coinCount = 0;
   int? lastCoinMultiply;
   String? createdFolderTitle;
+  bool? createdFolderIsPrivate;
   int? lastFavoriteMediaId;
   bool? lastFavoriteValue;
   Set<int> lastAddedFavoriteMediaIds = <int>{};
@@ -684,12 +685,14 @@ class _FakePlayerInteractionService extends BilibiliInteractionService {
     return folders;
   }
 
-  /// 记录新收藏夹名称并返回固定目录编号。
+  /// 记录新收藏夹名称（及可见性）并返回固定目录编号。
   @override
   Future<BilibiliFavoriteFolder> createFavoriteFolder({
     required String title,
+    bool isPrivate = false,
   }) async {
     createdFolderTitle = title;
+    createdFolderIsPrivate = isPrivate;
     return BilibiliFavoriteFolder(mediaId: 999, title: title);
   }
 
