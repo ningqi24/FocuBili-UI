@@ -15,6 +15,7 @@ import 'package:focubili/features/subscriptions/subscription_updates_page.dart';
 import 'package:focubili/features/player/player_page.dart';
 import 'package:focubili/services/subscription_service.dart';
 import 'package:focubili/services/bilibili_service.dart';
+import 'package:focubili/services/content_blocklist_service.dart';
 import 'package:focubili/models/video_preview.dart';
 
 import 'subscription_service_test.dart' show Content;
@@ -354,4 +355,34 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     },
   );
+
+  /// 验证焦点订阅首页卡片按本机屏蔽隐藏条目并显示提示。
+  testWidgets('home card hides blocked subscription updates', (tester) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      ContentBlocklistService.storageKey:
+          '{"version":1,"videos":{},"creators":{"1":"学习频道"},"rules":{}}',
+    });
+    addTearDown(
+      () => SharedPreferences.setMockInitialValues(<String, Object>{}),
+    );
+    final store = CountingSnapshots()
+      ..value = feedFixture(count: 5, sourceCount: 1);
+    final service = SubscriptionService(
+      snapshotStore: store,
+      contentService: Content(),
+      clock: () => feedFixtureClock,
+    );
+    addTearDown(service.dispose);
+    await service.initialize();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(body: SubscriptionHomeCard(service: service)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    // 5 条更新都来自 creator:1，全部被屏蔽。
+    expect(find.byType(SubscriptionFeedTile), findsNothing);
+    expect(find.textContaining('黑名单已隐藏'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }

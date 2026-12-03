@@ -2,10 +2,13 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../models/content_blocklist.dart';
 import '../../models/subscription.dart';
 import '../../models/video_preview.dart';
 import '../../services/bilibili_service.dart';
+import '../../services/content_blocklist_service.dart';
 import '../../services/subscription_service.dart';
+import '../common/discovery_blocklist.dart';
 import '../player/player_page.dart';
 import 'subscription_feed_tile.dart';
 import 'subscription_updates_page.dart';
@@ -35,11 +38,34 @@ class _SubscriptionHomeCardState extends State<SubscriptionHomeCard> {
   late final _service = widget.service ?? SubscriptionService.instance;
   late final _videos = widget.videoService ?? BilibiliVideoInfoService();
   bool _opening = false;
+  ContentBlocklist _blocklist = const ContentBlocklist();
 
   @override
   void initState() {
     super.initState();
     unawaited(_service.initialize());
+    unawaited(_loadBlocklist());
+    ContentBlocklistService.changes.addListener(_reloadBlocklist);
+  }
+
+  /// 读取本机内容屏蔽规则；屏蔽页修改后通过 changes 通知刷新。
+  Future<void> _loadBlocklist() async {
+    final ContentBlocklist list = await const ContentBlocklistService().load();
+    if (mounted) setState(() => _blocklist = list);
+  }
+
+  void _reloadBlocklist() {
+    unawaited(_loadBlocklist());
+  }
+
+  /// 订阅条目是否被本机内容屏蔽命中。
+  bool _isBlocked(SubscriptionFeedItem item) =>
+      _blocklist.isNotEmpty && blocksSubscriptionUpdate(_blocklist, item);
+
+  @override
+  void dispose() {
+    ContentBlocklistService.changes.removeListener(_reloadBlocklist);
+    super.dispose();
   }
 
   void _openFeed() => widget.onOpenFeed != null
@@ -54,7 +80,7 @@ class _SubscriptionHomeCardState extends State<SubscriptionHomeCard> {
         );
 
   Future<void> _open(SubscriptionFeedItem item) async {
-    if (_opening) return;
+    if (_opening || _isBlocked(item)) return;
     setState(() => _opening = true);
     try {
       final video = await _videos.lookupVideo(item.bvid);
@@ -81,7 +107,12 @@ class _SubscriptionHomeCardState extends State<SubscriptionHomeCard> {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: _service,
     builder: (context, _) {
-      final items = _service.feed.take(3).toList();
+      final feed = _service.feed;
+      final visible = _blocklist.isNotEmpty
+          ? feed.where((item) => !_isBlocked(item)).toList()
+          : feed;
+      final items = visible.take(3).toList();
+      final hidden = feed.length - visible.length;
       return Card(
         key: const Key('home-subscription-card'),
         clipBehavior: Clip.antiAlias,
@@ -130,7 +161,8 @@ class _SubscriptionHomeCardState extends State<SubscriptionHomeCard> {
                 padding: const EdgeInsets.all(16),
                 child: Text(_service.storageError!),
               ),
-            if (items.isEmpty)
+            if (hidden > 0) DiscoveryBlocklistNotice(hiddenCount: hidden),
+            if (items.isEmpty && hidden == 0)
               Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(
