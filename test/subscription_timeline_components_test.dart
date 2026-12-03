@@ -94,6 +94,8 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.textContaining('学习频道'), findsWidgets);
+    // 初始未选择任何来源。
+    expect(selected, isNull);
     expect(tester.takeException(), isNull);
   });
 }
