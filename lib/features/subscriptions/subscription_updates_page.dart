@@ -16,6 +16,7 @@ import '../player/player_page.dart';
 import '../profile/user_profile_page.dart';
 import '../profile/collection_detail_page.dart';
 import 'subscription_feed_tile.dart';
+import 'subscription_source_rail.dart';
 import 'subscription_history_page.dart';
 
 class SubscriptionUpdatesPage extends StatefulWidget {
@@ -238,71 +239,19 @@ class _SubscriptionUpdatesPageState extends State<SubscriptionUpdatesPage>
         ),
         if (_service.sources.isNotEmpty)
           Expanded(
-            child: ListView(
-              key: const Key('subscription-source-filters'),
-              scrollDirection: Axis.horizontal,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: ChoiceChip(
-                    label: const Text('全部来源'),
-                    selected: _sourceKey == null,
-                    onSelected: (_) => setState(() {
-                      _sourceKey = null;
-                      _selected.clear();
-                    }),
-                  ),
-                ),
-                for (final source in _service.sources)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 10),
-                    child: Semantics(
-                      selected: _sourceKey == source.key,
-                      child: InkWell(
-                        key: ValueKey('source-filter-${source.key}'),
-                        onTap: () => setState(() {
-                          _sourceKey = _sourceKey == source.key
-                              ? null
-                              : source.key;
-                          _selected.clear();
-                        }),
-                        borderRadius: BorderRadius.circular(12),
-                        child: Container(
-                          width: 96,
-                          padding: const EdgeInsets.all(4),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(12),
-                            color: _sourceKey == source.key
-                                ? Theme.of(
-                                    context,
-                                  ).colorScheme.secondaryContainer
-                                : null,
-                          ),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              SizedBox(
-                                height: 44,
-                                child: FittedBox(
-                                  child: SubscriptionSourceImage(
-                                    source: source,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                source.name,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: Theme.of(context).textTheme.labelSmall,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
+            child: SubscriptionSourceRail(
+              sources: _service.sources,
+              visibleFeed: items,
+              retainedFeed: _service.feed,
+              selected: _sourceKey,
+              actionsReady: true,
+              onSelect: (key) {
+                if (!mounted) return;
+                setState(() {
+                  _sourceKey = key;
+                  _selected.clear();
+                });
+              },
             ),
           ),
       ],
@@ -394,7 +343,7 @@ class _SubscriptionUpdatesPageState extends State<SubscriptionUpdatesPage>
       key: 'retention',
       builder: (context) => const Padding(
         padding: EdgeInsets.symmetric(vertical: 20, horizontal: 12),
-        child: Text('已读记录会保留七天，到期后自动清除', textAlign: TextAlign.center),
+        child: Text('更新按内容时间保留 14 天，到期后自动清除', textAlign: TextAlign.center),
       ),
     ));
     return rows;
