@@ -104,6 +104,10 @@ class _EditableCardBoardState extends State<EditableCardBoard>
   void initState() {
     super.initState();
     _editing = widget.initialEditing;
+    // 首帧就用登记表顺序渲染，避免异步读取布局期间整块卡片缺失。
+    _editing = widget.initialEditing;
+    // 首帧就用登记表顺序渲染，避免异步读取布局期间整块卡片缺失。
+    _layout = DashboardLayout(order: const <String>[]).reconcile(_cards);
     _service = widget.service ?? DashboardLayoutService();
     _wiggle = AnimationController(
       vsync: this,
