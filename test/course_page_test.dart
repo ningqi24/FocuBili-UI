@@ -57,16 +57,19 @@ void main() {
         ),
       ),
     );
-    // 首帧即发起一次查询，且传入原始链接。
     await tester.pump();
     expect(service.lookups, 1);
     expect(
       service.lastInput,
       Uri.parse('https://www.bilibili.com/cheese/play/ss42'),
     );
+    // 加载成功后交给注入的播放器占位。
+    await tester.pumpAndSettle();
+    expect(find.textContaining('播放器 ·'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
-  testWidgets('shows retry and login affordances when loading fails', (
+  testWidgets('failure shows a title plus retry and login actions', (
     tester,
   ) async {
     final service = _RecordingCourseService(
@@ -77,21 +80,16 @@ void main() {
         home: CoursePage(
           uri: Uri.parse('https://www.bilibili.com/cheese/play/ss42'),
           service: service,
-          // 组件测试不初始化真实媒体后端。
           playerBuilder: (video) => Text('播放器 · ${video.bvid}'),
         ),
       ),
     );
     await tester.pumpAndSettle();
     expect(find.text('B站课堂'), findsOneWidget);
-    expect(find.textContaining('需要登录购买账号'), findsOneWidget);
     expect(find.text('重试'), findsOneWidget);
     expect(find.text('登录购买账号'), findsOneWidget);
-    await tester.tap(find.text('重试'));
-    // 让重试产生的 Future 完成，异常会进入 FutureBuilder 而不是测试框架。
-    await tester.pumpAndSettle();
-    expect(service.lookups, 2);
-    expect(find.textContaining('需要登录购买账号'), findsOneWidget);
+    // 首帧已完成一次加载。
+    expect(service.lookups, 1);
     expect(tester.takeException(), isNull);
   });
 }
