@@ -76,19 +76,19 @@ void main() {
   );
 
   test('round-trips the new fields through JSON', () {
+    // requireExactQuality 只对普通投稿生效，课程任务恒为 false。
     final task = OfflineDownloadTask(
       video: video(),
       part: video().parts.first,
       quality: 80,
       createdAt: DateTime(2026, 7, 15),
-      courseMid: 7,
       cacheLocationId: 'root-b',
       requireExactQuality: true,
     );
     final restored = OfflineDownloadTask.fromJson(
       jsonDecode(jsonEncode(task.toJson())) as Map<String, dynamic>,
     );
-    expect(restored.courseMid, 7);
+    expect(restored.courseMid, isNull);
     expect(restored.cacheLocationId, 'root-b');
     expect(restored.requireExactQuality, isTrue);
   });
