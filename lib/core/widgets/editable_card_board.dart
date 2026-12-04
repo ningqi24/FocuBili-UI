@@ -103,7 +103,6 @@ class _EditableCardBoardState extends State<EditableCardBoard>
   @override
   void initState() {
     super.initState();
-    _editing = widget.initialEditing;
     // 首帧就用登记表顺序渲染，避免异步读取布局期间整块卡片缺失。
     _editing = widget.initialEditing;
     // 首帧就用登记表顺序渲染，避免异步读取布局期间整块卡片缺失。
