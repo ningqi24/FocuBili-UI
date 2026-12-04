@@ -34,6 +34,7 @@ import '../../models/video_shot_preview.dart';
 import '../../models/watch_history_entry.dart';
 import '../../models/learning_list_entry.dart';
 import '../../models/offline_download_task.dart';
+import '../../models/ab_repeat_range.dart';
 import '../profile/content_blocklist_page.dart';
 import '../search/content_block_actions.dart';
 import '../../services/device_status_service.dart';
@@ -79,6 +80,8 @@ import 'enhancements/player_enhancement_controller.dart';
 import 'enhancements/video_chapter_widgets.dart';
 import '../../core/theme/app_text_scale.dart';
 import 'playback_resume_plan.dart';
+import 'widgets/player_ab_repeat_dock.dart';
+import 'widgets/player_ab_repeat_sheet.dart';
 import 'widgets/player_control_widgets.dart';
 import 'widgets/player_control_layout.dart';
 import 'widgets/player_library_action.dart';
@@ -508,6 +511,7 @@ class _PlayerPageState extends State<PlayerPage>
   /// 返回应用时刷新本机笔记，兼容从外部笔记页面返回后的标记更新。
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    _handleAbRepeatLifecycle(state);
     if (state == AppLifecycleState.resumed) {
       unawaited(_loadCurrentVideoNotes());
     }

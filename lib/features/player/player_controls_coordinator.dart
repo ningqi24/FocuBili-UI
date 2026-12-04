@@ -142,7 +142,8 @@ mixin _PlayerControlsCoordinator
   @override
   Future<void> _seekNativeTo(Duration position) async {
     _beginFocusSeekTransition();
-    await _playbackService.seekTo(position);
+    // 交给 AB 协调器包裹，内部切章节时可安全等待全部临时跳转结束。
+    await _runTemporaryCaptureSeek(() => _playbackService.seekTo(position));
     _restartDanmakuPresentationFrom(position);
   }
 
@@ -606,8 +607,14 @@ mixin _PlayerControlsCoordinator
     }
   }
 
-  /// 打开内容屏蔽管理页；返回后刷新屏蔽计数，保证首页提示同步。
+  /// 打开内容屏蔽管理页；离开前暂停并清理 AB 区间与未完成的 seek。
   Future<void> _openContentBlocklist() async {
+    _cancelNoteCaptureForExternalNavigation();
+    _clearAbRepeatForNavigation();
+    await _drainAbRepeatSeek();
+    if (!mounted) return;
+    await _playbackService.pause();
+    if (!mounted) return;
     await Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => const ContentBlocklistPage()),
     );

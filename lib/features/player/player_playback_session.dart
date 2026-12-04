@@ -496,7 +496,14 @@ mixin _PlayerPlaybackSession on State<PlayerPage> {
     }
     final bool shouldRestartDanmakuPresentation =
         _shouldRestartDanmakuPresentation(previousSnapshot, snapshot);
+    // AB 复读会在 B 点回跳，此时不能把这次 ended 当成播放结束。
+    final bool abRepeatConsumesEnd = _observeAbRepeatSnapshot(
+      previousSnapshot,
+      snapshot,
+      positionEvent: true,
+    );
     final bool justEnded =
+        !abRepeatConsumesEnd &&
         previousSnapshot.phase != PlaybackPhase.ended &&
         snapshot.phase == PlaybackPhase.ended;
     final bool leftEnded =
