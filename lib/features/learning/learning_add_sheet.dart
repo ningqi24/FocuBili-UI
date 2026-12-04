@@ -24,6 +24,58 @@ abstract final class LearningAddSheet {
     position: position,
   );
 
+  /// 从已经勾选的独立视频开始：仍由用户决定分 P、学科分组与容量，不重选视频。
+  static Future<LearningBatchResult?> showSelectedVideos(
+    BuildContext context, {
+    required List<CreatorVideo> items,
+    bool Function()? canConfirm,
+    required BilibiliService videoService,
+    required LearningListService service,
+  }) async {
+    final seen = <String>{};
+    final selected = items
+        .where((e) => e.bvid.isNotEmpty && seen.add(e.bvid))
+        .toList(growable: false);
+    if (selected.isEmpty || canConfirm?.call() == false) return null;
+    final details = await showDialog<_LoadedCollection>(
+      context: context,
+      builder: (_) =>
+          _CollectionDetailLoader(items: selected, service: videoService),
+    );
+    if (details == null || !context.mounted || canConfirm?.call() == false) {
+      return null;
+    }
+    final videos = details.videos, failed = details.failed;
+    if (failed.isNotEmpty) {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (dialog) => AlertDialog(
+          title: const Text('部分视频详情读取失败'),
+          content: SingleChildScrollView(
+            child: Text(
+              '失败 ${failed.length} 支：${failed.join('、')}\n可继续选择已读取的 ${videos.length} 支视频，失败项不会加入。',
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialog, false),
+              child: const Text('取消'),
+            ),
+            FilledButton(
+              onPressed: videos.isEmpty
+                  ? null
+                  : () => Navigator.pop(dialog, true),
+              child: const Text('继续选择成功项'),
+            ),
+          ],
+        ),
+      );
+      if (confirmed != true || !context.mounted) return null;
+    }
+    if (videos.isEmpty) return null;
+    return _showParts(context, videos, service);
+  }
+
   static Future<LearningBatchResult?> showCollection(
     BuildContext context, {
     required int ownerMid,
