@@ -550,6 +550,9 @@ class BilibiliPlaybackSession {
   final int _localGeneration;
   final String _path;
 
+  /// 会话作用域键：本地代号与快照代号的组合，用于隔离不同账号的缓存。
+  Object get scopeKey => (_localGeneration, snapshot.generation);
+
   /// 是否由原生层限定了作用域 Cookie；用于判断会话是否可直接复用。
   bool get hasScopedCookieHeaders => _native != null;
 

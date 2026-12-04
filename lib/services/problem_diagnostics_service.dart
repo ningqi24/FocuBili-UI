@@ -7,6 +7,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/playback_request_diagnostic.dart';
+import '../models/video_metadata_request_diagnostic.dart';
 import '../platform/app_platform.dart';
 import '../platform/platform_services.dart';
 import '../core/build_metadata.g.dart';
@@ -586,6 +587,26 @@ class ProblemDiagnosticsService {
     final operation = _pendingWrites.then((_) => _recordEntry(entry));
     _pendingWrites = operation;
     return operation;
+  }
+
+  /// 记录视频资料请求的安全事实：成功后低画质也会留下证据。
+  Future<void> recordVideoMetadataRequest(
+    VideoMetadataRequestDiagnostic diagnostic, {
+    required bool details,
+  }) {
+    final apiCode = int.tryParse(diagnostic.fields['api_code'] ?? '');
+    return record(
+      ProblemDiagnosticEntry(
+        occurredAt: _clock(),
+        category: 'videoMetadataRequest',
+        operation: details ? 'open_video_detail' : 'resolve_video_parts',
+        errorCode: apiCode == 0 ? null : apiCode,
+        description: diagnostic.fields['outcome'] == 'success'
+            ? '视频资料请求成功。'
+            : '视频资料请求未完成，请结合阶段和状态码检查。',
+        additionalInfo: diagnostic.fields,
+      ),
+    );
   }
 
   Future<void> _recordEntry(ProblemDiagnosticEntry entry) async {
