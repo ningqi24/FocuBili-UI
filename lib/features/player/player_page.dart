@@ -12,6 +12,7 @@ import 'package:window_manager/window_manager.dart';
 import 'widgets/player_tap_gesture.dart';
 
 import '../../core/layout/adaptive_layout.dart';
+import '../../core/widgets/drag_checkbox_options.dart';
 import '../../core/layout/app_scroll_behavior.dart';
 import '../../core/layout/device_orientation_policy.dart';
 import '../../core/theme/app_theme.dart';
@@ -102,6 +103,7 @@ part 'player_controls_coordinator.dart';
 part 'player_listening_coordinator.dart';
 part 'player_sleep_timer_coordinator.dart';
 part 'player_video_coordinator.dart';
+part 'player_multi_part_cache.dart';
 part 'player_controls_view.dart';
 part 'player_feedback_view.dart';
 part 'player_details_view.dart';

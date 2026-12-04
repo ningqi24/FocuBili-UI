@@ -30,6 +30,12 @@ extension _PlayerLocalLibrary on _PlayerPageState {
     final part = _currentPart;
     _updatePlayerState(() => _offlineDownloading = true);
     try {
+      // 多分 P 的普通投稿先让用户挑分 P，再回到单 P 的下载/删除流程。
+      if (!video.isCourse && video.parts.length > 1) {
+        await _selectOfflineParts(video);
+        if (mounted) await _loadOfflineState();
+        return;
+      }
       final downloaded = await _offlineVideoService.isDownloaded(
         video.bvid,
         cid: part.cid,
@@ -97,29 +103,7 @@ extension _PlayerLocalLibrary on _PlayerPageState {
               task.status.name == 'queued' || task.status.name == 'downloading'
               ? '已加入下载队列'
               : '下载任务已存在';
-          if (_fullscreen ||
-              AdaptiveLayout.usesWorkspace(MediaQuery.sizeOf(context))) {
-            _playerNotices.show(
-              message,
-              duration: const Duration(seconds: 4),
-              actionLabel: '查看队列',
-              onAction: () => unawaited(_openDownloadQueue()),
-            );
-          } else {
-            ScaffoldMessenger.of(context)
-              ..hideCurrentSnackBar()
-              ..showSnackBar(
-                SnackBar(
-                  duration: const Duration(seconds: 4),
-                  persist: false,
-                  content: Text(message),
-                  action: SnackBarAction(
-                    label: '查看队列',
-                    onPressed: () => unawaited(_openDownloadQueue()),
-                  ),
-                ),
-              );
-          }
+          _showOfflineQueueNotice(message);
         }
       }
       if (mounted) await _loadOfflineState();
@@ -132,6 +116,42 @@ extension _PlayerLocalLibrary on _PlayerPageState {
     } finally {
       if (mounted) _updatePlayerState(() => _offlineDownloading = false);
     }
+  }
+
+  /// 离线操作结果统一在播放器内提示，并把「查看队列」作为唯一动作。
+  void _showOfflineQueueNotice(String message) => _showOfflineNotice(
+    message,
+    actionLabel: '查看队列',
+    onAction: () => unawaited(_openDownloadQueue()),
+  );
+
+  /// 全屏或桌面工作区用播放器内提示，其余用 SnackBar，避免遮挡画面。
+  void _showOfflineNotice(
+    String message, {
+    required String actionLabel,
+    required VoidCallback onAction,
+    Duration duration = const Duration(seconds: 4),
+  }) {
+    if (_fullscreen ||
+        AdaptiveLayout.usesWorkspace(MediaQuery.sizeOf(context))) {
+      _playerNotices.show(
+        message,
+        duration: duration,
+        actionLabel: actionLabel,
+        onAction: onAction,
+      );
+      return;
+    }
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          duration: duration,
+          persist: false,
+          content: Text(message),
+          action: SnackBarAction(label: actionLabel, onPressed: onAction),
+        ),
+      );
   }
 
   /// Opens queue management without allowing the covered player to keep playing.
