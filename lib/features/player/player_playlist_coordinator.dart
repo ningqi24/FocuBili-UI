@@ -51,6 +51,11 @@ mixin _PlayerPlaylistCoordinator on State<PlayerPage>, _PlayerVideoCoordinator {
   /// 取消尚未完成的自动切换，暂停、手动导航和退出后不恢复旧请求。
   void _cancelPlaylistAdvance() => _playlistEpoch++;
 
+  /// 有进行中的专注会话时，完播交给专注流程处理，来源列表不自动推进。
+  @override
+  bool get _focusSessionActive =>
+      widget.focusTimerController?.activeSession != null;
+
   /// 来源为学习清单时禁止扩展未保存的分 P，也不参与自动推进。
   @override
   bool get _playlistUsesExactParts =>

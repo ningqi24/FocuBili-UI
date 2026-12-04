@@ -21,6 +21,9 @@ mixin _PlayerPlaybackSession on State<PlayerPage> {
   /// 学习清单来源不允许扩展分 P，也不参与自动推进。
   bool get _playlistUsesExactParts;
 
+  /// 当前是否有进行中的专注会话；有专注时由专注流程接管完播。
+  bool get _focusSessionActive;
+
   /// 由播放列表协调器提供来源列表展示入口。
   Future<void> _showPlaylist();
   Future<void> _suspendAbRepeatForSource();
@@ -636,6 +639,8 @@ mixin _PlayerPlaybackSession on State<PlayerPage> {
           !shouldRestartLoop &&
           !completedLearningEntry &&
           !_playlistUsesExactParts &&
+          // 专注会话有自己的完播与暂停流程，自动推进会让它意外进入暂停态。
+          !_focusSessionActive &&
           _hasPlaylistNavigation;
       if (shouldAdvancePlaylist) {
         unawaited(_advancePlaylistOnCompletion());
