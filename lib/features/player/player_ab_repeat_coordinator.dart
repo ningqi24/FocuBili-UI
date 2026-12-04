@@ -50,7 +50,6 @@ mixin _PlayerAbRepeatCoordinator
   int _abRepeatCaptureDepth = 0;
   Duration? _abRepeatCaptureRestoreTarget;
   int? _abRepeatCaptureRestoreSource;
-  int _abRepeatPauseRevision = 0;
 
   int _abRepeatCaptureSerial = 0;
 
@@ -262,7 +261,6 @@ mixin _PlayerAbRepeatCoordinator
   }
 
   void _abRepeatPlaybackIntent(bool playing, {bool backend = false}) {
-    if (!playing && !backend) _abRepeatPauseRevision++;
     _abRepeatUserPaused = !playing;
     if (!playing) {
       _abRepeatEndExpected = false;
