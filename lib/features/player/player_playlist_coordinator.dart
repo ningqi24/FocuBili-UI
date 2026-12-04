@@ -51,7 +51,8 @@ mixin _PlayerPlaylistCoordinator on State<PlayerPage>, _PlayerVideoCoordinator {
   /// 取消尚未完成的自动切换，暂停、手动导航和退出后不恢复旧请求。
   void _cancelPlaylistAdvance() => _playlistEpoch++;
 
-  /// 来源为学习清单时禁止扩展未保存的分 P。
+  /// 来源为学习清单时禁止扩展未保存的分 P，也不参与自动推进。
+  @override
   bool get _playlistUsesExactParts =>
       _playlist?.items.any((item) => item.learningEntry != null) ?? false;
 

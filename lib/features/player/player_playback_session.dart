@@ -18,6 +18,9 @@ mixin _PlayerPlaybackSession on State<PlayerPage> {
   /// 由播放列表协调器判定当前是否还有可导航项。
   bool get _hasPlaylistNavigation;
 
+  /// 学习清单来源不允许扩展分 P，也不参与自动推进。
+  bool get _playlistUsesExactParts;
+
   /// 由播放列表协调器提供来源列表展示入口。
   Future<void> _showPlaylist();
   Future<void> _suspendAbRepeatForSource();
@@ -625,11 +628,14 @@ mixin _PlayerPlaybackSession on State<PlayerPage> {
         _completionLearningFinished = false;
         _showControls = true;
       }
-      // 来源列表还有下一项时自动前进；互动分支与循环播放优先，不抢占行为。
+      // 来源列表还有下一项时自动前进；互动分支、循环播放与学习清单优先，
+      // 学习清单有自己的完播流程，不能被来源列表推进抢走。
       final bool shouldAdvancePlaylist =
           justEnded &&
           !interactiveCompletion &&
           !shouldRestartLoop &&
+          !completedLearningEntry &&
+          !_playlistUsesExactParts &&
           _hasPlaylistNavigation;
       if (shouldAdvancePlaylist) {
         unawaited(_advancePlaylistOnCompletion());
