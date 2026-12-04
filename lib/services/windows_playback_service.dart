@@ -77,9 +77,10 @@ class WindowsPlaybackService
     if (guard == null) return;
     unawaited(() async {
       try {
-        await guard.validate();
+        // 直接向库重新索要该章节：授权被撤销或到期会抛错。
+        await guard.library.open(guard.entry);
       } catch (_) {
-        // 校验失败即撤销播放，让用户回到离线缓存页重新选择。
+        // 校验失败即暂停播放，让用户回到离线缓存页重新选择。
         await _player.pause();
       }
     }());
