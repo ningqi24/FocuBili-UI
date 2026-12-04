@@ -495,6 +495,36 @@ class BilibiliInteractionService {
   bool _matchesCurrentScope(_InteractionSession session) =>
       CacheLifecycle.accountScope == 'mid:${session.accountMid}';
 
+  /// 在确认账号与目标收藏夹仍有效后收藏视频；已收藏时返回 false。
+  /// 复用现有只读查询与写接口，不依赖更晚版本才有的会话代际字段。
+  Future<bool> addToVerifiedFavoriteFolder({
+    required int aid,
+    required int mediaId,
+    required int expectedMid,
+    required bool Function() isCurrent,
+  }) async {
+    if (aid <= 0 || mediaId <= 0 || expectedMid <= 0 || !isCurrent()) {
+      throw const BilibiliInteractionException('当前视频、账号或收藏夹不可用。');
+    }
+    final _InteractionSession session = await _openSession();
+    if (session.accountMid != expectedMid || !isCurrent()) {
+      throw const BilibiliInteractionException('账号已变化，未继续收藏。');
+    }
+    final Map<Object?, Object?> data = await _getData(
+      _favoriteFolderEndpoint(session: session, aid: aid),
+      session,
+    );
+    final BilibiliFavoriteFolder? target = _parseFavoriteFolders(data['list'])
+        .where((BilibiliFavoriteFolder folder) => folder.mediaId == mediaId)
+        .firstOrNull;
+    if (!isCurrent() || target == null) {
+      throw const BilibiliInteractionException('账号或收藏夹已不可用。');
+    }
+    if (target.containsVideo) return false;
+    await setFavoriteFolder(aid: aid, mediaId: mediaId, favorited: true);
+    return true;
+  }
+
   /// 把视频加入或移出用户明确选择的单个收藏夹。
   Future<void> setFavoriteFolder({
     required int aid,
