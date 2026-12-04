@@ -186,7 +186,6 @@ mixin _PlayerPlaylistCoordinator on State<PlayerPage>, _PlayerVideoCoordinator {
   }
 
   /// 模式保存成功后再应用，避免重开播放器时意外恢复另一种行为。
-  @override
   Future<void> _selectPlaybackMode(PlaybackMode mode) async {
     try {
       await _playbackPreferencesService.saveMode(mode);
