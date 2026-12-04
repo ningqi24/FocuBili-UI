@@ -15,9 +15,6 @@ mixin _PlayerPlaybackSession on State<PlayerPage> {
   /// 播放自然结束时推进到来源列表的下一项（由播放列表协调器实现）。
   Future<void> _advancePlaylistOnCompletion();
 
-  /// 取消尚未执行的推进，避免用户手动操作后又被自动切走。
-  void _cancelPlaylistAdvance();
-
   /// 由播放列表协调器判定当前是否还有可导航项。
   bool get _hasPlaylistNavigation;
 

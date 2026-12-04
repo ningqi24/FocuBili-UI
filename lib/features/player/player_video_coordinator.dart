@@ -4,7 +4,6 @@ part of 'player_page.dart';
 mixin _PlayerVideoCoordinator
     on
         State<PlayerPage>,
-        _PlayerPlaylistCoordinator,
         _PlayerPlaybackSession,
         _PlayerLearningCoordinator,
         _PlayerFocusCoordinator,
@@ -147,8 +146,6 @@ mixin _PlayerVideoCoordinator
       _showPlayerNotice('视频已变化，请重新选择当前视频的分 P。');
       return;
     }
-    // 用户手动切分 P 后，不应再被自动推进带到列表下一项。
-    _cancelPlaylistAdvance();
     final generation = _beginVideoNavigation();
     if (part.cid == _currentPart.cid) {
       if (_partSelectorExpanded) {
@@ -309,13 +306,21 @@ mixin _PlayerVideoCoordinator
     (VideoPart part) => part.cid == _currentPart.cid,
   );
 
-  /// 切换到上一项；由播放列表协调器统一处理分 P 与跨来源分页。
-  void _playPreviousPart() =>
-      unawaited(_moveInPlaylist(forward: false, automatic: false));
+  /// 切换到当前分P的上一集；已是第一集时保持禁用。
+  void _playPreviousPart() {
+    final int index = _currentPartIndex;
+    if (index > 0) {
+      unawaited(_changePart(_activeVideo.parts[index - 1]));
+    }
+  }
 
-  /// 切换到下一项；由播放列表协调器统一处理分 P 与跨来源分页。
-  void _playNextPart() =>
-      unawaited(_moveInPlaylist(forward: true, automatic: false));
+  /// 切换到当前分P的下一集；已是最后一集时保持禁用。
+  void _playNextPart() {
+    final int index = _currentPartIndex;
+    if (index >= 0 && index < _activeVideo.parts.length - 1) {
+      unawaited(_changePart(_activeVideo.parts[index + 1]));
+    }
+  }
 
   /// 当下层播放器夺走唯一原生通道时，重新创建纹理并打开当前视频，恢复原页面的播放所有权。
   @override
@@ -636,12 +641,6 @@ mixin _PlayerVideoCoordinator
 
   /// 由页面状态类提供详情简介的展开状态。
   set _descriptionExpanded(bool value);
-
-  /// 由播放列表协调器统一处理分 P 与跨来源分页。
-  Future<void> _moveInPlaylist({
-    required bool forward,
-    required bool automatic,
-  });
 
   /// 取消互动提示并释放合集预览和增强控制器。
   void _disposePlayerVideoCoordinator() {
