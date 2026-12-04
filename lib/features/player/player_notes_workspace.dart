@@ -317,6 +317,12 @@ mixin _PlayerNotesWorkspace on State<PlayerPage> {
     final Duration returnPosition = _playbackSnapshot.position;
     final bool shouldResume = _playing;
     final VideoPart targetPart = _findVideoNotePart(_notePartCid);
+    // 捕获序号用于判定本次截图是否已被后续导航取代，避免旧回调覆盖新状态。
+    final int captureSerial = await _beginAbRepeatCapture();
+    bool isCurrentCapture() =>
+        mounted &&
+        returnPart.cid == _currentPart.cid &&
+        _isCurrentAbRepeatCapture(captureSerial);
     if (shouldResume) {
       await _playbackService.pause();
     }
@@ -333,11 +339,13 @@ mixin _PlayerNotesWorkspace on State<PlayerPage> {
         await _changePart(returnPart);
         await _playbackService.pause();
       }
+      _prepareAbRepeatCaptureRestore(returnPosition);
       await _seekNativeTo(returnPosition);
       // AB 复读开启期间若刚被手动暂停，截图完成后不要擅自恢复播放。
-      if (shouldResume && _canResumeAfterNoteCapture) {
+      if (isCurrentCapture() && shouldResume && _canResumeAfterNoteCapture) {
         await _playbackService.play();
       }
+      _endAbRepeatCapture();
     }
   }
 

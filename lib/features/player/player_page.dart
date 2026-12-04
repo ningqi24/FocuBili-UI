@@ -34,6 +34,7 @@ import '../../models/video_shot_preview.dart';
 import '../../models/watch_history_entry.dart';
 import '../../models/learning_list_entry.dart';
 import '../../models/offline_download_task.dart';
+import '../../models/ab_repeat_range.dart';
 import '../profile/content_blocklist_page.dart';
 import '../search/content_block_actions.dart';
 import '../../services/device_status_service.dart';
