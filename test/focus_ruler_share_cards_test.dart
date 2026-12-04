@@ -13,7 +13,7 @@ FocusSession _session({String goal = '读完一章', String? videoTitle}) {
     plannedDuration: const Duration(minutes: 25),
     startedAt: start,
     accumulatedFocusDuration: const Duration(minutes: 21),
-    status: FocusSessionStatus.finished,
+    status: FocusSessionStatus.completed,
     finishedAt: start.add(const Duration(minutes: 25)),
     sourceVideoTitle: videoTitle,
   );
