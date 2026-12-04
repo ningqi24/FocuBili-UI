@@ -87,7 +87,6 @@ class _EditableCardBoardState extends State<EditableCardBoard>
   bool _editing = false;
 
   /// 从宿主配置初始化编辑态，仅在首帧前调用一次。
-  bool _editingInitialized = false;
   bool _loading = true;
   bool _finishing = false;
   int _generation = 0;
@@ -105,7 +104,6 @@ class _EditableCardBoardState extends State<EditableCardBoard>
   void initState() {
     super.initState();
     _editing = widget.initialEditing;
-    _editingInitialized = true;
     _service = widget.service ?? DashboardLayoutService();
     _wiggle = AnimationController(
       vsync: this,
@@ -133,7 +131,6 @@ class _EditableCardBoardState extends State<EditableCardBoard>
       _load();
     } else {
       _layout = _layout.reconcile(_cards);
-      _editingInitialized = true;
       _dragLayout = _dragLayout?.reconcile(_cards);
       _pendingDropLayout = _pendingDropLayout?.reconcile(_cards);
     }
