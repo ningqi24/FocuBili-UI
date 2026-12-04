@@ -8,15 +8,24 @@ import 'bilibili_request_policy.dart';
 import 'http_user_agent_preferences.dart';
 import 'offline_video_service.dart';
 
+import 'bilibili_wbi_signing_service.dart';
+
 /// 定义可替换的 JSON 请求函数，方便测试时不用真的访问网络。
 typedef JsonRequest = Future<String> Function(Uri uri);
 
 /// 表示公开视频信息查询失败，并向页面提供适合直接展示给用户的说明。
-class BilibiliLookupException implements Exception {
+/// 只暴露固定文案与独立的传输/业务状态，不携带 Cookie 或请求正文。
+class BilibiliLookupException implements Exception, BilibiliRequestFailure {
   /// 创建一条用户能理解的查询失败说明。
-  const BilibiliLookupException(this.message);
+  const BilibiliLookupException(this.message, {this.httpStatus, this.apiCode});
 
   final String message;
+
+  @override
+  final int? httpStatus;
+
+  @override
+  final int? apiCode;
 
   /// 把异常转换为简短文字，便于调试日志和页面统一展示。
   @override
