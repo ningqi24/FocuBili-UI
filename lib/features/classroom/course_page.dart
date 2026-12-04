@@ -7,9 +7,17 @@ import '../profile/login_page.dart';
 
 /// 显式打开课程后读取目录，进入现有播放器并复用选集、进度与笔记。
 class CoursePage extends StatefulWidget {
-  const CoursePage({super.key, required this.uri, this.service});
+  const CoursePage({
+    super.key,
+    required this.uri,
+    this.service,
+    this.playerBuilder,
+  });
   final Uri uri;
   final BilibiliCourseService? service;
+
+  /// 测试可替换播放器，避免在组件测试中初始化真实媒体后端。
+  final Widget Function(VideoPreview video)? playerBuilder;
 
   @override
   State<CoursePage> createState() => _CoursePageState();
@@ -32,12 +40,13 @@ class _CoursePageState extends State<CoursePage> {
     builder: (context, snapshot) {
       if (snapshot.hasData) {
         final video = snapshot.data!;
-        return PlayerPage(
-          video: video,
-          initialPartCid: video.requestedCourseEpisodeId == null
-              ? null
-              : video.cid,
-        );
+        return widget.playerBuilder?.call(video) ??
+            PlayerPage(
+              video: video,
+              initialPartCid: video.requestedCourseEpisodeId == null
+                  ? null
+                  : video.cid,
+            );
       }
       return Scaffold(
         appBar: AppBar(title: const Text('B站课堂')),

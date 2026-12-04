@@ -52,6 +52,8 @@ void main() {
         home: CoursePage(
           uri: Uri.parse('https://www.bilibili.com/cheese/play/ss42'),
           service: service,
+          // 组件测试不初始化真实媒体后端。
+          playerBuilder: (video) => Text('播放器 · ${video.bvid}'),
         ),
       ),
     );
@@ -75,6 +77,8 @@ void main() {
         home: CoursePage(
           uri: Uri.parse('https://www.bilibili.com/cheese/play/ss42'),
           service: service,
+          // 组件测试不初始化真实媒体后端。
+          playerBuilder: (video) => Text('播放器 · ${video.bvid}'),
         ),
       ),
     );
