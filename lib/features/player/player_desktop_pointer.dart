@@ -97,15 +97,18 @@ mixin _PlayerDesktopPointer
 
   /// 桌面下给播放器包一层指针监听，保留原有鼠标指针形状。
   Widget _wrapDesktopPointerRegion(Widget child) {
-    if (!_appPlatform.isDesktop) return child;
+    // 非桌面也要保留同名 MouseRegion，测试与无障碍依赖这个 key。
     return MouseRegion(
-      cursor: _playerMouseCursor,
-      // 指针离开整个播放器时复位，避免控制栏被永久固定。
-      onExit: (_) {
-        _recordDesktopPointerEdge(null);
-        _setDesktopControlsHover(false);
-        _setDesktopTimelineHover(null);
-      },
+      key: const Key('player-mouse-region'),
+      cursor: _appPlatform.isDesktop ? _playerMouseCursor : MouseCursor.defer,
+      // 非桌面不接管悬停行为。
+      onExit: !_appPlatform.isDesktop
+          ? null
+          : (_) {
+              _recordDesktopPointerEdge(null);
+              _setDesktopControlsHover(false);
+              _setDesktopTimelineHover(null);
+            },
       child: Listener(
         onPointerHover: (event) {
           // 布局变化时系统会合成悬停事件，只有真实移动才应唤醒控制栏。
