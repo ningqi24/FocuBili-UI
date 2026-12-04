@@ -74,6 +74,12 @@ mixin _PlayerNotesWorkspace on State<PlayerPage> {
   /// 使用播放器统一的短提示显示笔记操作结果。
   void _showTransientSnackBar(String message);
 
+  /// AB 复读与截帧互斥，需要由 AB 协调器提供捕获序号和恢复目标。
+  Future<int> _beginAbRepeatCapture();
+  bool _isCurrentAbRepeatCapture(int serial);
+  void _prepareAbRepeatCaptureRestore(Duration position);
+  void _endAbRepeatCapture();
+
   /// 取消笔记计时器并释放输入控制器，供播放器 dispose 统一调用。
   void _disposePlayerNotesWorkspace() {
     _notesRequestGeneration++;

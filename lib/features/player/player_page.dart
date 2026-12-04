@@ -23,6 +23,9 @@ import '../../features/focus/player_focus_sheet.dart';
 import '../../features/focus/player_focus_onboarding.dart';
 import '../../features/notes/video_note_composer.dart';
 import '../../features/profile/user_profile_page.dart';
+import '../../models/ab_repeat_range.dart';
+import '../../models/playback_mode.dart';
+import '../../models/playback_queue.dart';
 import '../../models/video_note.dart';
 import '../../platform/app_platform.dart';
 import '../../models/video_preview.dart';
@@ -74,6 +77,8 @@ import 'enhancements/player_enhancement_controller.dart';
 import 'enhancements/video_chapter_widgets.dart';
 import '../../core/theme/app_text_scale.dart';
 import 'playback_resume_plan.dart';
+import 'widgets/player_ab_repeat_dock.dart';
+import 'widgets/player_ab_repeat_sheet.dart';
 import 'widgets/player_control_widgets.dart';
 import 'widgets/player_control_layout.dart';
 import 'widgets/player_library_action.dart';
@@ -101,6 +106,7 @@ part 'player_controls_coordinator.dart';
 part 'player_listening_coordinator.dart';
 part 'player_sleep_timer_coordinator.dart';
 part 'player_video_coordinator.dart';
+part 'player_playlist_coordinator.dart';
 part 'player_controls_view.dart';
 part 'player_feedback_view.dart';
 part 'player_details_view.dart';
@@ -159,9 +165,13 @@ class PlayerPage extends StatefulWidget {
     this.initialPartCid,
     this.initialPosition,
     this.initialPositionSource = PlayerInitialPositionSource.note,
+    this.playbackQueue,
   });
 
   final VideoPreview video;
+
+  /// 显式来源列表；为空时播放器只使用视频自带的合集信息。
+  final PlaybackQueue? playbackQueue;
   final PlaybackService? playbackService;
   final WatchHistoryService? watchHistoryService;
   final LearningListService? learningListService;
@@ -207,7 +217,9 @@ class _PlayerPageState extends State<PlayerPage>
         _PlayerListeningCoordinator,
         _PlayerSleepTimerCoordinator,
         _PlayerControlsCoordinator,
-        _PlayerVideoCoordinator {
+        _PlayerVideoCoordinator,
+        _PlayerPlaylistCoordinator,
+        _PlayerAbRepeatCoordinator {
   @override
   late final PlaybackService _playbackService;
   @override
@@ -421,6 +433,7 @@ class _PlayerPageState extends State<PlayerPage>
     _activeVideo = widget.video;
     _currentPart = _activeVideo.initialPart;
     _notePartCid = _currentPart.cid;
+    _initializePlaylist();
     _playbackService = widget.playbackService ?? createDefaultPlaybackService();
     _watchHistoryService = widget.watchHistoryService ?? WatchHistoryService();
     _learningListService = widget.learningListService ?? LearningListService();
@@ -492,6 +505,7 @@ class _PlayerPageState extends State<PlayerPage>
   /// 返回应用时刷新本机笔记，兼容从外部笔记页面返回后的标记更新。
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    _handleAbRepeatLifecycle(state);
     if (state == AppLifecycleState.resumed) {
       unawaited(_loadCurrentVideoNotes());
     }
@@ -533,6 +547,8 @@ class _PlayerPageState extends State<PlayerPage>
     _flushCurrentWatchHistoryProgress();
     _flushCurrentLearningListProgress();
     _disposePlayerControlsCoordinator();
+    unawaited(_disposeAbRepeat());
+    _disposePlaylist();
     _disposePlayerVideoCoordinator();
     _disposePlayerPlaybackSession();
     _disposePlayerFocusCoordinator();

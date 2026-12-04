@@ -1,3 +1,5 @@
+import 'playback_mode.dart';
+
 /// 定义设置页可以选择的常用 B 站视频清晰度。
 enum PreferredPlaybackQuality {
   p360(16, '流畅 360P'),
@@ -146,6 +148,7 @@ class PlaybackPreferences {
   /// 创建播放器偏好；旧用户继续默认启用双击，并以 720P 作为两种网络的安全默认值。
   const PlaybackPreferences({
     this.enableDoubleTapSeek = true,
+    this.mode = PlaybackMode.order,
     this.doubleTapRegions = const DoubleTapRegions(),
     this.showPlaybackActionAnimation = true,
     this.controlScale = defaultControlScale,
@@ -160,6 +163,9 @@ class PlaybackPreferences {
   });
 
   final bool enableDoubleTapSeek;
+
+  /// 播放结束后的行为；默认顺序播放，与旧配置保持一致。
+  final PlaybackMode mode;
   final DoubleTapRegions doubleTapRegions;
   final bool showPlaybackActionAnimation;
   final double controlScale;
@@ -175,6 +181,7 @@ class PlaybackPreferences {
   /// 返回只替换指定字段的新配置，避免页面直接修改旧对象。
   PlaybackPreferences copyWith({
     bool? enableDoubleTapSeek,
+    PlaybackMode? mode,
     DoubleTapRegions? doubleTapRegions,
     bool? showPlaybackActionAnimation,
     double? controlScale,
@@ -189,6 +196,7 @@ class PlaybackPreferences {
   }) {
     return PlaybackPreferences(
       enableDoubleTapSeek: enableDoubleTapSeek ?? this.enableDoubleTapSeek,
+      mode: mode ?? this.mode,
       doubleTapRegions: doubleTapRegions?.copyWith() ?? this.doubleTapRegions,
       showPlaybackActionAnimation:
           showPlaybackActionAnimation ?? this.showPlaybackActionAnimation,

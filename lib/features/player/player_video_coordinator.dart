@@ -449,6 +449,7 @@ mixin _PlayerVideoCoordinator
   Future<void> _switchActiveVideo(
     VideoPreview video, {
     LearningListEntry? learningEntry,
+    bool fromBeginning = false,
   }) async {
     final generation = _beginVideoNavigation();
     final LearningListEntry? requestedLearningEntry =
@@ -486,13 +487,19 @@ mixin _PlayerVideoCoordinator
         ? await _loadWatchHistoryResumeEntry(video.bvid)
         : null;
     if (!_isCurrentVideoNavigation(generation)) return;
-    final PlaybackResumePlan resolvedPlan = PlaybackResumePlan.resolve(
-      video: video,
-      requestedPartCid: requestedPartCid,
-      requestedPosition: requestedLearningEntry?.position,
-      savedState: savedState,
-      historyEntry: historyEntry,
-    );
+    // 来源列表前进时从第一个分 P 的开头开始，不复用旧位置的续播。
+    final PlaybackResumePlan resolvedPlan = fromBeginning
+        ? PlaybackResumePlan.direct(
+            part: video.parts.first,
+            position: Duration.zero,
+          )
+        : PlaybackResumePlan.resolve(
+            video: video,
+            requestedPartCid: requestedPartCid,
+            requestedPosition: requestedLearningEntry?.position,
+            savedState: savedState,
+            historyEntry: historyEntry,
+          );
     final PlaybackResumePlan resumePlan = requestedLearningEntry == null
         ? resolvedPlan
         : PlaybackResumePlan.direct(
