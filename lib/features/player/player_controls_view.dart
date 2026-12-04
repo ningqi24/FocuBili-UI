@@ -360,6 +360,19 @@ extension _PlayerControlsView on _PlayerPageState {
         mode: _VideoFitMode.stretch,
       ),
       const PopupMenuDivider(),
+      // 仅当来源列表还有可导航项时才显示播放列表入口。
+      if (_hasPlaylistNavigation)
+        const PopupMenuItem<_PlayerMoreMenuAction>(
+          key: Key('playlist-menu-item'),
+          value: _PlayerMoreMenuAction.playlist,
+          child: Row(
+            children: <Widget>[
+              Icon(Icons.queue_music_rounded),
+              SizedBox(width: 8),
+              Text('播放列表'),
+            ],
+          ),
+        ),
       CheckedPopupMenuItem<_PlayerMoreMenuAction>(
         key: const Key('ab-repeat-menu-item'),
         value: _PlayerMoreMenuAction.abRepeat,

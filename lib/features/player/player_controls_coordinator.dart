@@ -622,6 +622,9 @@ mixin _PlayerControlsCoordinator
       case _PlayerMoreMenuAction.abRepeat:
         unawaited(_showAbRepeatSheet());
         return;
+      case _PlayerMoreMenuAction.playlist:
+        unawaited(_showPlaylist());
+        return;
     }
   }
 
