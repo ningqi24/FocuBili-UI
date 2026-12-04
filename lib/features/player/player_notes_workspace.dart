@@ -74,9 +74,6 @@ mixin _PlayerNotesWorkspace on State<PlayerPage> {
   /// 使用播放器统一的短提示显示笔记操作结果。
   void _showTransientSnackBar(String message);
 
-  /// 截图完成后是否应恢复播放，由 AB 协调器结合生命周期与暂停修订号判断。
-  bool get _canResumeAfterNoteCapture;
-
   /// AB 复读与截帧互斥，需要由 AB 协调器提供捕获序号和恢复目标。
   Future<int> _beginAbRepeatCapture();
   bool _isCurrentAbRepeatCapture(int serial);
@@ -340,8 +337,8 @@ mixin _PlayerNotesWorkspace on State<PlayerPage> {
       }
       _prepareAbRepeatCaptureRestore(returnPosition);
       await _seekNativeTo(returnPosition);
-      // AB 复读开启期间若刚被手动暂停，截图完成后不要擅自恢复播放。
-      if (isCurrentCapture() && shouldResume && _canResumeAfterNoteCapture) {
+      // 截图会临时暂停，完成后按用户进入时的播放状态恢复。
+      if (isCurrentCapture() && shouldResume) {
         await _playbackService.play();
       }
       _endAbRepeatCapture();

@@ -51,13 +51,8 @@ mixin _PlayerAbRepeatCoordinator
   Duration? _abRepeatCaptureRestoreTarget;
   int? _abRepeatCaptureRestoreSource;
   int _abRepeatPauseRevision = 0;
-  int _abRepeatCapturePauseRevision = 0;
-  int _abRepeatCaptureSerial = 0;
 
-  @override
-  bool get _canResumeAfterNoteCapture =>
-      _abRepeatCanRunInLifecycle &&
-      _abRepeatCapturePauseRevision == _abRepeatPauseRevision;
+  int _abRepeatCaptureSerial = 0;
 
   bool get _abRepeatCanRunInLifecycle =>
       _abRepeatLifecycle == AppLifecycleState.resumed ||
@@ -82,7 +77,6 @@ mixin _PlayerAbRepeatCoordinator
   @override
   Future<int> _beginAbRepeatCapture() async {
     final serial = ++_abRepeatCaptureSerial;
-    _abRepeatCapturePauseRevision = _abRepeatPauseRevision;
     _abRepeatCaptureDepth++;
     _abRepeatEpoch++;
     _abRepeatTimer?.cancel();
