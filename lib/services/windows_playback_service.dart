@@ -1,4 +1,5 @@
 import 'bilibili_auth_service.dart';
+import 'course_cache_playback_guard.dart';
 import 'dart:async';
 import 'dart:io';
 import 'apple_playback_session.dart';
@@ -40,6 +41,7 @@ class WindowsPlaybackService
     BilibiliVideoShotService? videoShotService,
     Player? player,
     WindowsPlaybackProgressStore? progressStore,
+    this.courseCacheGuard,
   }) : _sourceService = sourceService ?? BilibiliDesktopPlaybackSourceService(),
        _videoShotService = videoShotService ?? BilibiliVideoShotService(),
        _progressStore = progressStore ?? const WindowsPlaybackProgressStore(),
@@ -57,6 +59,30 @@ class WindowsPlaybackService
     );
     WindowsMediaCacheRuntime.registerPlaybackSession();
     _subscribeToPlayer();
+    // 课程缓存守卫：账号或库变化时撤销当前播放，避免越权继续播放。
+    _courseLibraryVersion = courseCacheGuard?.library.listVersion;
+    courseCacheGuard?.library.addListener(_handleCourseLibraryChanged);
+  }
+
+  /// 课程缓存守卫；普通投稿为 null，行为与之前一致。
+  final CourseCachePlaybackGuard? courseCacheGuard;
+  int? _courseLibraryVersion;
+
+  /// 课程缓存库变化后重新校验；版本未变时忽略，避免重复撤销。
+  void _handleCourseLibraryChanged() {
+    final library = courseCacheGuard?.library;
+    if (library == null || library.listVersion == _courseLibraryVersion) return;
+    _courseLibraryVersion = library.listVersion;
+    final guard = courseCacheGuard;
+    if (guard == null) return;
+    unawaited(() async {
+      try {
+        await guard.validate();
+      } catch (_) {
+        // 校验失败即撤销播放，让用户回到离线缓存页重新选择。
+        await _player.pause();
+      }
+    }());
   }
 
   static const Duration _progressSaveInterval = Duration(seconds: 5);
@@ -790,6 +816,7 @@ class WindowsPlaybackService
   /// 保存最后进度、释放 media_kit 与全部订阅，不触碰 Windows 显示器亮度。
   @override
   Future<void> dispose() async {
+    courseCacheGuard?.library.removeListener(_handleCourseLibraryChanged);
     _sleepTimer?.cancel();
     _bufferTimer?.cancel();
     if (_disposed) {
