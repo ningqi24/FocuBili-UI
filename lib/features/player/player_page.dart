@@ -110,7 +110,6 @@ part 'player_listening_coordinator.dart';
 part 'player_sleep_timer_coordinator.dart';
 part 'player_video_coordinator.dart';
 part 'player_multi_part_cache.dart';
-part 'player_ab_repeat_coordinator.dart';
 part 'player_controls_view.dart';
 part 'player_feedback_view.dart';
 part 'player_details_view.dart';
@@ -135,7 +134,6 @@ enum _PlayerMoreMenuAction {
   blockVideo,
   blockCreator,
   manageBlocklist,
-  abRepeat,
 }
 
 /// 标识合集展开列表的四种本地排序方式，不改变服务端原始合集顺序。
@@ -224,7 +222,6 @@ class _PlayerPageState extends State<PlayerPage>
         _PlayerOverlayCoordinator,
         _PlayerListeningCoordinator,
         _PlayerSleepTimerCoordinator,
-        _PlayerAbRepeatCoordinator,
         _PlayerControlsCoordinator,
         _PlayerVideoCoordinator {
   @override
@@ -511,7 +508,6 @@ class _PlayerPageState extends State<PlayerPage>
   /// 返回应用时刷新本机笔记，兼容从外部笔记页面返回后的标记更新。
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    _handleAbRepeatLifecycle(state);
     if (state == AppLifecycleState.resumed) {
       unawaited(_loadCurrentVideoNotes());
     }
