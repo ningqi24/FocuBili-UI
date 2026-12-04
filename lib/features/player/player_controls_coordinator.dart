@@ -37,9 +37,12 @@ mixin _PlayerControlsCoordinator
   /// 执行原生播放或暂停命令，并把平台异常转换为页面可读的错误。
   @override
   Future<void> _setPlaybackActive(bool shouldPlay) async {
-    // AB 复读开启时，显式的播放/暂停命令优先于仍在返回的 seek。
-    _markAbRepeatManualFeedback(shouldPlay);
-    _abRepeatPlaybackIntent(shouldPlay);
+    // 仅在 AB 区间启用时才记录手动意图：否则普通暂停也会推进暂停修订号，
+    // 让截图后无法按预期恢复播放。
+    if (_abRepeatActive) {
+      _markAbRepeatManualFeedback(shouldPlay);
+      _abRepeatPlaybackIntent(shouldPlay);
+    }
     _finishFocusSeekTransition(syncCurrentSnapshot: false);
     try {
       if (shouldPlay) {
