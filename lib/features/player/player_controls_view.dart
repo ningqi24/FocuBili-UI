@@ -359,6 +359,42 @@ extension _PlayerControlsView on _PlayerPageState {
         action: _PlayerMoreMenuAction.fitStretch,
         mode: _VideoFitMode.stretch,
       ),
+      const PopupMenuDivider(),
+      const PopupMenuItem<_PlayerMoreMenuAction>(
+        key: Key('block-video-menu-item'),
+        value: _PlayerMoreMenuAction.blockVideo,
+        child: Row(
+          children: <Widget>[
+            Icon(Icons.visibility_off_outlined),
+            SizedBox(width: 8),
+            Text('屏蔽该视频'),
+          ],
+        ),
+      ),
+      PopupMenuItem<_PlayerMoreMenuAction>(
+        key: const Key('block-creator-menu-item'),
+        value: _PlayerMoreMenuAction.blockCreator,
+        // 未取得 UP 主编号时无法建立屏蔽规则。
+        enabled: _activeVideo.ownerMid > 0,
+        child: Row(
+          children: <Widget>[
+            const Icon(Icons.person_off_outlined),
+            const SizedBox(width: 8),
+            Text(_activeVideo.ownerMid > 0 ? '屏蔽该 UP 主' : '屏蔽该 UP 主（未取得信息）'),
+          ],
+        ),
+      ),
+      const PopupMenuItem<_PlayerMoreMenuAction>(
+        key: Key('manage-blocklist-menu-item'),
+        value: _PlayerMoreMenuAction.manageBlocklist,
+        child: Row(
+          children: <Widget>[
+            Icon(Icons.manage_accounts_outlined),
+            SizedBox(width: 8),
+            Text('管理黑名单'),
+          ],
+        ),
+      ),
     ];
   }
 

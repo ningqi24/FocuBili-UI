@@ -579,7 +579,35 @@ mixin _PlayerControlsCoordinator
       case _PlayerMoreMenuAction.fitStretch:
         _changeVideoFitMode(_VideoFitMode.stretch);
         return;
+      case _PlayerMoreMenuAction.blockVideo:
+        unawaited(
+          ContentBlockActions.video(
+            context,
+            bvid: _activeVideo.bvid,
+            title: _activeVideo.title,
+          ),
+        );
+        return;
+      case _PlayerMoreMenuAction.blockCreator:
+        unawaited(
+          ContentBlockActions.creator(
+            context,
+            mid: _activeVideo.ownerMid,
+            name: _activeVideo.ownerName,
+          ),
+        );
+        return;
+      case _PlayerMoreMenuAction.manageBlocklist:
+        unawaited(_openContentBlocklist());
+        return;
     }
+  }
+
+  /// 打开内容屏蔽管理页；返回后刷新屏蔽计数，保证首页提示同步。
+  Future<void> _openContentBlocklist() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const ContentBlocklistPage()),
+    );
   }
 
   /// 切换当前播放页的无限循环，不写入全局偏好设置。
