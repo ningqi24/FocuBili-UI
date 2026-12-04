@@ -550,6 +550,9 @@ class BilibiliPlaybackSession {
   final int _localGeneration;
   final String _path;
 
+  /// 是否由原生层限定了作用域 Cookie；用于判断会话是否可直接复用。
+  bool get hasScopedCookieHeaders => _native != null;
+
   static Future<T> _nativeCall<T>(Future<T> Function() action) async {
     try {
       return await action();

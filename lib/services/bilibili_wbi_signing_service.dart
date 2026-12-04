@@ -155,6 +155,15 @@ class BilibiliWbiSigningService {
   }
 
   /// 按 WBI 固定置换表从两个 32 位材料生成 32 位混合键。
+  /// 复用已经校验过的 nav 响应里的签名材料，不再额外下载图片。
+  static String mixinKeyFromNavImages(Object? images) {
+    if (images is! Map) throw const WbiSigningException();
+    return deriveMixinKey(
+      _keyFromUrl(images['img_url']),
+      _keyFromUrl(images['sub_url']),
+    );
+  }
+
   static String deriveMixinKey(String imageKey, String subKey) {
     if (!_keyPattern.hasMatch(imageKey) || !_keyPattern.hasMatch(subKey)) {
       throw const WbiSigningException();
