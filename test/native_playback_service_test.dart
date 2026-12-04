@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:focubili/models/video_preview.dart';
+import 'package:focubili/services/course_cache_validity.dart';
 import 'package:focubili/services/native_playback_service.dart';
 
 /// 注册原生播放服务的倍速范围与方法通道参数回归测试。
@@ -148,6 +149,53 @@ void main() {
     );
     expect(calls.single.method, 'open');
     expect(arguments['initialPositionMs'], 47000);
+    await service.dispose();
+  });
+
+  /// 课程缓存的打开命令必须带上授权账号与到期信息，原生层据此校验。
+  test('课程缓存打开命令携带授权与到期字段', () async {
+    final NativePlaybackService service = NativePlaybackService(
+      courseCacheMid: 42,
+      courseCacheUntil: DateTime(2026, 12, 31),
+      courseCacheCheckedAt: DateTime(2026, 12, 1),
+      courseCacheExpiryKind: CourseCacheExpiryKind.serverDeadline,
+    );
+    const VideoPart part = VideoPart(
+      pageNumber: 1,
+      cid: 10,
+      title: '第一课',
+      duration: Duration(minutes: 5),
+      courseEpisodeId: 5,
+      courseAid: 900,
+    );
+    const VideoPreview course = VideoPreview(
+      bvid: 'cheese:ss42',
+      cid: 10,
+      title: '课程',
+      ownerName: '讲师',
+      parts: <VideoPart>[part],
+      courseSeasonId: 42,
+    );
+
+    await service.openLocalTracks(
+      videoFilePath: '/tmp/lesson.mp4',
+      audioFilePath: '/tmp/lesson.m4a',
+      video: course,
+      part: part,
+    );
+
+    final Map<Object?, Object?> arguments = Map<Object?, Object?>.from(
+      calls.single.arguments as Map,
+    );
+    expect(calls.single.method, 'openLocal');
+    expect(arguments['courseCacheMid'], 42);
+    expect(arguments['courseCacheExpiryKind'], 'serverDeadline');
+    expect(
+      arguments['courseCacheCheckedAt'],
+      DateTime(2026, 12, 1).millisecondsSinceEpoch,
+    );
+    expect(arguments['courseEpisodeId'], 5);
+    expect(arguments['courseAid'], 900);
     await service.dispose();
   });
 }

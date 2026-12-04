@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'app_behavior_preferences_service.dart';
+import 'course_cache_validity.dart';
 import 'problem_diagnostics_service.dart';
 import '../models/playback_request_diagnostic.dart';
 
@@ -314,12 +315,21 @@ class NativePlaybackService
   /// 注册 Android 到 Flutter 的状态回调，让此页面能接收原生播放状态。
   NativePlaybackService({
     AppBehaviorPreferencesService? behaviorPreferences,
+    this.courseCacheMid,
+    this.courseCacheUntil,
+    this.courseCacheCheckedAt,
+    this.courseCacheExpiryKind,
     ProblemDiagnosticsService? diagnosticsService,
   }) : _diagnosticsService = diagnosticsService ?? ProblemDiagnosticsService(),
        _behaviorPreferences =
            behaviorPreferences ?? AppBehaviorPreferencesService() {
     _claimPlatformChannel();
   }
+
+  /// 课程缓存的授权账号与到期信息；普通投稿保持为空。
+  final int? courseCacheMid;
+  final DateTime? courseCacheUntil, courseCacheCheckedAt;
+  final CourseCacheExpiryKind? courseCacheExpiryKind;
 
   static const MethodChannel _channel = MethodChannel(
     'com.focubili.app/playback',
@@ -483,6 +493,16 @@ class NativePlaybackService
     }
     await _invokeVoid('openLocal', <String, Object?>{
       'filePath': normalizedPath,
+      // 课程缓存必须带上授权账号与到期信息，原生层据此校验后才允许播放。
+      if (video?.isCourse == true) ...{
+        'courseCacheMid': courseCacheMid,
+        'courseCacheCheckedAt': courseCacheCheckedAt?.millisecondsSinceEpoch,
+        'courseCacheExpiryKind': courseCacheExpiryKind?.name,
+        if (courseCacheUntil != null)
+          'courseCacheUntil': courseCacheUntil!.millisecondsSinceEpoch,
+        'courseEpisodeId': target?.courseEpisodeId,
+        'courseAid': target?.courseAid,
+      },
       if (audioFilePath != null) 'audioFilePath': audioFilePath.trim(),
       'title': title,
       'initialPositionMs': initialPosition?.inMilliseconds,
