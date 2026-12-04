@@ -277,6 +277,8 @@ class VideoPreview {
     this.collection,
     this.tags = const <String>[],
     this.fromOfflineCache = false,
+    this.courseSeasonId,
+    this.requestedCourseEpisodeId,
   });
 
   final int aid;
@@ -297,6 +299,13 @@ class VideoPreview {
   final List<String> tags;
   final Duration duration;
   final bool fromOfflineCache;
+
+  /// 课堂使用独立的 `cheese:ss<id>` 本地键，避免笔记和进度与 UGC 混用。
+  final int? courseSeasonId;
+  final int? requestedCourseEpisodeId;
+
+  /// 是否为课堂视频；普通 UGC 视频为 false。
+  bool get isCourse => courseSeasonId != null;
 
   /// 视频封面地址，仅用于低流量缩略图展示；为空时页面显示本地占位图。
   final String thumbnailUrl;
@@ -320,6 +329,8 @@ class VideoPreview {
       collection: collection,
       tags: List<String>.unmodifiable(values),
       fromOfflineCache: fromOfflineCache,
+      courseSeasonId: courseSeasonId,
+      requestedCourseEpisodeId: requestedCourseEpisodeId,
       duration: duration,
       thumbnailUrl: thumbnailUrl,
       parts: parts,
