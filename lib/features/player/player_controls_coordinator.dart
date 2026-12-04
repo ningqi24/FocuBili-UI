@@ -149,8 +149,6 @@ mixin _PlayerControlsCoordinator
   @override
   Future<void> _seekNativeTo(Duration position) async {
     _beginFocusSeekTransition();
-    // 手动跳转若落在 AB 区间外会清空区间，先让协调器准备。
-    await _prepareAbRepeatManualSeek(position);
     // 交给 AB 协调器包裹，内部切章节时可安全等待全部临时跳转结束。
     await _runTemporaryCaptureSeek(() => _playbackService.seekTo(position));
     _restartDanmakuPresentationFrom(position);
@@ -299,7 +297,14 @@ mixin _PlayerControlsCoordinator
   void _finishProgressDrag(double value) {
     _isDraggingProgress = false;
     setState(() => _progress = value);
-    unawaited(_seekToProgress(value));
+    // 用户拖动进度条属于显式手动跳转，落在区间外时由协调器清除区间。
+    unawaited(
+      _prepareAbRepeatManualSeek(
+        Duration(
+          milliseconds: (_displayDuration.inMilliseconds * value).round(),
+        ),
+      ).then((_) => _seekToProgress(value)),
+    );
     _restartControlsAutoHideTimer();
   }
 
