@@ -14,6 +14,7 @@ import '../../core/layout/floating_bottom_bar_inset.dart';
 import '../../core/router/app_router.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/editable_card_board.dart';
+import 'home_collection_card.dart';
 import '../../services/dashboard_layout_service.dart';
 import '../../models/focus_session.dart';
 import 'custom_focus_duration_dialog.dart';

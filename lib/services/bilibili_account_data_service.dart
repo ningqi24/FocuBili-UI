@@ -133,6 +133,24 @@ class BilibiliAccountDataService {
   final BilibiliAccountDataApi _api;
 
   /// 返回当前已登录账号的 mid；未登录或会话未知时为 null。
+  /// 首页卡片用：当前账号编号；未登录返回 0，暂时读不到返回 null。
+  Future<int?> currentHomeCollectionMid() async =>
+      (await checkHomeCollectionIdentity()).mid;
+
+  /// 首页卡片用：暴露传输失败而不把它当成已确认的账号身份。
+  Future<({int? mid, bool transientNetworkError})>
+  checkHomeCollectionIdentity() async {
+    final _AccountReadSession session = await _openReadSession();
+    return (
+      mid: switch (session.status) {
+        _AccountReadSessionStatus.ready => session.account!.mid,
+        _AccountReadSessionStatus.signedOut => 0,
+        _ => null,
+      },
+      transientNetworkError: session.transientTransportFailure,
+    );
+  }
+
   Future<int?> currentAccountMid() async =>
       (await _openReadSession()).account?.mid;
 
@@ -814,6 +832,9 @@ class _AccountReadSession {
 
   /// 当前会话是否能够继续发起固定的只读账号数据请求。
   final _AccountReadSessionStatus status;
+
+  /// 读取登录状态时是否遇到可重试的传输失败；用于区分"未登录"和"暂时连不上"。
+  final bool transientTransportFailure = false;
 
   /// 已验证账号资料，只在 status 为 ready 时存在。
   final BilibiliAccount? account;
