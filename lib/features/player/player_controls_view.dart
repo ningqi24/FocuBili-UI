@@ -360,6 +360,19 @@ extension _PlayerControlsView on _PlayerPageState {
         mode: _VideoFitMode.stretch,
       ),
       const PopupMenuDivider(),
+      CheckedPopupMenuItem<_PlayerMoreMenuAction>(
+        key: const Key('ab-repeat-menu-item'),
+        value: _PlayerMoreMenuAction.abRepeat,
+        checked: _abRepeatActive,
+        child: Row(
+          children: <Widget>[
+            const Icon(Icons.repeat_on_outlined),
+            const SizedBox(width: 8),
+            // 已设置时展示提示，避免用户误以为要重新设置。
+            Flexible(child: Text(_abRepeatActive ? 'AB 复读（已设置）' : 'AB 复读')),
+          ],
+        ),
+      ),
       const PopupMenuItem<_PlayerMoreMenuAction>(
         key: Key('block-video-menu-item'),
         value: _PlayerMoreMenuAction.blockVideo,

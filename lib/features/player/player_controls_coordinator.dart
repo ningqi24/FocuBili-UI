@@ -600,6 +600,9 @@ mixin _PlayerControlsCoordinator
       case _PlayerMoreMenuAction.manageBlocklist:
         unawaited(_openContentBlocklist());
         return;
+      case _PlayerMoreMenuAction.abRepeat:
+        unawaited(_showAbRepeatSheet());
+        return;
     }
   }
 

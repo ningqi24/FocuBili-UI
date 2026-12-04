@@ -107,6 +107,7 @@ part 'player_listening_coordinator.dart';
 part 'player_sleep_timer_coordinator.dart';
 part 'player_video_coordinator.dart';
 part 'player_multi_part_cache.dart';
+part 'player_ab_repeat_coordinator.dart';
 part 'player_controls_view.dart';
 part 'player_feedback_view.dart';
 part 'player_details_view.dart';
@@ -131,6 +132,7 @@ enum _PlayerMoreMenuAction {
   blockVideo,
   blockCreator,
   manageBlocklist,
+  abRepeat,
 }
 
 /// 标识合集展开列表的四种本地排序方式，不改变服务端原始合集顺序。
@@ -220,7 +222,8 @@ class _PlayerPageState extends State<PlayerPage>
         _PlayerListeningCoordinator,
         _PlayerSleepTimerCoordinator,
         _PlayerControlsCoordinator,
-        _PlayerVideoCoordinator {
+        _PlayerVideoCoordinator,
+        _PlayerAbRepeatCoordinator {
   @override
   late final PlaybackService _playbackService;
   @override
