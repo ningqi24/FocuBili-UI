@@ -485,8 +485,21 @@ class NativePlaybackService
       );
     }
     final target = part ?? video?.initialPart;
+    // 课程使用 cheese:ss<seasonId> 本地键，并额外要求账号与章节身份完整。
+    final bool courseIdentityValid =
+        video?.isCourse == true &&
+        (courseCacheMid ?? 0) > 0 &&
+        courseCacheCheckedAt != null &&
+        courseCacheExpiryKind != null &&
+        video!.bvid == 'cheese:ss${video.courseSeasonId}' &&
+        (target?.courseEpisodeId ?? 0) > 0 &&
+        (target?.courseAid ?? 0) > 0;
+    final bool ordinaryIdentityValid =
+        video != null &&
+        !video.isCourse &&
+        _bvidPattern.hasMatch(video.bvid.trim());
     if (video != null &&
-        (!_bvidPattern.hasMatch(video.bvid.trim()) ||
+        ((!courseIdentityValid && !ordinaryIdentityValid) ||
             target == null ||
             target.cid <= 0)) {
       throw ArgumentError('无效的本地视频身份。');
