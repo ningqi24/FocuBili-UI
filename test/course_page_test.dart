@@ -88,8 +88,10 @@ void main() {
     expect(find.text('重试'), findsOneWidget);
     expect(find.text('登录购买账号'), findsOneWidget);
     await tester.tap(find.text('重试'));
-    await tester.pump();
+    // 让重试产生的 Future 完成，异常会进入 FutureBuilder 而不是测试框架。
+    await tester.pumpAndSettle();
     expect(service.lookups, 2);
+    expect(find.textContaining('需要登录购买账号'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }
