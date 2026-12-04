@@ -125,9 +125,6 @@ mixin _PlayerAbRepeatCoordinator
     await Future.wait(pending);
   }
 
-  @override
-  @override
-  @override
   void _stopWaitingForAbRepeatPosition() {
     _abRepeatAwaitingPosition = false;
     _abRepeatSeekAckTimer?.cancel();

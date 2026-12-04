@@ -146,6 +146,8 @@ mixin _PlayerControlsCoordinator
   @override
   Future<void> _seekNativeTo(Duration position) async {
     _beginFocusSeekTransition();
+    // 手动跳转若落在 AB 区间外会清空区间，先让协调器准备。
+    await _prepareAbRepeatManualSeek(position);
     // 交给 AB 协调器包裹，内部切章节时可安全等待全部临时跳转结束。
     await _runTemporaryCaptureSeek(() => _playbackService.seekTo(position));
     _restartDanmakuPresentationFrom(position);
@@ -202,7 +204,11 @@ mixin _PlayerControlsCoordinator
       _qualitySelectionSawLoading = false;
     });
     try {
+      // 换源期间暂停 AB 循环，避免旧源的跳转落到新源上。
+      await _suspendAbRepeatForSource();
+      if (!mounted) return;
       await _playbackService.selectQuality(quality);
+      if (mounted) _resumeAbRepeatAfterSource();
     } on PlatformException catch (error) {
       if (mounted) {
         setState(() => _pendingQualitySelection = null);

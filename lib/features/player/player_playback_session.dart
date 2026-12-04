@@ -488,10 +488,8 @@ mixin _PlayerPlaybackSession on State<PlayerPage> {
       snapshot = snapshot.copyWith(currentQuality: _offlineQuality);
     }
     final PlaybackSnapshot previousSnapshot = _playbackSnapshot;
-    if (previousSnapshot.phase == PlaybackPhase.ready &&
-        snapshot.phase == PlaybackPhase.ready &&
-        previousSnapshot.isPlaying != snapshot.isPlaying &&
-        !snapshot.isRestoringPosition) {
+    // 由 AB 协调器判断这次播放状态变化是否值得动画（B 点回跳不算暂停）。
+    if (_shouldAnimatePlaybackAction(previousSnapshot, snapshot)) {
       _showPlaybackActionFeedback(snapshot.isPlaying);
     }
     final bool shouldRestartDanmakuPresentation =

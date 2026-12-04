@@ -80,6 +80,8 @@ import 'enhancements/player_enhancement_controller.dart';
 import 'enhancements/video_chapter_widgets.dart';
 import '../../core/theme/app_text_scale.dart';
 import 'playback_resume_plan.dart';
+import 'widgets/player_ab_repeat_dock.dart';
+import 'widgets/player_ab_repeat_sheet.dart';
 import 'widgets/player_control_widgets.dart';
 import 'widgets/player_control_layout.dart';
 import 'widgets/player_library_action.dart';
