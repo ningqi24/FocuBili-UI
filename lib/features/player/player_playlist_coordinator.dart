@@ -49,7 +49,6 @@ mixin _PlayerPlaylistCoordinator on State<PlayerPage>, _PlayerVideoCoordinator {
   }
 
   /// 取消尚未完成的自动切换，暂停、手动导航和退出后不恢复旧请求。
-  @override
   void _cancelPlaylistAdvance() => _playlistEpoch++;
 
   /// 来源为学习清单时禁止扩展未保存的分 P。
@@ -83,7 +82,6 @@ mixin _PlayerPlaylistCoordinator on State<PlayerPage>, _PlayerVideoCoordinator {
   }
 
   /// 按当前来源移动；分页或详情失败保持当前项并给出可重试提示。
-  @override
   Future<void> _moveInPlaylist({
     required bool forward,
     required bool automatic,
