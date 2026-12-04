@@ -131,7 +131,11 @@ class PlayerProgressSlider extends StatelessWidget {
     this.sliderKey,
     this.bufferedRanges = const [],
     this.duration = Duration.zero,
+    this.onHoverPosition,
   });
+
+  /// 桌面鼠标在时间轴上方移动时回调（本地坐标与轨道尺寸），用于截帧预览。
+  final void Function(Offset localPosition, Size trackSize)? onHoverPosition;
   final double value;
   final double scale;
   final Key? sliderKey;
@@ -157,13 +161,24 @@ class PlayerProgressSlider extends StatelessWidget {
       ),
       child: SizedBox(
         height: size.progressHeight,
-        child: Slider(
-          key: sliderKey,
-          padding: EdgeInsets.zero,
-          value: value,
-          onChanged: onChanged,
-          onChangeStart: onChangeStart,
-          onChangeEnd: onChangeEnd,
+        // 桌面下把鼠标在时间轴上的位置交给页面，用于截帧预览；离开即清空。
+        child: MouseRegion(
+          onHover: onHoverPosition == null
+              ? null
+              : (event) {
+                  final RenderObject? box = context.findRenderObject();
+                  if (box is! RenderBox || !box.hasSize) return;
+                  onHoverPosition!(box.globalToLocal(event.position), box.size);
+                },
+          onExit: onHoverPosition == null ? null : (_) {},
+          child: Slider(
+            key: sliderKey,
+            padding: EdgeInsets.zero,
+            value: value,
+            onChanged: onChanged,
+            onChangeStart: onChangeStart,
+            onChangeEnd: onChangeEnd,
+          ),
         ),
       ),
     );

@@ -339,9 +339,11 @@ extension _PlayerPageView on _PlayerPageState {
                               !_controlsLocked &&
                               !inPictureInPicture)
                             _buildTimelineAnnotations(),
+                          // 桌面鼠标在时间轴上方移动时记录预览位置。
                           PlayerProgressSlider(
                             scale: controlSize.scale,
                             sliderKey: const Key('player-progress-slider'),
+                            onHoverPosition: _trackDesktopTimelineHover,
                             value: _progress,
                             duration: _playbackSnapshot.duration,
                             bufferedRanges: _playbackSnapshot.bufferedRanges,

@@ -225,14 +225,14 @@ class _PlayerPageState extends State<PlayerPage>
         _PlayerNotesWorkspace,
         _PlayerNoteFlagsCoordinator,
         _PlayerViewportCoordinator,
-        _PlayerDesktopPointer,
         _PlayerOverlayCoordinator,
         _PlayerListeningCoordinator,
         _PlayerSleepTimerCoordinator,
         _PlayerAbRepeatCoordinator,
         _PlayerControlsCoordinator,
         _PlayerVideoCoordinator,
-        _PlayerPlaylistCoordinator {
+        _PlayerPlaylistCoordinator,
+        _PlayerDesktopPointer {
   @override
   late final PlaybackService _playbackService;
   @override
@@ -562,6 +562,7 @@ class _PlayerPageState extends State<PlayerPage>
     // AB 复读的定时器与未完成的跳转必须先收口，否则会在页面销毁后回调。
     unawaited(_disposeAbRepeat());
     _disposePlaylist();
+    _disposeDesktopPointer();
     _disposePlayerControlsCoordinator();
     _disposePlayerVideoCoordinator();
     _disposePlayerPlaybackSession();

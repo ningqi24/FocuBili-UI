@@ -6,7 +6,11 @@ enum _DesktopControlsEdge { top, bottom }
 /// 桌面鼠标在画面上的控制栏显示与时间轴悬停预览。
 ///
 /// 用 mixin 而不是 extension，因为这里需要持有指针状态字段。
-mixin _PlayerDesktopPointer on State<PlayerPage> {
+mixin _PlayerDesktopPointer
+    on
+        State<PlayerPage>,
+        _PlayerViewportCoordinator,
+        _PlayerControlsCoordinator {
   /// 现有控制栏的定位 key：底部为渐进淡出栏，顶部为播放器顶栏。
   static const Key _desktopBottomBarKey = Key('bottom-player-bar');
   static const Key _desktopTopBarKey = Key('player-top-bar');
@@ -20,14 +24,6 @@ mixin _PlayerDesktopPointer on State<PlayerPage> {
   /// 时间轴悬停预览的位置信息；为空表示未悬停。
   ({double progress, double x, double width, int source})?
   _desktopTimelineHover;
-
-  /// 由播放会话、控制层与视图层提供的既有成员。
-  AppPlatform get _appPlatform;
-  bool get _controlsLocked;
-  bool get _showControls;
-  MouseCursor get _playerMouseCursor;
-  void _showPlayerControls();
-  void _restartControlsAutoHideTimer();
 
   /// 控制栏是否可用（桌面且未锁定）。
   bool get _desktopControlsAvailable =>
@@ -154,6 +150,17 @@ mixin _PlayerDesktopPointer on State<PlayerPage> {
     return Directionality.of(context) == TextDirection.rtl
         ? 1 - fraction
         : fraction;
+  }
+
+  /// 桌面上指针在时间轴上方移动时记录预览位置，供后续截帧预览使用。
+  void _trackDesktopTimelineHover(Offset localPosition, Size trackSize) {
+    if (!_appPlatform.isDesktop || trackSize.width <= 0) return;
+    _setDesktopTimelineHover((
+      progress: _desktopTimelineProgress(localPosition.dx, trackSize.width),
+      x: localPosition.dx,
+      width: trackSize.width,
+      source: _sourceGeneration,
+    ));
   }
 
   /// 清理与桌面指针相关的状态，供页面销毁前调用。
