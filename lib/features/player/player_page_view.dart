@@ -667,10 +667,10 @@ extension _PlayerPageView on _PlayerPageState {
       child: Focus(
         autofocus: true,
         onKeyEvent: _handlePlayerKeyEvent,
-        child: MouseRegion(
+        // 桌面下由指针层接管控制栏显示/固定，非桌面原样返回。
+        child: KeyedSubtree(
           key: const Key('player-mouse-region'),
-          cursor: _playerMouseCursor,
-          child: pageScaffold,
+          child: _wrapDesktopPointerRegion(pageScaffold),
         ),
       ),
     );

@@ -118,6 +118,7 @@ part 'player_feedback_view.dart';
 part 'player_details_view.dart';
 part 'player_video_tags.dart';
 part 'player_local_library.dart';
+part 'player_desktop_pointer.dart';
 part 'player_collection_view.dart';
 part 'player_page_view.dart';
 
@@ -224,6 +225,7 @@ class _PlayerPageState extends State<PlayerPage>
         _PlayerNotesWorkspace,
         _PlayerNoteFlagsCoordinator,
         _PlayerViewportCoordinator,
+        _PlayerDesktopPointer,
         _PlayerOverlayCoordinator,
         _PlayerListeningCoordinator,
         _PlayerSleepTimerCoordinator,
