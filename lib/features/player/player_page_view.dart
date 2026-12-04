@@ -192,6 +192,14 @@ extension _PlayerPageView on _PlayerPageState {
                       key: Key('player-resume-position-gate'),
                       color: Colors.black,
                     ),
+                  // A–B 标记条覆盖在画面之上，全屏与详情页共用同一份编辑状态。
+                  if (_abRepeatEditorVisible)
+                    Positioned.fill(
+                      child: Align(
+                        alignment: Alignment.bottomCenter,
+                        child: _buildAbRepeatEditor(floating: true),
+                      ),
+                    ),
                 ],
               ),
             ),

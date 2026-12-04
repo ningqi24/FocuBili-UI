@@ -4,6 +4,21 @@ part of 'player_page.dart';
 mixin _PlayerPlaybackSession on State<PlayerPage> {
   static const Duration _sessionTransientHintDuration = Duration(seconds: 3);
 
+  /// 以下由 AB 复读协调器实现：会话只负责在合适时机调用。
+  bool _observeAbRepeatSnapshot(
+    PlaybackSnapshot previous,
+    PlaybackSnapshot snapshot, {
+    required bool positionEvent,
+  });
+  bool get _abRepeatActive;
+  Future<void> _prepareAbRepeatManualSeek(Duration target);
+  Future<void> _suspendAbRepeatForSource();
+  void _resumeAbRepeatAfterSource();
+  bool _shouldAnimatePlaybackAction(
+    PlaybackSnapshot previous,
+    PlaybackSnapshot snapshot,
+  );
+
   StreamSubscription<PlaybackSnapshot>? _playbackSubscription;
   PlaybackSnapshot _playbackSnapshot = const PlaybackSnapshot();
   int? _textureId;
@@ -481,7 +496,14 @@ mixin _PlayerPlaybackSession on State<PlayerPage> {
     }
     final bool shouldRestartDanmakuPresentation =
         _shouldRestartDanmakuPresentation(previousSnapshot, snapshot);
+    // AB 复读会在 B 点回跳，此时不能把这次 ended 当成播放结束。
+    final bool abRepeatConsumesEnd = _observeAbRepeatSnapshot(
+      previousSnapshot,
+      snapshot,
+      positionEvent: true,
+    );
     final bool justEnded =
+        !abRepeatConsumesEnd &&
         previousSnapshot.phase != PlaybackPhase.ended &&
         snapshot.phase == PlaybackPhase.ended;
     final bool leftEnded =

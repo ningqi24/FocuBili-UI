@@ -51,6 +51,11 @@ mixin _PlayerFocusCoordinator on State<PlayerPage> {
   /// 重新启动控制层自动隐藏计时器。
   void _restartControlsAutoHideTimer();
 
+  /// 离开播放器前需要 AB 协调器清理区间与未完成的 seek。
+  void _cancelNoteCaptureForExternalNavigation();
+  void _clearAbRepeatForNavigation();
+  Future<void> _drainAbRepeatSeek();
+
   /// 取消专注监听和快进保护计时器，并把离开页面状态同步给控制器。
   void _disposePlayerFocusCoordinator() {
     final FocusTimerController? controller = _boundFocusController;

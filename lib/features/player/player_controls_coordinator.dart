@@ -11,7 +11,8 @@ mixin _PlayerControlsCoordinator
         _PlayerViewportCoordinator,
         _PlayerListeningCoordinator,
         _PlayerSleepTimerCoordinator,
-        _PlayerOverlayCoordinator {
+        _PlayerOverlayCoordinator,
+        _PlayerAbRepeatCoordinator {
   static const Duration _controlsAutoHideDelay = Duration(seconds: 5);
   static const Duration _transientHintDuration = Duration(seconds: 3);
   static const AnimationStyle _playerPopupMenuAnimationStyle = AnimationStyle(
@@ -36,6 +37,9 @@ mixin _PlayerControlsCoordinator
   /// 执行原生播放或暂停命令，并把平台异常转换为页面可读的错误。
   @override
   Future<void> _setPlaybackActive(bool shouldPlay) async {
+    // AB 复读开启时，显式的播放/暂停命令优先于仍在返回的 seek。
+    _markAbRepeatManualFeedback(shouldPlay);
+    _abRepeatPlaybackIntent(shouldPlay);
     _finishFocusSeekTransition(syncCurrentSnapshot: false);
     try {
       if (shouldPlay) {
@@ -142,7 +146,8 @@ mixin _PlayerControlsCoordinator
   @override
   Future<void> _seekNativeTo(Duration position) async {
     _beginFocusSeekTransition();
-    await _playbackService.seekTo(position);
+    // 交给 AB 协调器包裹，内部切章节时可安全等待全部临时跳转结束。
+    await _runTemporaryCaptureSeek(() => _playbackService.seekTo(position));
     _restartDanmakuPresentationFrom(position);
   }
 
@@ -600,11 +605,18 @@ mixin _PlayerControlsCoordinator
       case _PlayerMoreMenuAction.manageBlocklist:
         unawaited(_openContentBlocklist());
         return;
+      case _PlayerMoreMenuAction.abRepeat:
+        unawaited(_showAbRepeatSheet());
+        return;
     }
   }
 
   /// 打开内容屏蔽管理页；离开前暂停并清理 AB 区间与未完成的 seek。
   Future<void> _openContentBlocklist() async {
+    _cancelNoteCaptureForExternalNavigation();
+    _clearAbRepeatForNavigation();
+    await _drainAbRepeatSeek();
+    if (!mounted) return;
     await _playbackService.pause();
     if (!mounted) return;
     await Navigator.of(context).push(
