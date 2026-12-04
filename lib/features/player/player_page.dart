@@ -33,6 +33,7 @@ import '../../models/player_enhancement.dart';
 import '../../models/video_shot_preview.dart';
 import '../../models/watch_history_entry.dart';
 import '../../models/learning_list_entry.dart';
+import '../../models/offline_download_task.dart';
 import '../../services/device_status_service.dart';
 import '../../services/external_link_service.dart';
 import '../../services/native_playback_service.dart';
