@@ -319,10 +319,9 @@ mixin _PlayerNotesWorkspace on State<PlayerPage> {
     final VideoPart targetPart = _findVideoNotePart(_notePartCid);
     // 捕获序号用于判定本次截图是否已被后续导航取代，避免旧回调覆盖新状态。
     final int captureSerial = await _beginAbRepeatCapture();
+    // 只以捕获序号为准：切分 P 截图后 currentPart 已回到原分 P，不能用它判定。
     bool isCurrentCapture() =>
-        mounted &&
-        returnPart.cid == _currentPart.cid &&
-        _isCurrentAbRepeatCapture(captureSerial);
+        mounted && _isCurrentAbRepeatCapture(captureSerial);
     if (shouldResume) {
       await _playbackService.pause();
     }
