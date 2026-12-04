@@ -9,6 +9,8 @@ import '../../core/router/app_router.dart';
 import '../../models/account_collection.dart';
 import '../../models/video_preview.dart';
 import '../../services/bilibili_account_data_service.dart';
+import '../../services/bilibili_interaction_service.dart';
+import 'favorite_folder_edit_dialog.dart';
 import '../../services/bilibili_service.dart';
 
 /// 展示一个收藏夹内的只读视频列表，并在用户点击后查询公开详情进入播放器。
@@ -19,6 +21,9 @@ class FavoriteVideosPage extends StatefulWidget {
     required this.folder,
     this.accountDataService,
     this.bilibiliService,
+    this.interactionService,
+    this.editableOwnerMid,
+    this.onFolderEdited,
   });
 
   /// 当前页面读取的收藏夹基本资料。
@@ -29,6 +34,15 @@ class FavoriteVideosPage extends StatefulWidget {
 
   /// 可选的公开视频详情服务，未传入时使用默认公开视频查询实现。
   final BilibiliService? bilibiliService;
+
+  /// 可选的互动服务，用于保存收藏夹名称与可见性。
+  final BilibiliInteractionService? interactionService;
+
+  /// 由「我创建的收藏夹」入口传入；为空时页面是只读预览，不显示编辑入口。
+  final int? editableOwnerMid;
+
+  /// 编辑成功后回调新资料，便于调用方同步列表。
+  final ValueChanged<FavoriteFolder>? onFolderEdited;
 
   /// 创建管理首次读取、分页、刷新和打开播放器状态的页面状态。
   @override
@@ -46,6 +60,40 @@ class _FavoriteVideosPageState extends State<FavoriteVideosPage> {
   bool _isLoadingMore = false;
   String? _openingBvid;
   String _searchQuery = '';
+
+  /// 当前展示的收藏夹资料；编辑成功后局部替换，避免整页重载。
+  late FavoriteFolder _folder = widget.folder;
+  bool _editing = false;
+
+  /// 仅在本账号自建收藏夹入口出现编辑按钮；编辑成功后同步本地与调用方。
+  Future<void> _editFolder() async {
+    final mid = widget.editableOwnerMid;
+    if (_editing || mid == null || !_folder.isAvailable) return;
+    final originalId = _folder.mediaId;
+    bool current() => mounted && _folder.mediaId == originalId;
+    _editing = true;
+    try {
+      final edited = await showFavoriteFolderEditDialog(
+        context,
+        service: widget.interactionService ?? BilibiliInteractionService(),
+        mediaId: originalId,
+        ownerMid: mid,
+        isCurrent: current,
+      );
+      if (edited == null || !current()) return;
+      setState(() {
+        _folder = _folder.withEditedMetadata(edited.title, edited.isPrivate);
+      });
+      widget.onFolderEdited?.call(_folder);
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(const SnackBar(content: Text('已保存收藏夹设置')));
+      }
+    } finally {
+      _editing = false;
+    }
+  }
 
   /// 创建页面服务并在首次进入时读取第 1 页收藏内容。
   @override
@@ -70,7 +118,7 @@ class _FavoriteVideosPageState extends State<FavoriteVideosPage> {
       setState(() => _isLoading = true);
     }
     final AccountDataPage<FavoriteVideo> result = await _accountDataService
-        .loadFavoriteVideos(widget.folder.mediaId);
+        .loadFavoriteVideos(_folder.mediaId);
     if (!mounted) {
       return;
     }
@@ -101,7 +149,7 @@ class _FavoriteVideosPageState extends State<FavoriteVideosPage> {
     }
     setState(() => _isLoadingMore = true);
     final AccountDataPage<FavoriteVideo> result = await _accountDataService
-        .loadFavoriteVideos(widget.folder.mediaId, page: currentPage.page + 1);
+        .loadFavoriteVideos(_folder.mediaId, page: currentPage.page + 1);
     if (!mounted) {
       return;
     }
@@ -482,8 +530,21 @@ class _FavoriteVideosPageState extends State<FavoriteVideosPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.folder.title),
+        title: Text(_folder.title),
         actions: <Widget>[
+          // 只有本账号自建收藏夹才允许编辑名称与可见性。
+          if ((widget.editableOwnerMid ?? 0) > 0 && _folder.isAvailable)
+            IconButton(
+              key: const Key('edit-favorite-folder'),
+              onPressed: _editing ? null : () => unawaited(_editFolder()),
+              icon: _editing
+                  ? const SizedBox.square(
+                      dimension: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.edit_outlined),
+              tooltip: '编辑收藏夹',
+            ),
           IconButton(
             // 刷新按钮函数只读取当前收藏夹第 1 页，不写入任何 B 站数据。
             onPressed: _isLoading ? null : () => unawaited(_loadFirstPage()),

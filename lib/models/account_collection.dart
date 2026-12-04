@@ -171,6 +171,7 @@ class FavoriteFolder {
     required this.mediaCount,
     required this.isAvailable,
     this.isPrivate,
+    this.ownerMid,
   });
 
   /// 收藏夹的完整 media_id，读取内容时必须使用此字段。
@@ -190,6 +191,22 @@ class FavoriteFolder {
 
   /// 仅使用账号接口明确返回的可见性；未提供时为 null（不推断为公开）。
   final bool? isPrivate;
+
+  /// 收藏夹归属账号；仅本账号自建收藏夹才允许编辑，未提供时为 null。
+  final int? ownerMid;
+
+  /// 编辑成功后用新标题与可见性替换当前资料，保留编号与内容统计。
+  FavoriteFolder withEditedMetadata(String title, bool? isPrivate) {
+    return FavoriteFolder(
+      mediaId: mediaId,
+      title: title,
+      coverUrl: coverUrl,
+      mediaCount: mediaCount,
+      isAvailable: isAvailable,
+      isPrivate: isPrivate,
+      ownerMid: ownerMid,
+    );
+  }
 }
 
 /// 表示收藏夹中的一个视频条目，不包含播放地址或任何登录资料。

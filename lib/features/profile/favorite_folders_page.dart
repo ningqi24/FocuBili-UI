@@ -20,7 +20,11 @@ class FavoriteFoldersPage extends StatefulWidget {
     this.accountDataService,
     this.bilibiliService,
     this.interactionService,
+    this.onFolderEdited,
   });
+
+  /// 内容页保存收藏夹设置后回调，便于首页卡片同步标题与可见性。
+  final ValueChanged<FavoriteFolder>? onFolderEdited;
 
   /// 可选的账号数据服务，未传入时复用当前 WebView 会话的默认服务。
   final BilibiliAccountDataService? accountDataService;
@@ -181,6 +185,10 @@ class _FavoriteFoldersPageState extends State<FavoriteFoldersPage> {
           folder: folder,
           accountDataService: _accountDataService,
           bilibiliService: _bilibiliService,
+          interactionService: widget.interactionService,
+          // 只有本账号自己的收藏夹才允许编辑。
+          editableOwnerMid: folder.ownerMid,
+          onFolderEdited: widget.onFolderEdited,
         ),
       ),
     );
