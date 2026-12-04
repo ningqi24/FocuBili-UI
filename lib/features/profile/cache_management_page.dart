@@ -8,6 +8,8 @@ import '../../services/media_cache_service_factory.dart';
 import '../../services/image_resource_cache.dart';
 import '../../services/cached_player_overlay_service.dart';
 import '../../services/cache_lifecycle.dart';
+import '../../services/offline_cache_locations.dart';
+import 'offline_cache_location_dialog.dart';
 
 /// 按平台展示 Android Media3 边播缓存或 Windows media_kit 播放缓冲。
 class CacheManagementPage extends StatefulWidget {
@@ -16,10 +18,14 @@ class CacheManagementPage extends StatefulWidget {
     super.key,
     MediaCacheService? service,
     this.imageCache,
+    this.locations,
   }) : _service = service;
 
   final MediaCacheService? _service;
   final ImageResourceCache? imageCache;
+
+  /// 离线缓存目录服务；未注入时使用全局实例，仅桌面平台提供入口。
+  final OfflineCacheLocations? locations;
 
   /// 创建保存缓存状态、加载状态和操作状态的页面状态。
   @override
@@ -35,6 +41,8 @@ class _CacheManagementPageState extends State<CacheManagementPage> {
   ImageCacheUsage? _images;
   ImageResourceCache get _imageCache =>
       widget.imageCache ?? ImageResourceCache.instance;
+  OfflineCacheLocations get _locations =>
+      widget.locations ?? OfflineCacheLocations.instance;
 
   /// 页面创建后立即选择当前平台实现并读取缓存或缓冲用量与容量设置。
   @override
@@ -459,6 +467,22 @@ class _CacheManagementPageState extends State<CacheManagementPage> {
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.all(16),
                   children: <Widget>[
+                    // 仅桌面平台支持自选离线缓存目录，移动端没有该入口。
+                    if (_locations.supported) ...<Widget>[
+                      Card(
+                        child: ListTile(
+                          key: const Key('offline-cache-location'),
+                          leading: const Icon(Icons.folder_open_outlined),
+                          title: const Text('离线缓存位置'),
+                          subtitle: const Text('选择新下载的存放位置'),
+                          trailing: const Icon(Icons.chevron_right_rounded),
+                          onTap: () => unawaited(
+                            showOfflineCacheLocationDialog(context, _locations),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                    ],
                     if (status != null) ...<Widget>[
                       _buildUsageCard(status),
                       const SizedBox(height: 12),
