@@ -46,6 +46,31 @@ extension _FocusDashboardHomeCards on _FocusDashboardState {
         available: ready,
         builder: (_) => _buildRecentHistory(context),
       ),
+      // 收藏与关注默认隐藏，用户可在编辑态自行开启；编辑态只开放排序与配色。
+      DashboardCardDefinition(
+        id: 'home.favorites',
+        title: '我的收藏',
+        icon: Icons.bookmarks_outlined,
+        defaultHidden: true,
+        builder: (_) => const HomeCollectionCard(favorites: true),
+        editingBuilder: (_) => const HomeCollectionCard(
+          favorites: true,
+          showCustomization: true,
+          allowNavigation: false,
+        ),
+      ),
+      DashboardCardDefinition(
+        id: 'home.followings',
+        title: '我的关注',
+        icon: Icons.people_outline,
+        defaultHidden: true,
+        builder: (_) => const HomeCollectionCard(favorites: false),
+        editingBuilder: (_) => const HomeCollectionCard(
+          favorites: false,
+          showCustomization: true,
+          allowNavigation: false,
+        ),
+      ),
     ];
   }
 }
