@@ -31,8 +31,9 @@ class _CoursePageState extends State<CoursePage> {
     _load();
   }
 
-  void _load() =>
-      _video = (widget.service ?? BilibiliCourseService()).lookup(widget.uri);
+  void _load() {
+    _video = (widget.service ?? BilibiliCourseService()).lookup(widget.uri);
+  }
 
   @override
   Widget build(BuildContext context) => FutureBuilder<VideoPreview>(
