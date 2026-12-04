@@ -76,4 +76,21 @@ void main() {
     expect(await service.loadFolders(), isEmpty);
     expect(await service.totalItemCount(), 0);
   });
+
+  test('内容修订号在成功变更后递增，失败的变更不推进', () async {
+    final int before = AppFavoritesService.contentsRevision.value;
+
+    final AppFavoriteFolder? folder = await service.createFolder('修订号');
+    expect(folder, isNotNull);
+    expect(AppFavoritesService.contentsRevision.value, before + 1);
+
+    // 重命名不存在的收藏夹返回 false，修订号不应变化。
+    final int afterCreate = AppFavoritesService.contentsRevision.value;
+    expect(await service.renameFolder('missing-id', '新名'), isFalse);
+    expect(AppFavoritesService.contentsRevision.value, afterCreate);
+
+    // 成功删除再推进一次。
+    expect(await service.deleteFolder(folder!.id), isTrue);
+    expect(AppFavoritesService.contentsRevision.value, afterCreate + 1);
+  });
 }

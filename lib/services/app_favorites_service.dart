@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/app_favorite.dart';
 import '../models/app_favorites_backup.dart';
@@ -13,6 +14,13 @@ class AppFavoritesService {
   /// Accepts an optional preference provider without reading account data.
   AppFavoritesService({AppFavoritesPreferencesLoader? preferencesLoader})
     : _preferencesLoader = preferencesLoader;
+
+  /// 内容修订号：本地收藏发生完整成功变更后递增，供保留中的封面视图刷新。
+  static final ValueNotifier<int> contentsRevision = ValueNotifier<int>(0);
+
+  /// 收藏夹名称修订号：改名成功后递增，供首页卡片同步标题。
+  static final ValueNotifier<int> folderNamesRevision = ValueNotifier<int>(0);
+
   static const _foldersKey = 'app_favorites.folders_v1';
   static const _itemsPrefix = 'app_favorites.items_v1.';
   static Future<void> _queue = Future<void>.value();
@@ -59,8 +67,15 @@ class AppFavoritesService {
   }
 
   /// Serializes complete mutations across all service instances, including failures.
-  Future<T> _mutate<T>(Future<T> Function() operation) {
-    final next = _queue.then((_) => operation());
+  /// `notify` 为真时在成功（非 false/null）后推进内容修订号。
+  Future<T> _mutate<T>(Future<T> Function() operation, {bool notify = true}) {
+    final next = _queue.then((_) async {
+      final result = await operation();
+      if (notify && result != null && result != false) {
+        contentsRevision.value++;
+      }
+      return result;
+    });
     _queue = next.then<void>(
       (_) {},
       onError: (Object error, StackTrace stack) {},
