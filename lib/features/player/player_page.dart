@@ -106,8 +106,6 @@ part 'player_controls_coordinator.dart';
 part 'player_listening_coordinator.dart';
 part 'player_sleep_timer_coordinator.dart';
 part 'player_video_coordinator.dart';
-part 'player_playlist_coordinator.dart';
-part 'player_ab_repeat_coordinator.dart';
 part 'player_controls_view.dart';
 part 'player_feedback_view.dart';
 part 'player_details_view.dart';
@@ -219,8 +217,6 @@ class _PlayerPageState extends State<PlayerPage>
         _PlayerSleepTimerCoordinator,
         _PlayerControlsCoordinator,
         _PlayerVideoCoordinator,
-        _PlayerPlaylistCoordinator,
-        _PlayerAbRepeatCoordinator {
   @override
   late final PlaybackService _playbackService;
   @override
@@ -434,7 +430,6 @@ class _PlayerPageState extends State<PlayerPage>
     _activeVideo = widget.video;
     _currentPart = _activeVideo.initialPart;
     _notePartCid = _currentPart.cid;
-    _initializePlaylist();
     _playbackService = widget.playbackService ?? createDefaultPlaybackService();
     _watchHistoryService = widget.watchHistoryService ?? WatchHistoryService();
     _learningListService = widget.learningListService ?? LearningListService();
@@ -506,7 +501,6 @@ class _PlayerPageState extends State<PlayerPage>
   /// 返回应用时刷新本机笔记，兼容从外部笔记页面返回后的标记更新。
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    _handleAbRepeatLifecycle(state);
     if (state == AppLifecycleState.resumed) {
       unawaited(_loadCurrentVideoNotes());
     }
@@ -548,8 +542,6 @@ class _PlayerPageState extends State<PlayerPage>
     _flushCurrentWatchHistoryProgress();
     _flushCurrentLearningListProgress();
     _disposePlayerControlsCoordinator();
-    unawaited(_disposeAbRepeat());
-    _disposePlaylist();
     _disposePlayerVideoCoordinator();
     _disposePlayerPlaybackSession();
     _disposePlayerFocusCoordinator();
