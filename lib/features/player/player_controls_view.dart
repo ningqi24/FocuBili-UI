@@ -380,7 +380,12 @@ extension _PlayerControlsView on _PlayerPageState {
           children: <Widget>[
             const Icon(Icons.person_off_outlined),
             const SizedBox(width: 8),
-            Text(_activeVideo.ownerMid > 0 ? '屏蔽该 UP 主' : '屏蔽该 UP 主（未取得信息）'),
+            // 窄屏下长文案必须可换行，否则会撑破菜单宽度。
+            Flexible(
+              child: Text(
+                _activeVideo.ownerMid > 0 ? '屏蔽该 UP 主' : '屏蔽该 UP 主（未取得信息）',
+              ),
+            ),
           ],
         ),
       ),
