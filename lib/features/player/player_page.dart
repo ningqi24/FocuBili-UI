@@ -224,9 +224,9 @@ class _PlayerPageState extends State<PlayerPage>
         _PlayerOverlayCoordinator,
         _PlayerListeningCoordinator,
         _PlayerSleepTimerCoordinator,
+        _PlayerAbRepeatCoordinator,
         _PlayerControlsCoordinator,
-        _PlayerVideoCoordinator,
-        _PlayerAbRepeatCoordinator {
+        _PlayerVideoCoordinator {
   @override
   late final PlaybackService _playbackService;
   @override
