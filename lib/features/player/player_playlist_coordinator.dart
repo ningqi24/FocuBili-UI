@@ -56,6 +56,7 @@ mixin _PlayerPlaylistCoordinator on State<PlayerPage>, _PlayerVideoCoordinator {
       _playlist?.items.any((item) => item.learningEntry != null) ?? false;
 
   /// 下一项按钮允许跨分 P、跨视频以及继续请求下一页。
+  @override
   bool get _hasPlaylistNavigation =>
       _playlist != null || _activeVideo.parts.length > 1;
 
