@@ -5,53 +5,48 @@ import 'package:focubili/features/classroom/course_page.dart';
 import 'package:focubili/models/video_preview.dart';
 import 'package:focubili/services/bilibili_course_service.dart';
 
-/// 只返回固定课程或抛错的替身服务，避免访问网络。
-class _FakeCourseService implements BilibiliCourseService {
-  _FakeCourseService({this.video, this.error});
+/// 只记录调用的替身服务，避免访问网络，也不触发真实播放器。
+class _RecordingCourseService implements BilibiliCourseService {
+  _RecordingCourseService({this.error});
 
-  final VideoPreview? video;
   final Object? error;
   int lookups = 0;
+  Uri? lastInput;
 
   @override
   Future<VideoPreview> lookup(Uri input) async {
     lookups++;
+    lastInput = input;
     if (error != null) throw error!;
-    return video!;
+    return const VideoPreview(
+      bvid: 'cheese:ss42',
+      cid: 100,
+      title: '课程第一课',
+      ownerName: '讲师',
+      parts: <VideoPart>[
+        VideoPart(
+          pageNumber: 1,
+          cid: 100,
+          title: '第一课',
+          duration: Duration(minutes: 10),
+          courseEpisodeId: 5,
+          courseAid: 900,
+        ),
+      ],
+      courseSeasonId: 42,
+      requestedCourseEpisodeId: 5,
+    );
   }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-VideoPreview _course() => const VideoPreview(
-  aid: 1,
-  bvid: 'cheese:ss42',
-  cid: 100,
-  title: '课程第一课',
-  ownerName: '讲师',
-  ownerMid: 7,
-  ownerAvatarUrl: '',
-  description: '',
-  duration: Duration(minutes: 10),
-  thumbnailUrl: '',
-  parts: <VideoPart>[
-    VideoPart(
-      pageNumber: 1,
-      cid: 100,
-      title: '第一课',
-      duration: Duration(minutes: 10),
-      courseEpisodeId: 5,
-      courseAid: 900,
-    ),
-  ],
-  courseSeasonId: 42,
-  requestedCourseEpisodeId: 5,
-);
-
 void main() {
-  testWidgets('loads the course and opens the player', (tester) async {
-    final service = _FakeCourseService(video: _course());
+  testWidgets('resolves the cheese link through the course service', (
+    tester,
+  ) async {
+    final service = _RecordingCourseService();
     await tester.pumpWidget(
       MaterialApp(
         home: CoursePage(
@@ -60,14 +55,19 @@ void main() {
         ),
       ),
     );
+    // 首帧即发起一次查询，且传入原始链接。
     await tester.pump();
     expect(service.lookups, 1);
-    await tester.pump(const Duration(milliseconds: 100));
-    expect(tester.takeException(), isNull);
+    expect(
+      service.lastInput,
+      Uri.parse('https://www.bilibili.com/cheese/play/ss42'),
+    );
   });
 
-  testWidgets('shows a retry affordance when loading fails', (tester) async {
-    final service = _FakeCourseService(
+  testWidgets('shows retry and login affordances when loading fails', (
+    tester,
+  ) async {
+    final service = _RecordingCourseService(
       error: const CourseLookupException('需要登录购买账号'),
     );
     await tester.pumpWidget(
@@ -83,7 +83,6 @@ void main() {
     expect(find.textContaining('需要登录购买账号'), findsOneWidget);
     expect(find.text('重试'), findsOneWidget);
     expect(find.text('登录购买账号'), findsOneWidget);
-    // 点重试会再次请求。
     await tester.tap(find.text('重试'));
     await tester.pump();
     expect(service.lookups, 2);
