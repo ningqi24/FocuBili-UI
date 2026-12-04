@@ -616,6 +616,22 @@ class _PaperNoteShareCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 19),
+            // 时间点与 BV 用 Wrap 排布，窄卡片自动换行而不是被裁掉。
+            Wrap(
+              spacing: 10,
+              runSpacing: 4,
+              children: <Widget>[
+                Text(
+                  '时间点 · ${formatVideoNotePosition(note.position)}',
+                  style: const TextStyle(color: _muted, fontSize: 11.5),
+                ),
+                Text(
+                  'BV · ${note.bvid}',
+                  style: const TextStyle(color: _muted, fontSize: 11.5),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
             Row(
               children: [
                 Image.asset(
@@ -630,27 +646,7 @@ class _PaperNoteShareCard extends StatelessWidget {
                     style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
                   ),
                 ),
-                // 底部同时给出时间点与 BV，与经典样式信息量对齐；窄卡片可收缩。
-                Flexible(
-                  child: Padding(
-                    padding: const EdgeInsets.only(right: 6),
-                    child: Text(
-                      '时间点 · ${formatVideoNotePosition(note.position)}',
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: _muted, fontSize: 11.5),
-                    ),
-                  ),
-                ),
-                Flexible(
-                  child: Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: Text(
-                      'BV · ${note.bvid}',
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: _muted, fontSize: 11.5),
-                    ),
-                  ),
-                ),
+
                 Text(
                   formatVideoNoteDateTime(note.createdAt),
                   style: const TextStyle(color: _muted, fontSize: 11.5),
