@@ -2,12 +2,16 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../models/playback_mode.dart';
 import '../models/playback_preferences.dart';
 
 /// 在设备本地读取和保存播放器个性化配置，不会上传任何用户偏好。
 class PlaybackPreferencesService {
   /// 创建播放器配置服务；默认通过 SharedPreferences 保存开关。
   const PlaybackPreferencesService();
+
+  /// 播放结束行为键；与上游 v1.9.0 使用同一字符串。
+  static const modeKey = 'playback_preferences.mode';
 
   /// 以下键与上游 v1.9.0 保持同一字符串，便于统一导出/迁移识别。
   static const subtitleOpacityKey = 'playback_preferences.subtitle_opacity';
@@ -143,6 +147,14 @@ class PlaybackPreferencesService {
       // 平台存储不可读时由播放器维持最近一次成功值并提示用户。
     }
     throw StateError('字幕字号保存失败');
+  }
+
+  /// 保存播放结束行为；写入失败时抛出，避免界面与下次打开不一致。
+  Future<void> saveMode(PlaybackMode mode) async {
+    final preferences = await SharedPreferences.getInstance();
+    if (!await preferences.setString(modeKey, mode.name)) {
+      throw StateError('播放模式保存失败');
+    }
   }
 
   /// 立即保存笔记标记开关；写入失败交给设置页恢复原值。

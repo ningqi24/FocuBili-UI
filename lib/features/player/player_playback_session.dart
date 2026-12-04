@@ -7,8 +7,10 @@ mixin _PlayerPlaybackSession on State<PlayerPage> {
   /// 以下由 AB 复读协调器实现：会话只负责在合适时机调用。
   bool _observeAbRepeatSnapshot(
     PlaybackSnapshot previous,
-    PlaybackSnapshot snapshot,
-  );
+    PlaybackSnapshot snapshot, {
+    required bool positionEvent,
+  });
+  bool get _abRepeatActive;
   Future<void> _prepareAbRepeatManualSeek(Duration target);
   Future<void> _suspendAbRepeatForSource();
   void _resumeAbRepeatAfterSource();

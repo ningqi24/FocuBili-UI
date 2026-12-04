@@ -94,6 +94,7 @@ class PlaybackSnapshot {
     this.phase = PlaybackPhase.idle,
     this.canContinueAsGuest = false,
     this.isPlaying = false,
+    this.playRequested,
     this.audioOnly = false,
     this.sleepTimerRemaining = Duration.zero,
     this.position = Duration.zero,
@@ -112,6 +113,9 @@ class PlaybackSnapshot {
   final PlaybackPhase phase;
   final bool canContinueAsGuest;
   final bool isPlaying;
+
+  /// 后端实际的播放意图；旧版后端不返回时为 null。
+  final bool? playRequested;
   final bool audioOnly;
   final Duration sleepTimerRemaining;
   final Duration position;
@@ -187,6 +191,9 @@ class PlaybackSnapshot {
       restoredPosition: Duration(
         milliseconds: (values['restoredPositionMs'] as num?)?.toInt() ?? 0,
       ),
+      playRequested: values['playRequested'] is bool
+          ? values['playRequested'] as bool
+          : null,
       isRestoringPosition: values['isRestoringPosition'] == true,
       isInPictureInPicture: values['isInPictureInPicture'] == true,
       message: values['message'] as String?,
@@ -198,6 +205,7 @@ class PlaybackSnapshot {
     PlaybackPhase? phase,
     bool? canContinueAsGuest,
     bool? isPlaying,
+    bool? playRequested,
     bool? audioOnly,
     Duration? sleepTimerRemaining,
     Duration? position,
@@ -217,6 +225,7 @@ class PlaybackSnapshot {
       phase: phase ?? this.phase,
       canContinueAsGuest: canContinueAsGuest ?? this.canContinueAsGuest,
       isPlaying: isPlaying ?? this.isPlaying,
+      playRequested: playRequested ?? this.playRequested,
       audioOnly: audioOnly ?? this.audioOnly,
       sleepTimerRemaining: sleepTimerRemaining ?? this.sleepTimerRemaining,
       position: position ?? this.position,
