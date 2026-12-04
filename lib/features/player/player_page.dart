@@ -110,6 +110,7 @@ part 'player_listening_coordinator.dart';
 part 'player_sleep_timer_coordinator.dart';
 part 'player_video_coordinator.dart';
 part 'player_multi_part_cache.dart';
+part 'player_playlist_coordinator.dart';
 part 'player_ab_repeat_coordinator.dart';
 part 'player_controls_view.dart';
 part 'player_feedback_view.dart';
@@ -226,7 +227,8 @@ class _PlayerPageState extends State<PlayerPage>
         _PlayerSleepTimerCoordinator,
         _PlayerAbRepeatCoordinator,
         _PlayerControlsCoordinator,
-        _PlayerVideoCoordinator {
+        _PlayerVideoCoordinator,
+        _PlayerPlaylistCoordinator {
   @override
   late final PlaybackService _playbackService;
   @override
@@ -440,6 +442,7 @@ class _PlayerPageState extends State<PlayerPage>
     _activeVideo = widget.video;
     _currentPart = _activeVideo.initialPart;
     _notePartCid = _currentPart.cid;
+    _initializePlaylist();
     _playbackService = widget.playbackService ?? createDefaultPlaybackService();
     _watchHistoryService = widget.watchHistoryService ?? WatchHistoryService();
     _learningListService = widget.learningListService ?? LearningListService();
@@ -554,6 +557,7 @@ class _PlayerPageState extends State<PlayerPage>
     _flushCurrentLearningListProgress();
     // AB 复读的定时器与未完成的跳转必须先收口，否则会在页面销毁后回调。
     unawaited(_disposeAbRepeat());
+    _disposePlaylist();
     _disposePlayerControlsCoordinator();
     _disposePlayerVideoCoordinator();
     _disposePlayerPlaybackSession();

@@ -11,6 +11,18 @@ mixin _PlayerPlaybackSession on State<PlayerPage> {
     required bool positionEvent,
   });
   Future<void> _prepareAbRepeatManualSeek(Duration target);
+
+  /// 播放自然结束时推进到来源列表的下一项（由播放列表协调器实现）。
+  Future<void> _advancePlaylistOnCompletion();
+
+  /// 取消尚未执行的推进，避免用户手动操作后又被自动切走。
+  void _cancelPlaylistAdvance();
+
+  /// 由播放列表协调器判定当前是否还有可导航项。
+  bool get _hasPlaylistNavigation;
+
+  /// 由播放列表协调器提供来源列表展示入口。
+  Future<void> _showPlaylist();
   Future<void> _suspendAbRepeatForSource();
   void _resumeAbRepeatAfterSource();
   bool _shouldAnimatePlaybackAction(
@@ -615,6 +627,15 @@ mixin _PlayerPlaybackSession on State<PlayerPage> {
             completedLearningEntry;
         _completionLearningFinished = false;
         _showControls = true;
+      }
+      // 来源列表还有下一项时自动前进；互动分支与循环播放优先，不抢占行为。
+      final bool shouldAdvancePlaylist =
+          justEnded &&
+          !interactiveCompletion &&
+          !shouldRestartLoop &&
+          _hasPlaylistNavigation;
+      if (shouldAdvancePlaylist) {
+        unawaited(_advancePlaylistOnCompletion());
       }
     });
     if (shouldRestartDanmakuPresentation) {
