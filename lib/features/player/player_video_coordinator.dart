@@ -620,7 +620,8 @@ mixin _PlayerVideoCoordinator
   /// 由页面状态类提供公开 UP 主页面使用的只读内容服务。
   BilibiliPublicContentService get _publicContentService;
 
-  /// 由页面状态类提供互动选项提示计时器。
+  /// 由页面状态类提供互动选项提示计时器；AB 协调器也声明了同名 getter。
+  @override
   Timer? get _interactivePromptTimer;
   set _interactivePromptTimer(Timer? value);
 
