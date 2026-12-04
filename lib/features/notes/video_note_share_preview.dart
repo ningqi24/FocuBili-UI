@@ -630,6 +630,14 @@ class _PaperNoteShareCard extends StatelessWidget {
                     style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
                   ),
                 ),
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  // 纸页样式同样保留 BV 号，便于分享后追溯原视频。
+                  child: Text(
+                    'BV · ${note.bvid}',
+                    style: const TextStyle(color: _muted, fontSize: 11.5),
+                  ),
+                ),
                 Text(
                   formatVideoNoteDateTime(note.createdAt),
                   style: const TextStyle(color: _muted, fontSize: 11.5),
