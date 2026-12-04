@@ -117,13 +117,16 @@ mixin _PlayerAbRepeatCoordinator
     }
   }
 
-  @override
+  /// 当前是否已启用 A–B 区间，菜单据此显示勾选状态。
   bool get _abRepeatActive => _abRepeatRange != null;
   @override
   Future<void> _drainAbRepeatSeek() async {
     final pending = <Future<void>>[?_abRepeatSeek, ..._temporaryCaptureSeeks];
     await Future.wait(pending);
   }
+
+  /// 由页面状态类提供交互提示计时器，供启用区间时取消未决提示。
+  Timer? get _interactivePromptTimer;
 
   void _stopWaitingForAbRepeatPosition() {
     _abRepeatAwaitingPosition = false;

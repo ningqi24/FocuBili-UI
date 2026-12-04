@@ -10,7 +10,6 @@ mixin _PlayerPlaybackSession on State<PlayerPage> {
     PlaybackSnapshot snapshot, {
     required bool positionEvent,
   });
-  bool get _abRepeatActive;
   Future<void> _prepareAbRepeatManualSeek(Duration target);
   Future<void> _suspendAbRepeatForSource();
   void _resumeAbRepeatAfterSource();
