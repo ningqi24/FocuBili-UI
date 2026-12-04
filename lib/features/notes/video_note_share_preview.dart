@@ -630,7 +630,17 @@ class _PaperNoteShareCard extends StatelessWidget {
                     style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
                   ),
                 ),
-                // 窄卡片上 BV 号也需要可收缩，否则底部行会溢出。
+                // 底部同时给出时间点与 BV，与经典样式信息量对齐；窄卡片可收缩。
+                Flexible(
+                  child: Padding(
+                    padding: const EdgeInsets.only(right: 6),
+                    child: Text(
+                      '时间点 · ${formatVideoNotePosition(note.position)}',
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: _muted, fontSize: 11.5),
+                    ),
+                  ),
+                ),
                 Flexible(
                   child: Padding(
                     padding: const EdgeInsets.only(right: 8),
