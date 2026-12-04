@@ -6,7 +6,13 @@ class VideoPart {
     required this.cid,
     required this.title,
     required this.duration,
+    this.courseEpisodeId,
+    this.courseAid,
   });
+
+  /// 课堂独有的真实章节与稿件编号，普通视频保持为空。
+  final int? courseEpisodeId;
+  final int? courseAid;
 
   final int pageNumber;
   final int cid;
