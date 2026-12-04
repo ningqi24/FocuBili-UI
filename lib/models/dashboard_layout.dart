@@ -8,18 +8,26 @@ class DashboardCardDefinition {
     required this.title,
     required this.icon,
     required this.builder,
+    this.editingBuilder,
     this.required = false,
     this.available = true,
     this.fullWidth = false,
+    this.defaultHidden = false,
     this.sectionTitle,
   });
   final String id;
   final String title;
   final IconData icon;
   final WidgetBuilder builder;
+
+  /// 可选的受限编辑内容，仅此构建器自行开放安全的个性化操作。
+  final WidgetBuilder? editingBuilder;
   final bool required;
   final bool available;
   final bool fullWidth;
+
+  /// 首次登记时默认隐藏；用户主动开启后不再回到隐藏集合。
+  final bool defaultHidden;
 
   /// 卡片所属分组标题；连续且相同的分组只在其第一张卡片上方渲染一次，
   /// 由 [EditableCardBoard] 作为独立整行绘制，与卡片本身分离。
@@ -50,9 +58,13 @@ class DashboardLayout {
         .toSet();
     return DashboardLayout(
       order: normalized,
-      hidden: hidden.where(
-        (id) => id.trim().isNotEmpty && !requiredIds.contains(id),
-      ),
+      hidden: <String>{
+        ...hidden,
+        // 首次出现的卡片若声明默认隐藏，则自动加入隐藏集合。
+        ...cards
+            .where((card) => card.defaultHidden && !order.contains(card.id))
+            .map((card) => card.id),
+      }.where((id) => id.trim().isNotEmpty && !requiredIds.contains(id)),
     );
   }
 

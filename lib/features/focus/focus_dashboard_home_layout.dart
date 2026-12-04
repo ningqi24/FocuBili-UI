@@ -147,6 +147,17 @@ extension _FocusDashboardHomeLayout on _FocusDashboardState {
   }
 
   /// 创建「今日专注目标」仪表盘：今日专注分钟、目标进度与进入计时动作。
+  /// 准备与计时共用同一卡片编号，切状态时不重置用户排序。
+  Widget _buildFocusSessionCard(BuildContext context) {
+    final activeSession = widget.controller.activeSession;
+    return KeyedSubtree(
+      key: _focusSessionCardKey,
+      child: activeSession != null
+          ? _buildActiveCard(context, activeSession)
+          : _buildReadyCard(context),
+    );
+  }
+
   Widget _buildTodayGoalCard(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final int todayMinutes = widget.controller.todayFocusedDuration().inMinutes;
@@ -317,28 +328,18 @@ extension _FocusDashboardHomeLayout on _FocusDashboardState {
                   ),
                 )
               else ...<Widget>[
-                // 专注一级页先展示今日目标进度，再进入实际计时。
-                _buildTodayGoalCard(context),
-                const SizedBox(height: 14),
-                if (widget.continueLearningCard != null) ...<Widget>[
-                  widget.continueLearningCard!,
-                  const SizedBox(height: 14),
-                ],
+                // 完成卡是会话刚结束时的临时结果，固定在登记卡片之前。
                 if (finishedSession != null) ...<Widget>[
                   _buildFinishedCard(context, finishedSession),
                   const SizedBox(height: 14),
                 ],
-                // 同一编号在准备和计时状态之间切换，不因状态变化重置位置。
-                KeyedSubtree(
-                  key: _focusSessionCardKey,
-                  child: activeSession != null
-                      ? _buildActiveCard(context, activeSession)
-                      : _buildReadyCard(context),
+                // 卡片统一走登记表，用户可拖动排序并隐藏非必需卡片。
+                EditableCardBoard(
+                  storageId: 'focus_dashboard.home',
+                  items: _homeCardDefinitions(),
+                  scrollController: _scrollController,
+                  columnCount: 1,
                 ),
-                const SizedBox(height: 14),
-                _buildTodaySummary(context),
-                const SizedBox(height: 14),
-                _buildRecentHistory(context),
               ],
             ],
           ),

@@ -13,6 +13,8 @@ import '../../core/layout/adaptive_layout.dart';
 import '../../core/layout/floating_bottom_bar_inset.dart';
 import '../../core/router/app_router.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/editable_card_board.dart';
+import '../../models/dashboard_layout.dart';
 import '../../services/dashboard_layout_service.dart';
 import '../../models/focus_session.dart';
 import 'custom_focus_duration_dialog.dart';
@@ -21,6 +23,7 @@ import 'focus_interruption_dialog.dart';
 import 'focus_timer_controller.dart';
 
 part 'focus_dashboard_home_layout.dart';
+part 'focus_dashboard_home_cards.dart';
 
 /// 专注台：传入个人入口时作为首页，否则是独立专注一级页面。
 class FocusDashboard extends StatefulWidget {

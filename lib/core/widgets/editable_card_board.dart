@@ -32,6 +32,9 @@ class EditableCardBoard extends StatefulWidget {
     this.service,
     this.scrollController,
     this.onEditingChanged,
+    this.onCloseRequested,
+    this.onLayoutChanged,
+    this.initialEditing = false,
     this.columnCount,
     this.spacing = 16,
   }) : assert(columnCount == null || columnCount > 0),
@@ -42,6 +45,15 @@ class EditableCardBoard extends StatefulWidget {
   final DashboardLayoutService? service;
   final ScrollController? scrollController;
   final ValueChanged<bool>? onEditingChanged;
+
+  /// 宿主可选的关闭操作，只在编辑时显示，并等待布局保存完成。
+  final VoidCallback? onCloseRequested;
+
+  /// 布局保存成功后通知宿主，便于持久化或刷新其他视图。
+  final ValueChanged<DashboardLayout>? onLayoutChanged;
+
+  /// 首次构建是否直接进入编辑态（例如从设置页跳转而来）。
+  final bool initialEditing;
 
   /// 不指定时按宽度自动选择一至三列；全宽卡片始终独占一行。
   final int? columnCount;
@@ -73,6 +85,9 @@ class _EditableCardBoardState extends State<EditableCardBoard>
   String? _dragging;
   String? _hoverTarget;
   bool _editing = false;
+
+  /// 从宿主配置初始化编辑态，仅在首帧前调用一次。
+  bool _editingInitialized = false;
   bool _loading = true;
   bool _finishing = false;
   int _generation = 0;
@@ -89,6 +104,8 @@ class _EditableCardBoardState extends State<EditableCardBoard>
   @override
   void initState() {
     super.initState();
+    _editing = widget.initialEditing;
+    _editingInitialized = true;
     _service = widget.service ?? DashboardLayoutService();
     _wiggle = AnimationController(
       vsync: this,
@@ -116,6 +133,7 @@ class _EditableCardBoardState extends State<EditableCardBoard>
       _load();
     } else {
       _layout = _layout.reconcile(_cards);
+      _editingInitialized = true;
       _dragLayout = _dragLayout?.reconcile(_cards);
       _pendingDropLayout = _pendingDropLayout?.reconcile(_cards);
     }
@@ -175,6 +193,7 @@ class _EditableCardBoardState extends State<EditableCardBoard>
         commitState.layout = next;
         if (mounted && generation == _generation) {
           setState(() => _layout = next.reconcile(_cards));
+          widget.onLayoutChanged?.call(_layout);
         }
         result.complete(true);
       } catch (_) {
