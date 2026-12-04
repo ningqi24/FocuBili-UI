@@ -102,6 +102,7 @@ part 'player_controls_coordinator.dart';
 part 'player_listening_coordinator.dart';
 part 'player_sleep_timer_coordinator.dart';
 part 'player_video_coordinator.dart';
+part 'player_multi_part_cache.dart';
 part 'player_controls_view.dart';
 part 'player_feedback_view.dart';
 part 'player_details_view.dart';

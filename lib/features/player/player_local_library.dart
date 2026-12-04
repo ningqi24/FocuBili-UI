@@ -30,6 +30,12 @@ extension _PlayerLocalLibrary on _PlayerPageState {
     final part = _currentPart;
     _updatePlayerState(() => _offlineDownloading = true);
     try {
+      // 多分 P 的普通投稿先让用户挑分 P，再回到单 P 的下载/删除流程。
+      if (!video.isCourse && video.parts.length > 1) {
+        await _selectOfflineParts(video);
+        if (mounted) await _loadOfflineState();
+        return;
+      }
       final downloaded = await _offlineVideoService.isDownloaded(
         video.bvid,
         cid: part.cid,
