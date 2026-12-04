@@ -91,6 +91,47 @@ void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   test(
+    'enqueueOrdinaryIfMissing skips parts that already have a task',
+    () async {
+      final library = QueueLibrary();
+      final queue = OfflineDownloadQueue(library: library);
+      addTearDown(queue.close);
+      final first = await queue.enqueueOrdinaryIfMissing(
+        fixture(1),
+        part: fixture(1).parts.first,
+        quality: 64,
+      );
+      expect(first, isNotNull);
+      // 同一分 P 再来一次：已有任务，返回空。
+      final again = await queue.enqueueOrdinaryIfMissing(
+        fixture(1),
+        part: fixture(1).parts.first,
+        quality: 64,
+      );
+      expect(again, isNull);
+    },
+  );
+
+  test('enqueueOrdinaryIfMissing rejects invalid identities', () async {
+    final library = QueueLibrary();
+    final queue = OfflineDownloadQueue(library: library);
+    addTearDown(queue.close);
+    await expectLater(
+      queue.enqueueOrdinaryIfMissing(
+        fixture(1),
+        part: const VideoPart(
+          pageNumber: 0,
+          cid: 0,
+          title: '坏分P',
+          duration: Duration(seconds: 1),
+        ),
+        quality: 64,
+      ),
+      throwsA(isA<OfflineVideoException>()),
+    );
+  });
+
+  test(
     'speed excludes resumed bytes, decays on stalls and clears on pause',
     () async {
       final library = QueueLibrary();

@@ -187,6 +187,40 @@ class OfflineDownloadQueue extends ChangeNotifier {
     return task;
   });
 
+  /// 仅当既无排队任务、也无本地媒体时才入队；用于批量选择分 P。
+  /// 检查在队列命令内完成，能覆盖其他页面同时提交的情况。
+  Future<OfflineDownloadTask?> enqueueOrdinaryIfMissing(
+    VideoPreview video, {
+    required VideoPart part,
+    required int quality,
+  }) => _command(() async {
+    if (!RegExp(r'^BV[0-9A-Za-z]{10}$').hasMatch(video.bvid) ||
+        part.cid <= 0 ||
+        quality <= 0) {
+      throw const OfflineVideoException('视频或分 P 编号无效。');
+    }
+    if (_find('${video.bvid}:${part.cid}') != null ||
+        await library.isDownloaded(video.bvid, cid: part.cid)) {
+      return null;
+    }
+    final task = OfflineDownloadTask(
+      video: video,
+      part: part,
+      quality: quality,
+      createdAt: DateTime.now(),
+    );
+    _tasks.add(task);
+    try {
+      await _save();
+    } catch (_) {
+      _tasks.remove(task);
+      rethrow;
+    }
+    _emit();
+    _pump();
+    return task;
+  });
+
   /// Interrupts the active request before acknowledging a pause to the UI.
   Future<void> pause(String id) => _command(() async {
     final task = _find(id);
