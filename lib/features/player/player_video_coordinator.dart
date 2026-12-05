@@ -618,14 +618,12 @@ mixin _PlayerVideoCoordinator
       _collectionSessionGeneration == sessionGeneration &&
       _sameCollection(_activeVideo.collection, source);
 
-  /// 保存流程返回时重读本地状态，覆盖其中已有成功写入的情况。
+  /// 保存流程返回时重读学习清单标记；收藏与离线状态由各自入口自行刷新。
   Future<void> _refreshCollectionBatchState() async {
     if (!mounted) return;
     await Future.wait(<Future<void>>[
       _loadCollectionLearningMembership(),
       _loadCurrentLearningListEntry(),
-      _loadAppFavoriteState(),
-      _loadOfflineState(),
     ]);
   }
 
@@ -705,12 +703,11 @@ mixin _PlayerVideoCoordinator
             sourceIsCurrent: () =>
                 mounted &&
                 _isCollectionSourceCurrent(collection, sessionGeneration),
+            // 未显式传入的服务由 VideoBatchActions 自行创建默认实现，
+            // 避免播放器 mixin 需要跨扩展访问收藏与队列字段。
             batchActions: VideoBatchActions(
               learningService: _learningListService,
               videoService: _bilibiliService,
-              appFavoritesService: _appFavoritesService,
-              interactionService: _interactionService,
-              downloadQueue: _downloadQueue,
               playbackPreferencesService: _playbackPreferencesService,
             ),
             onBatchFinished: _refreshCollectionBatchState,
@@ -757,12 +754,6 @@ mixin _PlayerVideoCoordinator
 
   /// 由页面状态类判断两个合集是否同一来源。
   bool _sameCollection(VideoCollection? first, VideoCollection? second);
-
-  /// 由页面状态类重读本机收藏与离线状态，供批量保存后刷新。
-  Future<void> _loadAppFavoriteState();
-
-  /// 由页面状态类重读离线缓存状态，供批量保存后刷新。
-  Future<void> _loadOfflineState();
 
   /// 由页面状态类实现订阅切换，展开面板与卡片共用同一逻辑。
   Future<bool> _toggleActiveCollectionSubscription(VideoCollection collection);
