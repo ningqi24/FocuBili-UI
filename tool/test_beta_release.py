@@ -61,7 +61,8 @@ class BetaReleaseTests(unittest.TestCase):
 
         def codes(value):
             if isinstance(value, dict):
-                if value.get("package") == beta.PACKAGE:
+                # 归档记录由历史包名产生，用历史集合匹配。
+                if value.get("package") in beta.LEGACY_PACKAGES | {beta.PACKAGE}:
                     yield value["versionCode"]
                 for child in value.values():
                     yield from codes(child)
@@ -174,6 +175,7 @@ class BetaReleaseTests(unittest.TestCase):
         self.assertEqual(record["abis"], ["arm64-v8a"])
 
     def test_android_rejects_stable_package_wrong_name_or_wrong_code(self):
+        # 上游包名必须被拒绝，否则无法与上游共存。
         for update in [{"package": "com.focubili.app"}, {"versionCode": 27}, {"versionName": "1.9.0"}]:
             with self.subTest(update=update), self.assertRaises(ValueError):
                 self.android(raw=self.badging(**update))
@@ -199,7 +201,7 @@ class BetaReleaseTests(unittest.TestCase):
 
     def ios(self, **updates):
         path = self.root / "FocuBili-ios-unsigned.ipa"
-        info = {"CFBundleIdentifier": "com.focubili.app", "CFBundleShortVersionString": "1.9.0", "CFBundleVersion": "2026", **updates}
+        info = {"CFBundleIdentifier": "com.focubili.ui", "CFBundleShortVersionString": "1.9.0", "CFBundleVersion": "2026", **updates}
         with zipfile.ZipFile(path, "w") as archive:
             archive.writestr("Payload/Runner.app/Info.plist", plistlib.dumps(info))
             archive.writestr("Payload/Runner.app/Runner", b"synthetic executable")
@@ -271,7 +273,7 @@ class BetaReleaseTests(unittest.TestCase):
         record = beta.file_record(mac / "preview.dmg")
         beta.save(mac / "macos-package-verification.json", {"source_sha": "a" * 40, "version": "1.9.0", "build": "2026",
                   "dmg_name": record["file"], "dmg_size": record["bytes"], "dmg_sha256": record["sha256"],
-                  "bundle_id": "com.focubili.app", "normal_app_matches_dmg": True, "adhoc_signature_verified": True,
+                  "bundle_id": "com.focubili.ui", "normal_app_matches_dmg": True, "adhoc_signature_verified": True,
                   "sandbox_and_network_entitlements_verified": True, "architectures": ["arm64"]})
         return source
 

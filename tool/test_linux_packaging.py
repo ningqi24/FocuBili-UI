@@ -20,7 +20,7 @@ class LinuxPackagingTest(unittest.TestCase):
         root = Path(directory.name)
         (root / 'build/linux/x64/release/bundle/lib').mkdir(parents=True)
         (root / 'pubspec.yaml').write_text('version: 1.7.0+20\n')
-        for relative in ['linux/packaging/com.focubili.app.desktop', 'assets/icon/focubili_icon.png']:
+        for relative in ['linux/packaging/com.focubili.ui.desktop', 'assets/icon/focubili_icon.png']:
             target = root / relative
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(REPO / relative, target)
@@ -67,7 +67,7 @@ class LinuxPackagingTest(unittest.TestCase):
             binary.chmod(0o755)
             (bundle / 'lib/removed.so').write_bytes(b'old library fixture')
             (root / 'pubspec.yaml').write_text('version: 1.7.0+20\n')
-            for relative in ['linux/packaging/com.focubili.app.desktop', 'assets/icon/focubili_icon.png']:
+            for relative in ['linux/packaging/com.focubili.ui.desktop', 'assets/icon/focubili_icon.png']:
                 target = root / relative
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(REPO / relative, target)
@@ -88,8 +88,8 @@ class LinuxPackagingTest(unittest.TestCase):
             data = subprocess.check_output(['dpkg-deb', '--fsys-tarfile', str(deb)])
             with tarfile.open(fileobj=io.BytesIO(data)) as archive:
                 self.assertEqual(archive.getmember('.').mode, 0o755)
-                self.assertEqual(archive.getmember('./usr/share/applications/com.focubili.app.desktop').mode, 0o644)
-                self.assertEqual(archive.getmember('./usr/share/icons/hicolor/512x512/apps/com.focubili.app.png').mode, 0o644)
+                self.assertEqual(archive.getmember('./usr/share/applications/com.focubili.ui.desktop').mode, 0o644)
+                self.assertEqual(archive.getmember('./usr/share/icons/hicolor/512x512/apps/com.focubili.ui.png').mode, 0o644)
                 names = {name.removeprefix('./') for name in archive.getnames()}
                 self.assertNotIn('opt/focubili/lib/removed.so', names)
                 self.assertIn('opt/focubili/lib/current.so', names)
