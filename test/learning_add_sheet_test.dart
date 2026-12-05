@@ -94,14 +94,14 @@ void main() {
       ),
     ),
   );
-  testWidgets('98 tasks + all5 disabled, cancel unchanged, large text fits', (
+  testWidgets('498 tasks + all5 disabled, cancel unchanged, large text fits', (
     tester,
   ) async {
     await tester.binding.setSurfaceSize(const Size(320, 740));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final s = await service();
     await s.addBatch([
-      for (var i = 1; i <= 98; i++)
+      for (var i = 1; i <= 498; i++)
         LearningPartSelection(video(i), video(i).initialPart),
     ]);
     await tester.pumpWidget(host(s, scale: 1.6));
@@ -111,13 +111,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('新增 5 · 已存在 0 · 剩余容量 2'), findsOneWidget);
     final button = tester.widget<FilledButton>(
-      find.widgetWithText(FilledButton, '超过100条上限'),
+      find.widgetWithText(FilledButton, '超过500条上限'),
     );
     expect(button.onPressed, isNull);
     expect(tester.takeException(), isNull);
     await tester.tap(find.widgetWithText(TextButton, '取消'));
     await tester.pumpAndSettle();
-    expect((await s.loadEntries()).length, 98);
+    expect((await s.loadEntries()).length, 498);
   });
   testWidgets(
     'all P appends in page order; repeating preserves existing state',

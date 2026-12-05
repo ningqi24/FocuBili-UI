@@ -40,18 +40,18 @@ class RejectingPreferences implements SharedPreferences {
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
   test(
-    '98 + 5 is atomic: no clipping, then duplicate keeps progress',
+    '498 + 5 is atomic: no clipping, then duplicate keeps progress',
     () async {
       final prefs = await SharedPreferences.getInstance();
       final service = LearningListService(preferencesLoader: () async => prefs);
       final initial = [
-        for (var i = 1; i <= 98; i++)
+        for (var i = 1; i <= 498; i++)
           LearningPartSelection(video(i), video(i).initialPart),
       ];
-      expect((await service.addBatch(initial)).addedIds.length, 98);
+      expect((await service.addBatch(initial)).addedIds.length, 498);
       final before = prefs.getString('focubili_learning_list_v2');
       final rejected = await service.addBatch([
-        for (var i = 99; i <= 103; i++)
+        for (var i = 499; i <= 503; i++)
           LearningPartSelection(video(i), video(i).initialPart),
       ]);
       expect(rejected.capacityExceeded, true);
@@ -65,7 +65,7 @@ void main() {
       );
       final repeat = await service.addBatch(initial);
       expect(repeat.addedIds, isEmpty);
-      expect(repeat.existingIds.length, 98);
+      expect(repeat.existingIds.length, 498);
       expect(repeat.entries.first.position.inSeconds, 33);
       expect(repeat.entries.first.status, LearningListStatus.learning);
     },

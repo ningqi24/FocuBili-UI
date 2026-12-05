@@ -408,7 +408,7 @@ class _PartSelectionState extends State<_PartSelection> {
                       _saving
                           ? '正在保存…'
                           : added > remaining
-                          ? '超过100条上限'
+                          ? '超过${LearningListService.maximumEntries}条上限'
                           : '确认加入',
                     ),
                   ),
