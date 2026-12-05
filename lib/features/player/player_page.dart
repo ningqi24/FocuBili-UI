@@ -232,6 +232,19 @@ class _PlayerPageState extends State<PlayerPage>
   late final WatchHistoryService _watchHistoryService;
   @override
   late final LearningListService _learningListService;
+
+  /// 合集预览与完整面板共享的学习清单标记（按 BV 号）。
+  final _collectionLearningMembership = ValueNotifier<Set<String>>({});
+  bool _collectionLearningAddBusy = false;
+
+  /// 每次切离合集来源都递增，使此前打开的保存入口失效。
+  int _collectionSessionGeneration = 0;
+
+  /// 用稳定身份识别同一合集，两个空来源也视为相同。
+  bool _sameCollection(VideoCollection? first, VideoCollection? second) =>
+      first?.id == second?.id &&
+      first?.ownerMid == second?.ownerMid &&
+      first?.title == second?.title;
   @override
   late final DeviceStatusService _deviceStatusService;
   @override
@@ -689,6 +702,7 @@ class _PlayerPageState extends State<PlayerPage>
     _playerToolsSession?.closeAfterOwnerDisposed();
     _playerToolsTriggerFocus.dispose();
     _collectionSubscription.dispose();
+    _collectionLearningMembership.dispose();
     _disposeDesktopPointer();
     _disposePlayerControlsCoordinator();
     _disposePlayerVideoCoordinator();

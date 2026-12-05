@@ -515,6 +515,10 @@ mixin _PlayerVideoCoordinator
       return;
     }
     _onActiveVideoChanged(video);
+    // 切离合集来源时让此前打开的保存入口失效。
+    if (!_sameCollection(_activeVideo.collection, video.collection)) {
+      _collectionSessionGeneration += 1;
+    }
     setState(() {
       _activeVideo = video;
       _currentPart = targetPart;
@@ -597,6 +601,9 @@ mixin _PlayerVideoCoordinator
 
   /// 打开当前合集的底部列表，让用户在同一播放器内选择其他独立视频。
   Future<void> _showCollectionSheet(VideoCollection collection) async {
+    final VideoPreview video = _activeVideo;
+    final int sessionGeneration = _collectionSessionGeneration;
+    unawaited(_loadCollectionLearningMembership());
     final VideoCollectionEntry? selected =
         await showModalBottomSheet<VideoCollectionEntry>(
           context: context,
@@ -605,14 +612,27 @@ mixin _PlayerVideoCoordinator
           // 合集面板构建函数提供搜索、排序、当前位置与本机观看标记。
           builder: (BuildContext sheetContext) => _CollectionPickerSheet(
             collection: collection,
-            currentBvid: _activeVideo.bvid,
+            currentBvid: video.bvid,
+            ownerName: video.ownerName,
             watchHistoryByBvid: _watchHistoryByBvid,
-            // 合集面板加入函数沿用播放器的完整视频查询与学习清单服务。
-            onAddToLearningList: (VideoCollectionEntry entry) =>
-                unawaited(_addCollectionVideoToLearningList(entry)),
+            learningMembership: _collectionLearningMembership,
+            onAddLearning: (BuildContext context, String bvid) =>
+                _showCollectionLearningAdd(context, bvid, collection),
+            sourceIsCurrent: () =>
+                mounted &&
+                _isCollectionSourceCurrent(collection, sessionGeneration),
+            batchActions: VideoBatchActions(
+              learningService: _learningListService,
+              videoService: _bilibiliService,
+              appFavoritesService: _appFavoritesService,
+              interactionService: _interactionService,
+              downloadQueue: _downloadQueue,
+              playbackPreferencesService: _playbackPreferencesService,
+            ),
+            onBatchFinished: _refreshCollectionBatchState,
             // 订阅状态与合集卡片共享，切换后两边同步。
             bilibiliSubscription: _collectionSubscription,
-            onToggleSubscription: () =>
+            onToggleBilibiliSubscription: () =>
                 _toggleActiveCollectionSubscription(collection),
           ),
         );
@@ -660,5 +680,91 @@ mixin _PlayerVideoCoordinator
       _handlePlayerEnhancementChanged,
     );
     _playerEnhancementController.dispose();
+  }
+}
+
+/// 把播放器的本机学习清单状态接入合集面板。
+extension _PlayerCollectionNavigation on _PlayerPageState {
+  /// 同步合集预览与完整面板的学习清单标记。
+  Future<void> _loadCollectionLearningMembership() async {
+    final entries = await _learningListService.loadEntries();
+    if (mounted && !_learningListService.readFailed) {
+      _collectionLearningMembership.value = {
+        for (final entry in entries) entry.bvid,
+      };
+    }
+  }
+
+  /// 仅匹配打开入口时的合集会话，同合集内切播仍可使用原入口。
+  bool _isCollectionSourceCurrent(
+    VideoCollection source,
+    int sessionGeneration,
+  ) =>
+      _collectionSessionGeneration == sessionGeneration &&
+      _sameCollection(_activeVideo.collection, source);
+
+  /// 保存流程返回时重读本地状态，覆盖其中已有成功写入的情况。
+  Future<void> _refreshCollectionBatchState() async {
+    if (!mounted) return;
+    await Future.wait(<Future<void>>[
+      _loadCollectionLearningMembership(),
+      _loadCurrentLearningListEntry(),
+      _loadAppFavoriteState(),
+      _loadOfflineState(),
+    ]);
+  }
+
+  /// 两个合集入口共用一个详情查询和分 P 选择流程。
+  Future<void> _showCollectionLearningAdd(
+    BuildContext context,
+    String bvid,
+    VideoCollection collection,
+  ) async {
+    final int sessionGeneration = _collectionSessionGeneration;
+    if (_collectionLearningAddBusy ||
+        !mounted ||
+        !_isCollectionSourceCurrent(collection, sessionGeneration)) {
+      return;
+    }
+    _collectionLearningAddBusy = true;
+    try {
+      final bool currentVideo = bvid == _activeVideo.bvid;
+      final VideoPreview details = currentVideo
+          ? _activeVideo
+          : await _bilibiliService.lookupVideo(bvid);
+      if (!mounted ||
+          !_isCollectionSourceCurrent(collection, sessionGeneration) ||
+          !context.mounted ||
+          ModalRoute.isCurrentOf(context) != true) {
+        return;
+      }
+      final bool hasLivePlayback =
+          currentVideo && _playbackSnapshot.phase == PlaybackPhase.ready;
+      final result = await LearningAddSheet.show(
+        context,
+        video: details,
+        currentPart: currentVideo ? _currentPart : null,
+        position: hasLivePlayback ? _playbackSnapshot.position : Duration.zero,
+        service: _learningListService,
+      );
+      if (result == null || !mounted) return;
+      await Future.wait(<Future<void>>[
+        _loadCollectionLearningMembership(),
+        _loadCurrentLearningListEntry(),
+      ]);
+      if (context.mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('已加入所选分 P，已有进度已保留。')));
+      }
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('详情读取或保存失败，请重试。')));
+      }
+    } finally {
+      _collectionLearningAddBusy = false;
+    }
   }
 }

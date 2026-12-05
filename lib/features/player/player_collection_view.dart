@@ -1,5 +1,107 @@
 part of 'player_page.dart';
 
+/// 合集预览与完整面板共用的单条学习清单入口。
+class _CollectionLearningButton extends StatefulWidget {
+  /// 用指定 BV 号显示标记并打开学习清单弹层。
+  const _CollectionLearningButton({
+    super.key,
+    required this.buttonKey,
+    required this.bvid,
+    required this.membership,
+    required this.onAdd,
+  });
+
+  final Key buttonKey;
+  final String bvid;
+  final ValueListenable<Set<String>> membership;
+  final Future<void> Function(BuildContext, String) onAdd;
+
+  /// 为当前按钮创建独立的忙碌状态。
+  @override
+  State<_CollectionLearningButton> createState() =>
+      _CollectionLearningButtonState();
+}
+
+class _CollectionLearningButtonState extends State<_CollectionLearningButton> {
+  bool _busy = false;
+
+  /// 阻止重复点击，统一加入流程结束后恢复按钮。
+  Future<void> _add() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      await widget.onAdd(context, widget.bvid);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  /// 根据学习清单标记显示图标，并为详情查询提供进度反馈。
+  @override
+  Widget build(BuildContext context) {
+    final showProgress = _busy && ModalRoute.isCurrentOf(context) != false;
+    return ValueListenableBuilder(
+      valueListenable: widget.membership,
+      builder: (context, bvids, _) {
+        final added = bvids.contains(widget.bvid);
+        return IconButton(
+          key: widget.buttonKey,
+          visualDensity: VisualDensity.compact,
+          onPressed: _busy ? null : _add,
+          tooltip: added ? '选择更多分 P' : '加入学习清单',
+          icon: showProgress
+              ? const SizedBox.square(
+                  dimension: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : Icon(
+                  added
+                      ? Icons.playlist_add_check_rounded
+                      : Icons.playlist_add_rounded,
+                  size: 20,
+                ),
+        );
+      },
+    );
+  }
+}
+
+/// 为合集卡片和展开面板提供相同的订阅按钮状态与文案。
+Widget _buildCollectionSubscriptionButton({
+  required Key key,
+  required _CollectionSubscription state,
+  required int seasonId,
+  required Future<bool> Function() onToggle,
+}) {
+  final current = state.seasonId == seasonId;
+  final loading = current && state.loading;
+  return TextButton(
+    key: key,
+    onPressed: !current || loading || state.busy
+        ? null
+        : () => unawaited(onToggle()),
+    child: loading
+        ? const Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox.square(
+                dimension: 14,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+              SizedBox(width: 6),
+              Text('同步中…'),
+            ],
+          )
+        : Text(
+            current && state.busy
+                ? '处理中…'
+                : current && state.subscribed
+                ? '已订阅合集'
+                : '订阅合集',
+          ),
+  );
+}
+
 /// 组合播放器详情中的合集预览、UP 主资料和非全屏内容区域。
 extension _PlayerCollectionView on _PlayerPageState {
   /// 将合集视频时长格式化为分秒或时分秒，供封面右下角紧凑显示。
@@ -57,10 +159,12 @@ extension _PlayerCollectionView on _PlayerPageState {
   }
 
   /// 创建一条横向合集视频预览，封面、标题和统计密度参考移动端视频列表。
-  Widget _buildCollectionPreviewRow(VideoCollectionEntry entry) {
+  Widget _buildCollectionPreviewRow(
+    VideoCollection collection,
+    VideoCollectionEntry entry,
+  ) {
     final bool current = entry.bvid == _activeVideo.bvid;
     final bool opening = _openingCollectionBvid == entry.bvid;
-    final bool adding = _addingLearningBvid == entry.bvid;
     final WatchHistoryEntry? watchHistory = _watchHistoryByBvid[entry.bvid];
     final ColorScheme colors = Theme.of(context).colorScheme;
     return Material(
@@ -206,21 +310,15 @@ extension _PlayerCollectionView on _PlayerPageState {
               SizedBox(
                 width: 36,
                 height: 36,
-                child: IconButton(
-                  key: Key('add-learning-player-collection-${entry.bvid}'),
-                  visualDensity: VisualDensity.compact,
-                  // 合集预览加入函数查询对应完整视频并自动继承该视频观看进度。
-                  onPressed: adding
-                      ? null
-                      : () =>
-                            unawaited(_addCollectionVideoToLearningList(entry)),
-                  icon: adding
-                      ? const SizedBox.square(
-                          dimension: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(Icons.playlist_add_rounded, size: 20),
-                  tooltip: '加入学习清单',
+                child: _CollectionLearningButton(
+                  key: ValueKey(entry.bvid),
+                  buttonKey: Key(
+                    'add-learning-player-collection-${entry.bvid}',
+                  ),
+                  bvid: entry.bvid,
+                  membership: _collectionLearningMembership,
+                  onAdd: (context, bvid) =>
+                      _showCollectionLearningAdd(context, bvid, collection),
                 ),
               ),
             ],
@@ -231,36 +329,6 @@ extension _PlayerCollectionView on _PlayerPageState {
   }
 
   /// 创建当前视频所属 UGC 合集入口和横向滑动的视频预览，恢复原来的紧凑布局。
-  /// 构建合集订阅按钮；状态未知时先同步，未登录时不显示。
-  Widget _buildCollectionSubscriptionButton(
-    _CollectionSubscription state,
-    Future<bool> Function() onToggle,
-  ) {
-    if (state.seasonId == null || state.seasonId! <= 0) {
-      return const SizedBox.shrink();
-    }
-    if (state.loading) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(horizontal: 8),
-        child: SizedBox(
-          width: 16,
-          height: 16,
-          child: CircularProgressIndicator(strokeWidth: 2),
-        ),
-      );
-    }
-    final bool subscribed = state.subscribed;
-    return TextButton.icon(
-      key: const Key('player-collection-bilibili-subscribe-button'),
-      onPressed: state.busy ? null : () => unawaited(onToggle()),
-      icon: Icon(
-        subscribed ? Icons.bookmark_added_rounded : Icons.bookmark_add_outlined,
-        size: 18,
-      ),
-      label: Text(subscribed ? '已订阅合集' : '订阅合集'),
-    );
-  }
-
   Widget _buildCollectionPanel(VideoCollection collection) {
     final int currentIndex = collection.indexOfBvid(_activeVideo.bvid);
     _scheduleCollectionPreviewLocation(collection);
@@ -270,46 +338,68 @@ extension _PlayerCollectionView on _PlayerPageState {
         Card(
           margin: EdgeInsets.zero,
           clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            key: const Key('video-collection-card'),
-            // 合集头部点击函数打开完整合集选择面板。
-            onTap: () => unawaited(_showCollectionSheet(collection)),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-              child: Row(
-                children: <Widget>[
-                  const Icon(Icons.collections_bookmark_outlined),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      '合集 · ${collection.title}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontWeight: FontWeight.w700),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final opener = InkWell(
+                key: const Key('video-collection-card'),
+                // 合集头部点击函数打开完整合集选择面板。
+                onTap: () => unawaited(_showCollectionSheet(collection)),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 13,
+                  ),
+                  child: Row(
+                    children: <Widget>[
+                      const Icon(Icons.collections_bookmark_outlined),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          '合集 · ${collection.title}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                      Text(
+                        currentIndex >= 0
+                            ? '${currentIndex + 1}/${collection.totalCount}'
+                            : '${collection.totalCount}支',
+                      ),
+                      const SizedBox(width: 4),
+                      const Icon(Icons.chevron_right_rounded),
+                    ],
+                  ),
+                ),
+              );
+              if (collection.id <= 0) return opener;
+              final subscriptionButton = ValueListenableBuilder(
+                valueListenable: _collectionSubscription,
+                builder: (context, state, _) =>
+                    _buildCollectionSubscriptionButton(
+                      key: const Key(
+                        'player-collection-bilibili-subscribe-button',
+                      ),
+                      state: state,
+                      seasonId: collection.id,
+                      onToggle: () =>
+                          _toggleActiveCollectionSubscription(collection),
                     ),
-                  ),
-                  Text(
-                    currentIndex >= 0
-                        ? '${currentIndex + 1}/${collection.totalCount}'
-                        : '${collection.totalCount}支',
-                  ),
-                  const SizedBox(width: 4),
-                  // 订阅按钮只在合集卡片与展开面板共享同一状态时出现。
-                  ValueListenableBuilder<_CollectionSubscription>(
-                    valueListenable: _collectionSubscription,
-                    builder:
-                        (BuildContext context, _CollectionSubscription s, _) =>
-                            _buildCollectionSubscriptionButton(
-                              s,
-                              () => _toggleActiveCollectionSubscription(
-                                collection,
-                              ),
-                            ),
-                  ),
-                  const Icon(Icons.chevron_right_rounded),
+              );
+              final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+              if (constraints.maxWidth < 260 * scale) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [opener, subscriptionButton],
+                );
+              }
+              return Row(
+                children: [
+                  Expanded(child: opener),
+                  subscriptionButton,
                 ],
-              ),
-            ),
+              );
+            },
           ),
         ),
         const SizedBox(height: 10),
@@ -328,7 +418,10 @@ extension _PlayerCollectionView on _PlayerPageState {
               // 构建函数复用带封面与统计的预览行，并限制成可横向滑动的紧凑卡片。
               itemBuilder: (BuildContext context, int index) => SizedBox(
                 width: 330,
-                child: _buildCollectionPreviewRow(collection.entries[index]),
+                child: _buildCollectionPreviewRow(
+                  collection,
+                  collection.entries[index],
+                ),
               ),
             ),
           ),
@@ -427,14 +520,55 @@ extension _PlayerCollectionView on _PlayerPageState {
   Widget _buildNonFullscreenDetails() {
     final VideoCollection? collection = _activeVideo.collection;
     return Padding(
-      // 底部留白让详情不足一屏时也能把播放器滚到完全收起。
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 112),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 28),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           const SizedBox(height: 4),
-          _buildPlayerActionRow(),
-          Divider(height: 16, color: AppTheme.ruleOf(context)),
+          LayoutBuilder(
+            key: const Key('player-library-actions'),
+            builder: (context, constraints) {
+              final showOfflineAction = !_activeVideo.isCourse;
+              final actions = <Widget>[
+                _buildCurrentVideoLearningListButton(),
+                if (showOfflineAction) _buildOfflineDownloadButton(),
+                _buildAppFavoriteButton(),
+                PlayerLibraryAction(
+                  key: const Key('portrait-note-button'),
+                  // 竖屏记笔记按钮函数在播放器下方打开编辑区，并固定播放器高度。
+                  onPressed: () => unawaited(_openVideoNotes()),
+                  icon: Icons.edit_note_rounded,
+                  tooltip: '记笔记',
+                  label: '记笔记',
+                ),
+              ];
+              final scale = MediaQuery.textScalerOf(context).scale(12) / 12;
+              // 课堂窄栏在大字号下改为纵向排列，避免留下单独一格的空位。
+              final columns =
+                  constraints.maxWidth >= actions.length * 64 * scale
+                  ? actions.length
+                  : showOfflineAction
+                  ? 2
+                  : 1;
+              return Column(
+                spacing: 4,
+                children: [
+                  for (var first = 0; first < actions.length; first += columns)
+                    Row(
+                      spacing: 8,
+                      children: [
+                        for (final action in actions.skip(first).take(columns))
+                          Expanded(child: action),
+                      ],
+                    ),
+                ],
+              );
+            },
+          ),
+          Divider(
+            height: 16,
+            color: Theme.of(context).colorScheme.outlineVariant,
+          ),
           _buildVideoDescription(),
           if (_activeVideo.parts.length > 1) ...<Widget>[
             const SizedBox(height: 18),
