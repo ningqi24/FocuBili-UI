@@ -587,9 +587,6 @@ extension _PlayerDetailsView on _PlayerPageState {
   /// 创建播放器底部一行等分的动作条：赞、币、藏、清单、笔记。
   ///
   /// 离线缓存与软件收藏仍与四项本机动作同排等宽，保证既有布局锁不被破坏。
-  // 旧版四按钮动作条：上游已改用 PlayerLibraryAction 组，保留此方法以兼容
-  // 仍在其他布局分支引用它的入口，避免删除后出现功能缺失。
-  // ignore: unused_element
   Widget _buildPlayerActionRow() {
     final VideoStats stats = _activeVideo.stats;
     return Row(

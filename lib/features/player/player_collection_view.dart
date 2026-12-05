@@ -525,6 +525,10 @@ extension _PlayerCollectionView on _PlayerPageState {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           const SizedBox(height: 4),
+          // 旧的四按钮动作条（赞/币/藏/清单/笔记）仍被竖屏入口与测试使用，
+          // 保留在库动作组之上，二者不冲突。
+          _buildPlayerActionRow(),
+          const SizedBox(height: 8),
           LayoutBuilder(
             key: const Key('player-library-actions'),
             builder: (context, constraints) {
