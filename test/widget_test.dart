@@ -2750,10 +2750,7 @@ void main() {
         .widget<PopupMenuButton<int>>(find.byKey(const Key('quality-menu')))
         .onSelected!(32);
     await tester.pump(const Duration(milliseconds: 100));
-    final dynamic menu = tester.state(
-      find.byKey(const Key('more-settings-menu')),
-    );
-    menu.showButtonMenu();
+    await tester.tap(find.byKey(const Key('more-settings-menu')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('playback-loop-menu-item')));
     await tester.pump(const Duration(milliseconds: 300));
@@ -5190,10 +5187,7 @@ void main() {
       tester.widget<IconButton>(find.byTooltip('进入全屏')).onPressed!();
       await tester.pumpAndSettle();
     }
-    final dynamic menu = tester.state(
-      find.byKey(const Key('more-settings-menu')),
-    );
-    menu.showButtonMenu();
+    await tester.tap(find.byKey(const Key('more-settings-menu')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('字幕'));
     await tester.pumpAndSettle();
@@ -5655,10 +5649,7 @@ void main() {
         )
         .onPressed!();
     await tester.pumpAndSettle();
-    final dynamic menu = tester.state(
-      find.byKey(const Key('more-settings-menu')),
-    );
-    menu.showButtonMenu();
+    await tester.tap(find.byKey(const Key('more-settings-menu')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('listening-menu-item')));
     await tester.pump(const Duration(milliseconds: 300));
@@ -5707,10 +5698,7 @@ void main() {
     await tester.tap(find.byKey(const Key('danmaku-toggle')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('danmaku-canvas')), findsOneWidget);
-    final dynamic menu = tester.state(
-      find.byKey(const Key('more-settings-menu')),
-    );
-    menu.showButtonMenu();
+    await tester.tap(find.byKey(const Key('more-settings-menu')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('listening-menu-item')));
     await tester.pumpAndSettle();
@@ -5721,14 +5709,14 @@ void main() {
     expect(find.byKey(const Key('listening-return-video')), findsNothing);
     expect(find.byKey(const Key('listening-time-progress')), findsOneWidget);
     expect(find.text('00:00/03:32'), findsOneWidget);
-    menu.showButtonMenu();
+    await tester.tap(find.byKey(const Key('more-settings-menu')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('sleep-timer-menu-item')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('sleep-timer-15-minutes')));
     await tester.pumpAndSettle();
     expect(service.timerDuration, const Duration(minutes: 15));
-    menu.showButtonMenu();
+    await tester.tap(find.byKey(const Key('more-settings-menu')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('sleep-timer-menu-item')));
     await tester.pumpAndSettle();
@@ -5740,7 +5728,7 @@ void main() {
     await tester.tap(find.byKey(const Key('sleep-timer-off')));
     await tester.pumpAndSettle();
     expect(service.timerDuration, isNull);
-    menu.showButtonMenu();
+    await tester.tap(find.byKey(const Key('more-settings-menu')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('listening-menu-item')));
     await tester.pumpAndSettle();
@@ -6128,10 +6116,7 @@ void main() {
     );
     fullscreenButton.onPressed!();
     await tester.pumpAndSettle();
-    final dynamic moreMenuState = tester.state(
-      find.byKey(const Key('more-settings-menu')),
-    );
-    moreMenuState.showButtonMenu();
+    await tester.tap(find.byKey(const Key('more-settings-menu')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('字幕'));
     await tester.pumpAndSettle();
@@ -6407,11 +6392,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final dynamic moreMenuState = tester.state(
-      find.byKey(const Key('more-settings-menu')),
-    );
     // 测试环境直接调用 Flutter 菜单状态，避免外层播放手势抢占模拟点击。
-    moreMenuState.showButtonMenu();
+    await tester.tap(find.byKey(const Key('more-settings-menu')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('danmaku-settings-menu-item')));
     await tester.pumpAndSettle();
@@ -6448,10 +6430,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final dynamic moreMenuState = tester.state(
-      find.byKey(const Key('more-settings-menu')),
-    );
-    moreMenuState.showButtonMenu();
+    await tester.tap(find.byKey(const Key('more-settings-menu')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('danmaku-settings-menu-item')));
     await tester.pumpAndSettle();
@@ -6506,10 +6485,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final dynamic moreMenuState = tester.state(
-      find.byKey(const Key('more-settings-menu')),
-    );
-    moreMenuState.showButtonMenu();
+    await tester.tap(find.byKey(const Key('more-settings-menu')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('playback-loop-menu-item')));
     await tester.pump();
@@ -6535,10 +6511,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final dynamic moreMenuState = tester.state(
-      find.byKey(const Key('more-settings-menu')),
-    );
-    moreMenuState.showButtonMenu();
+    await tester.tap(find.byKey(const Key('more-settings-menu')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('sleep-timer-menu-item')));
     await tester.pumpAndSettle();
@@ -6550,7 +6523,7 @@ void main() {
     expect(service.seekToRequests, 1);
     expect(service.playRequests, 1);
 
-    moreMenuState.showButtonMenu();
+    await tester.tap(find.byKey(const Key('more-settings-menu')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('sleep-timer-menu-item')));
     await tester.pumpAndSettle();
@@ -6579,10 +6552,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final dynamic moreMenuState = tester.state(
-      find.byKey(const Key('more-settings-menu')),
-    );
-    moreMenuState.showButtonMenu();
+    await tester.tap(find.byKey(const Key('more-settings-menu')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('sleep-timer-menu-item')));
     await tester.pumpAndSettle();
@@ -6623,10 +6593,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final dynamic moreMenuState = tester.state(
-      find.byKey(const Key('more-settings-menu')),
-    );
-    moreMenuState.showButtonMenu();
+    await tester.tap(find.byKey(const Key('more-settings-menu')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('sleep-timer-menu-item')));
     await tester.pumpAndSettle();
@@ -6643,7 +6610,7 @@ void main() {
     await tester.enterText(input, '25');
     await tester.tap(find.byKey(const Key('sleep-timer-custom-confirm')));
     await tester.pumpAndSettle();
-    moreMenuState.showButtonMenu();
+    await tester.tap(find.byKey(const Key('more-settings-menu')));
     await tester.pumpAndSettle();
     expect(find.textContaining('定时关闭：约 25 分钟后'), findsOneWidget);
   });
