@@ -237,13 +237,17 @@ class _PlayerPageState extends State<PlayerPage>
   late final LearningListService _learningListService;
 
   /// 合集预览与完整面板共享的学习清单标记（按 BV 号）。
+  @override
   final _collectionLearningMembership = ValueNotifier<Set<String>>({});
+  @override
   bool _collectionLearningAddBusy = false;
 
   /// 每次切离合集来源都递增，使此前打开的保存入口失效。
+  @override
   int _collectionSessionGeneration = 0;
 
   /// 用稳定身份识别同一合集，两个空来源也视为相同。
+  @override
   bool _sameCollection(VideoCollection? first, VideoCollection? second) =>
       first?.id == second?.id &&
       first?.ownerMid == second?.ownerMid &&

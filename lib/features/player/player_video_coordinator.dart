@@ -744,6 +744,26 @@ mixin _PlayerVideoCoordinator
   /// 由页面状态类提供合集订阅状态，供展开面板复用。
   ValueNotifier<_CollectionSubscription> get _collectionSubscription;
 
+  /// 由页面状态类提供合集学习清单标记，供预览与面板共享。
+  ValueNotifier<Set<String>> get _collectionLearningMembership;
+
+  /// 由页面状态类记录合集来源代次，用于让过期入口失效。
+  int get _collectionSessionGeneration;
+  set _collectionSessionGeneration(int value);
+
+  /// 由页面状态类标记单条合集加入是否在途。
+  bool get _collectionLearningAddBusy;
+  set _collectionLearningAddBusy(bool value);
+
+  /// 由页面状态类判断两个合集是否同一来源。
+  bool _sameCollection(VideoCollection? first, VideoCollection? second);
+
+  /// 由页面状态类重读本机收藏与离线状态，供批量保存后刷新。
+  Future<void> _loadAppFavoriteState();
+
+  /// 由页面状态类重读离线缓存状态，供批量保存后刷新。
+  Future<void> _loadOfflineState();
+
   /// 由页面状态类实现订阅切换，展开面板与卡片共用同一逻辑。
   Future<bool> _toggleActiveCollectionSubscription(VideoCollection collection);
 
