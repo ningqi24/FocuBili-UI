@@ -4,7 +4,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:focubili/features/profile/offline_videos_page.dart';
 import 'package:focubili/models/offline_video_download.dart';
-import 'package:focubili/models/video_preview.dart';
 import 'package:focubili/services/offline_download_queue.dart';
 import 'package:focubili/services/offline_video_service.dart';
 
