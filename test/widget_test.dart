@@ -1591,6 +1591,20 @@ void main() {
 
   /// 验证全屏观看收起控制栏会隐藏鼠标，而打开笔记编辑后仍保留鼠标。
   testWidgets('Windows 全屏控制层收起时隐藏鼠标', (WidgetTester tester) async {
+    // Windows 全屏改由原生协调器驱动，需要显式提供 experience 通道。
+    const MethodChannel windowsExperienceChannel = MethodChannel(
+      'com.focubili.app/windows_experience',
+    );
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(windowsExperienceChannel, (
+          MethodCall call,
+        ) async {
+          return true;
+        });
+    addTearDown(() {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(windowsExperienceChannel, null);
+    });
     // 协调器为单例，重置后再进入，避免跨用例的残留全屏状态。
     WindowsFullscreenCoordinator.instance.resetForTesting();
     addTearDown(() => WindowsFullscreenCoordinator.instance.resetForTesting());
@@ -5007,6 +5021,20 @@ void main() {
 
   /// 验证 Windows 全屏播放器隐藏网络类型，但仍显示可获取的笔记本电量。
   testWidgets('Windows 全屏播放器隐藏网络类型并显示电量', (WidgetTester tester) async {
+    // Windows 全屏改由原生协调器驱动，需要显式提供 experience 通道。
+    const MethodChannel windowsExperienceChannel = MethodChannel(
+      'com.focubili.app/windows_experience',
+    );
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(windowsExperienceChannel, (
+          MethodCall call,
+        ) async {
+          return true;
+        });
+    addTearDown(() {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(windowsExperienceChannel, null);
+    });
     // 协调器为单例，重置后再进入，避免跨用例的残留全屏状态。
     WindowsFullscreenCoordinator.instance.resetForTesting();
     addTearDown(() => WindowsFullscreenCoordinator.instance.resetForTesting());
