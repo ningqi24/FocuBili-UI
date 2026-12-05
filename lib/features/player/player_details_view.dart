@@ -589,6 +589,9 @@ extension _PlayerDetailsView on _PlayerPageState {
   /// 离线缓存与软件收藏仍与四项本机动作同排等宽，保证既有布局锁不被破坏。
   Widget _buildPlayerActionRow() {
     final VideoStats stats = _activeVideo.stats;
+    // 只保留新库动作组没有的互动按钮（赞 / 币 / 藏），
+    // 学习清单、笔记、离线与收藏已由下方 PlayerLibraryAction 组承担，
+    // 两处重复会让同名 Key 命中多个控件。
     return Row(
       children: <Widget>[
         Expanded(
@@ -629,19 +632,6 @@ extension _PlayerDetailsView on _PlayerPageState {
             onPressed: _activeVideo.aid > 0 ? _toggleVideoFavorite : null,
           ),
         ),
-        Expanded(child: _buildCurrentVideoLearningListButton()),
-        Expanded(
-          child: PlayerLibraryAction(
-            key: const Key('portrait-note-button'),
-            // 竖屏记笔记按钮函数在播放器下方打开编辑区，并固定播放器高度。
-            onPressed: () => unawaited(_openVideoNotes()),
-            icon: Icons.edit_note,
-            tooltip: '记笔记',
-            label: '笔记',
-          ),
-        ),
-        Expanded(child: _buildOfflineDownloadButton()),
-        Expanded(child: _buildAppFavoriteButton()),
       ],
     );
   }
