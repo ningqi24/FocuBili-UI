@@ -261,8 +261,8 @@ class _VideoOfflineCacheBatchDialogState
     for (final entry in pending) {
       if (!isCurrent()) break;
       try {
-        // 本仓库把档位查询放在离线服务上，签名是位置参数。
-        final available = await widget.videoService.availableQualities(
+        // 本仓库把档位查询放在离线服务（队列的 library）上，签名是位置参数。
+        final available = await queue.library.availableQualities(
           entry.video,
           entry.part,
         );
