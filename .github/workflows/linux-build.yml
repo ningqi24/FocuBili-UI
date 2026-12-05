@@ -60,7 +60,7 @@ jobs:
             export FOCUBILI_PACKAGE_VERSION="$(python3 tool/beta_release.py plan --beta-number "$BETA_NUMBER" --source-sha "$(git rev-parse HEAD)" | python3 -c 'import json,sys; print(json.load(sys.stdin)["debVersion"])')"
           fi
           bash tool/package_linux.sh
-          desktop-file-validate linux/packaging/com.focubili.app.desktop
+          desktop-file-validate linux/packaging/com.focubili.ui.desktop
           ldd build/linux/x64/release/bundle/focubili | tee build/linux-packages/ldd.txt
           ! grep -q 'not found' build/linux-packages/ldd.txt
       - name: Verify Beta Debian metadata and package bytes

@@ -3,14 +3,14 @@ set -euo pipefail
 device="$1"
 mkdir -p build/apple
 run_id="${GITHUB_RUN_ID:-local}-${GITHUB_RUN_ATTEMPT:-1}"
-trap 'xcrun simctl terminate "$device" com.focubili.app >/dev/null 2>&1 || true' EXIT
+trap 'xcrun simctl terminate "$device" com.focubili.ui >/dev/null 2>&1 || true' EXIT
 flutter build ios --simulator --debug --target=tool/ios_runtime_probe.dart --dart-define="IOS_PROBE_RUN_ID=$run_id"
-xcrun simctl terminate "$device" com.focubili.app >/dev/null 2>&1 || true
+xcrun simctl terminate "$device" com.focubili.ui >/dev/null 2>&1 || true
 xcrun simctl install "$device" build/ios/iphonesimulator/Runner.app
-container="$(xcrun simctl get_app_container "$device" com.focubili.app data)"
+container="$(xcrun simctl get_app_container "$device" com.focubili.ui data)"
 report="$container/Documents/ios-runtime-result.json"
 rm -f "$report" "$report.tmp" build/apple/ios-runtime-result.json
-xcrun simctl launch --terminate-running-process "$device" com.focubili.app
+xcrun simctl launch --terminate-running-process "$device" com.focubili.ui
 python3 - "$report" "$run_id" <<'PY'
 import json,pathlib,sys,time
 p=pathlib.Path(sys.argv[1]);end=time.monotonic()+180

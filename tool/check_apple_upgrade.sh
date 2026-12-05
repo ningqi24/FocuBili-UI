@@ -10,10 +10,10 @@ for phase in seed verify; do
     flutter build ios --simulator --debug --target=tool/apple_upgrade_probe.dart --dart-define="UPGRADE_PHASE=$phase" --build-number="$number"
     # Never uninstall: the point is to exercise replacement installation.
     xcrun simctl install "$device" build/ios/iphonesimulator/Runner.app
-    container="$(xcrun simctl get_app_container "$device" com.focubili.app data)"
+    container="$(xcrun simctl get_app_container "$device" com.focubili.ui data)"
     report="$container/Documents/apple-upgrade-report.json"
     rm -f "$report"
-    xcrun simctl launch --terminate-running-process "$device" com.focubili.app
+    xcrun simctl launch --terminate-running-process "$device" com.focubili.ui
     python3 - "$report" "$phase" <<'PY'
 import json, pathlib, sys, time
 p, phase = pathlib.Path(sys.argv[1]), sys.argv[2]

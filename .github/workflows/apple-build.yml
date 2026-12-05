@@ -118,10 +118,10 @@ jobs:
           xcrun simctl boot "$device"
           xcrun simctl bootstatus "$device" -b
           xcrun simctl install "$device" build/ios/iphonesimulator/Runner.app
-          xcrun simctl launch "$device" com.focubili.app
+          xcrun simctl launch "$device" com.focubili.ui
           sleep 15
           xcrun simctl io "$device" screenshot build/apple/ios-launch.png
-          xcrun simctl spawn "$device" launchctl list | grep com.focubili.app
+          xcrun simctl spawn "$device" launchctl list | grep com.focubili.ui
           bash tool/check_ios_runtime.sh "$device"
           bash tool/check_ios_subscription_scheduler.sh "$device"
       - name: Build and package macOS

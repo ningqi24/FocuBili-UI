@@ -16,7 +16,9 @@ import tempfile
 import zipfile
 
 REPOSITORY = "L1Xu4n/FocuBili"
-PACKAGE = "com.focubili.app.preview"
+PACKAGE = "com.focubili.ui.preview"
+# 历史发布用过的标识，仍允许出现在已发布资产中。
+LEGACY_PACKAGES = {"com.focubili.app", "com.focubili.app.preview"}
 CERTIFICATE = "65ef1fb301fb1121c1803e752f5b1eb24e55846502d8b5478f0fc11f58e9a8a9"
 # Archived preview APKs: beta3=2023, beta4=2024, beta5=2025.
 # This remains a floor even if a historical release asset is later removed.
@@ -163,7 +165,7 @@ def inventory(value, aapt):
                                        f"repos/{REPOSITORY}/releases/assets/{asset_id}"))
                 require(target.stat().st_size == asset.get("size"), "Published APK download is truncated")
                 metadata = apk_metadata(text(aapt, "dump", "badging", str(target)))
-                require(metadata["package"] in {PACKAGE, "com.focubili.app"}, "Unexpected published APK package")
+                require(metadata["package"] in LEGACY_PACKAGES | {PACKAGE}, "Unexpected published APK package")
                 maximum = max(maximum, metadata["versionCode"])
                 records.append({"release": release.get("tag_name"), "assetId": asset_id, **metadata})
     require(value["buildNumber"] > maximum,
@@ -214,7 +216,7 @@ def verify_windows(value, folder, executable, product_version, file_version):
 def verify_ios(value, ipa):
     with zipfile.ZipFile(ipa) as archive:
         info = plistlib.loads(archive.read("Payload/Runner.app/Info.plist"))
-        require(info["CFBundleIdentifier"] == "com.focubili.app", "Unexpected iOS bundle identity")
+        require(info["CFBundleIdentifier"] == "com.focubili.ui", "Unexpected iOS bundle identity")
         require(info["CFBundleShortVersionString"] == value["baseVersion"], "Unexpected iOS version")
         require(str(info["CFBundleVersion"]) == str(value["buildNumber"]), "Unexpected iOS build number")
         require("Payload/Runner.app/Runner" in archive.namelist(), "iOS executable missing")
@@ -277,7 +279,7 @@ def stage(value, source, output):
             artifacts.append((platform, path, prefix + "-" + ending))
     mac = json.loads((source / "macos/macos-package-verification.json").read_text(encoding="utf-8"))
     require(mac["source_sha"] == value["sourceSha"] and mac["version"] == value["baseVersion"] and
-            mac["build"] == str(value["buildNumber"]) and mac["bundle_id"] == "com.focubili.app" and
+            mac["build"] == str(value["buildNumber"]) and mac["bundle_id"] == "com.focubili.ui" and
             mac["normal_app_matches_dmg"] is True and mac["adhoc_signature_verified"] is True and
             mac["sandbox_and_network_entitlements_verified"] is True and mac["architectures"], "macOS verification missing")
     dmg = checked_file(source / "macos", {"file": mac["dmg_name"], "bytes": mac["dmg_size"], "sha256": mac["dmg_sha256"]})

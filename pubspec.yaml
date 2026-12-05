@@ -166,7 +166,7 @@ flutter:
 msix_config:
   display_name: FocuBili-UI
   publisher_display_name: ningqi24
-  identity_name: com.focubili.app
+  identity_name: com.focubili.ui
   msix_version: 1.8.0.26
   logo_path: assets/icon/focubili_icon.png
   trim_logo: false

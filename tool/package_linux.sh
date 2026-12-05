@@ -22,8 +22,8 @@ chmod 0755 "$root"
 mkdir -p "$root/opt/focubili" "$root/usr/bin" "$root/usr/share/applications" "$root/usr/share/icons/hicolor/512x512/apps" "$root/DEBIAN"
 cp -a "$bundle/." "$root/opt/focubili/"
 ln -s /opt/focubili/focubili "$root/usr/bin/focubili"
-install -m 0644 linux/packaging/com.focubili.app.desktop "$root/usr/share/applications/"
-install -m 0644 assets/icon/focubili_icon.png "$root/usr/share/icons/hicolor/512x512/apps/com.focubili.app.png"
+install -m 0644 linux/packaging/com.focubili.ui.desktop "$root/usr/share/applications/"
+install -m 0644 assets/icon/focubili_icon.png "$root/usr/share/icons/hicolor/512x512/apps/com.focubili.ui.png"
 dependencies="$(python3 "$script_dir/linux_package_dependencies.py" "$root/opt/focubili")"
 cat > "$root/DEBIAN/control" <<EOF
 Package: focubili

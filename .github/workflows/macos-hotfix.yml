@@ -124,7 +124,7 @@ jobs:
           record = json.loads((folder / 'macos-package-verification.json').read_text())
           assert record['source_sha'] == record['bundle_source_sha'] == source
           assert record['version'] == '1.8.0' and record['build'] == '27'
-          assert record['bundle_id'] == 'com.focubili.app'
+          assert record['bundle_id'] == 'com.focubili.ui'
           assert record['build_time'].endswith('Z')
           assert set(record['architectures']) == {'arm64', 'x86_64'}
           assert all(record[k] is True for k in ['normal_app_matches_dmg', 'adhoc_signature_verified', 'sandbox_and_network_entitlements_verified'])

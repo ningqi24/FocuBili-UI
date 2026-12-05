@@ -62,7 +62,7 @@ def main():
             assert str((mount / "Applications").readlink()) == "/Applications"
             assert "ad-hoc signed, not notarized" in (mount / "README.txt").read_text()
             info = plistlib.loads((app / "Contents/Info.plist").read_bytes())
-            assert info["CFBundleIdentifier"] == "com.focubili.app"
+            assert info["CFBundleIdentifier"] == "com.focubili.ui"
             assert info["CFBundleShortVersionString"] == version
             assert str(info["CFBundleVersion"]) == build
             assert info["CFBundleExecutable"] == "FocuBili"
