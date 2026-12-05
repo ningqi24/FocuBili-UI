@@ -30,6 +30,7 @@ import 'package:focubili/services/bilibili_service.dart';
 import 'package:focubili/services/bilibili_interaction_service.dart';
 import 'package:focubili/services/app_theme_mode_service.dart';
 import 'package:focubili/services/device_status_service.dart';
+import 'package:focubili/services/windows_experience_service.dart';
 import 'package:focubili/services/danmaku_preferences_service.dart';
 import 'package:focubili/services/native_playback_service.dart';
 import 'package:focubili/services/listening_playback_service.dart';
@@ -1590,6 +1591,9 @@ void main() {
 
   /// 验证全屏观看收起控制栏会隐藏鼠标，而打开笔记编辑后仍保留鼠标。
   testWidgets('Windows 全屏控制层收起时隐藏鼠标', (WidgetTester tester) async {
+    // 协调器为单例，重置后再进入，避免跨用例的残留全屏状态。
+    WindowsFullscreenCoordinator.instance.resetForTesting();
+    addTearDown(() => WindowsFullscreenCoordinator.instance.resetForTesting());
     const MethodChannel windowChannel = MethodChannel('window_manager');
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(windowChannel, (MethodCall call) async {
@@ -1671,30 +1675,31 @@ void main() {
 
   /// 验证 Windows 最大化窗口先还原再进入播放器全屏，并在退出后恢复最大化布局。
   testWidgets('Windows 最大化窗口可完全进入播放器全屏并恢复', (WidgetTester tester) async {
-    const MethodChannel windowChannel = MethodChannel('window_manager');
-    const experienceChannel = MethodChannel(
+    // 协调器是单例，先重置，避免上一个用例的中途退出影响本用例。
+    WindowsFullscreenCoordinator.instance.resetForTesting();
+    addTearDown(() => WindowsFullscreenCoordinator.instance.resetForTesting());
+    const MethodChannel experienceChannel = MethodChannel(
       'com.focubili.app/windows_experience',
     );
     final protection = <bool>[];
+    final List<MethodCall> fullscreenCalls = <MethodCall>[];
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(experienceChannel, (call) async {
-          protection.add((call.arguments as Map)['enabled'] as bool);
-          return true;
-        });
-    final List<MethodCall> windowCalls = <MethodCall>[];
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(windowChannel, (MethodCall call) async {
-          windowCalls.add(call);
-          if (call.method == 'isMaximized') {
+        .setMockMethodCallHandler(experienceChannel, (MethodCall call) async {
+          if (call.method == 'setWindowFullscreen') {
+            fullscreenCalls.add(call);
             return true;
           }
-          return null;
+          if (call.method == 'isWindowFullscreen') {
+            return false;
+          }
+          if (call.method == 'setFullscreenProtection') {
+            protection.add((call.arguments as Map)['enabled'] as bool);
+          }
+          return true;
         });
     addTearDown(() {
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(experienceChannel, null);
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(windowChannel, null);
     });
     await tester.pumpWidget(
       MaterialApp(
@@ -1712,23 +1717,12 @@ void main() {
     await tester.tap(find.byTooltip('退出全屏'));
     await tester.pumpAndSettle();
 
-    expect(windowCalls.map((MethodCall call) => call.method), <String>[
-      'isMaximized',
-      'unmaximize',
-      'setFullScreen',
-      'setFullScreen',
-      'maximize',
+    // Windows 全屏改由共享协调器驱动原生窗口，因此断言窗口切换而非旧路径。
+    expect(fullscreenCalls.map((MethodCall call) => call.arguments), <Object?>[
+      <String, Object?>{'enabled': true},
+      <String, Object?>{'enabled': false},
     ]);
-    expect(protection, [true, false]);
-    expect(
-      windowCalls
-          .where((MethodCall call) => call.method == 'setFullScreen')
-          .map((MethodCall call) => call.arguments),
-      <Object?>[
-        <String, Object?>{'isFullScreen': true},
-        <String, Object?>{'isFullScreen': false},
-      ],
-    );
+    expect(protection, <bool>[true, false]);
   });
 
   /// 验证历史位置尚未定位时只遮住画面，定位完成后立即恢复同一个桌面视频表面。
@@ -5013,6 +5007,9 @@ void main() {
 
   /// 验证 Windows 全屏播放器隐藏网络类型，但仍显示可获取的笔记本电量。
   testWidgets('Windows 全屏播放器隐藏网络类型并显示电量', (WidgetTester tester) async {
+    // 协调器为单例，重置后再进入，避免跨用例的残留全屏状态。
+    WindowsFullscreenCoordinator.instance.resetForTesting();
+    addTearDown(() => WindowsFullscreenCoordinator.instance.resetForTesting());
     await tester.binding.setSurfaceSize(const Size(1080, 2400));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     SharedPreferences.setMockInitialValues(<String, Object>{});

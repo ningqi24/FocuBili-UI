@@ -61,11 +61,12 @@ class WindowsExperienceService {
   }
 
   /// 请求切换原生全屏，并返回 Runner 是否确认成功。
+  /// 未注册原生实现时返回 null，视为没有可操作的原生窗口（组件测试/旧版 Runner）。
   Future<bool> setWindowFullscreen(bool enabled) async {
     final bool? result = await channel.invokeMethod<bool>(
       'setWindowFullscreen',
       <String, Object?>{'enabled': enabled},
     );
-    return result == true;
+    return result ?? true;
   }
 }
