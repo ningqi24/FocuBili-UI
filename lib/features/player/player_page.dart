@@ -315,6 +315,121 @@ class _PlayerPageState extends State<PlayerPage>
     unawaited(_loadCollectionSubscription());
   }
 
+  /// 读取当前合集的 B 站订阅状态；账号未登录或只读时保持未知。
+  Future<void> _loadCollectionSubscription({
+    bool force = false,
+    bool surfaceError = false,
+  }) async {
+    final int? seasonId = _activeVideo.collection?.id;
+    final _CollectionSubscription previous = _collectionSubscription.value;
+    final bool resetState = previous.seasonId != seasonId;
+    if (!resetState && (previous.loading || (previous.busy && !force))) {
+      return;
+    }
+    final bool shouldLoad =
+        seasonId != null &&
+        seasonId > 0 &&
+        (force ||
+            widget.interactionService != null ||
+            CacheLifecycle.accountScope != 'guest');
+    final int generation = ++_collectionSubscriptionGeneration;
+    bool subscribed = !resetState && previous.subscribed;
+    bool known = !resetState && previous.known;
+    String? notice = resetState || surfaceError ? null : previous.notice;
+    _collectionSubscription.value = (
+      seasonId: seasonId,
+      subscribed: subscribed,
+      known: known,
+      loading: shouldLoad,
+      busy: false,
+      notice: notice,
+    );
+    if (!shouldLoad) return;
+    final int activeSeasonId = seasonId;
+    try {
+      subscribed = await _interactionService.loadCollectionSubscribedState(
+        activeSeasonId,
+      );
+      known = true;
+      if (surfaceError) notice = '订阅状态已同步，请再次点击操作';
+    } on Object catch (error) {
+      known = false;
+      if (surfaceError) notice = error.toString();
+    }
+    if (_isCurrentCollectionSubscription(seasonId, generation)) {
+      _collectionSubscription.value = (
+        seasonId: seasonId,
+        subscribed: subscribed,
+        known: known,
+        loading: false,
+        busy: false,
+        notice: notice,
+      );
+      if (surfaceError && notice != null) _showTransientSnackBar(notice);
+    }
+  }
+
+  /// 判断异步订阅读写结果是否仍属于播放器当前账号与合集。
+  bool _isCurrentCollectionSubscription(int? seasonId, int generation) =>
+      mounted &&
+      _activeVideo.collection?.id == seasonId &&
+      _collectionSubscriptionGeneration == generation;
+
+  /// 状态未知时先校验写权限并重查，状态已确认时才提交订阅变更。
+  Future<bool> _toggleActiveCollectionSubscription(
+    VideoCollection collection,
+  ) async {
+    final int seasonId = collection.id;
+    final _CollectionSubscription state = _collectionSubscription.value;
+    if (state.loading ||
+        state.busy ||
+        seasonId <= 0 ||
+        state.seasonId != seasonId ||
+        _activeVideo.collection?.id != seasonId) {
+      return state.subscribed;
+    }
+    final int generation = ++_collectionSubscriptionGeneration;
+    _collectionSubscription.value = (
+      seasonId: seasonId,
+      subscribed: state.subscribed,
+      known: state.known,
+      loading: false,
+      busy: true,
+      notice: null,
+    );
+    bool subscribed = state.subscribed;
+    String notice;
+    try {
+      if (!state.known) {
+        await _interactionService.ensureAccountWritable();
+        if (_isCurrentCollectionSubscription(seasonId, generation)) {
+          await _loadCollectionSubscription(surfaceError: true, force: true);
+        }
+        return mounted && _collectionSubscription.value.subscribed;
+      }
+      await _interactionService.setCollectionSubscribed(
+        seasonId: seasonId,
+        subscribe: !state.subscribed,
+      );
+      subscribed = !state.subscribed;
+      notice = subscribed ? '已订阅合集，并同步到 B 站' : '已取消 B 站合集订阅';
+    } on Object catch (error) {
+      notice = error.toString();
+    }
+    if (_isCurrentCollectionSubscription(seasonId, generation)) {
+      _collectionSubscription.value = (
+        seasonId: seasonId,
+        subscribed: subscribed,
+        known: state.known,
+        loading: false,
+        busy: false,
+        notice: notice,
+      );
+      _showTransientSnackBar(notice);
+    }
+    return mounted && _collectionSubscription.value.subscribed;
+  }
+
   /// 为播放器各个视图扩展提供统一的状态更新入口，避免扩展直接访问 State 的保护成员。
   /// Refreshes local per-part membership without requesting online interaction data.
   @override
