@@ -610,6 +610,10 @@ mixin _PlayerVideoCoordinator
             // 合集面板加入函数沿用播放器的完整视频查询与学习清单服务。
             onAddToLearningList: (VideoCollectionEntry entry) =>
                 unawaited(_addCollectionVideoToLearningList(entry)),
+            // 订阅状态与合集卡片共享，切换后两边同步。
+            bilibiliSubscription: _collectionSubscription,
+            onToggleSubscription: () =>
+                _toggleActiveCollectionSubscription(collection),
           ),
         );
     if (selected != null && mounted && selected.bvid != _activeVideo.bvid) {
@@ -632,6 +636,12 @@ mixin _PlayerVideoCoordinator
   /// 由页面状态类标记当前正在查询的合集视频。
   String? get _openingCollectionBvid;
   set _openingCollectionBvid(String? value);
+
+  /// 由页面状态类提供合集订阅状态，供展开面板复用。
+  ValueNotifier<_CollectionSubscription> get _collectionSubscription;
+
+  /// 由页面状态类实现订阅切换，展开面板与卡片共用同一逻辑。
+  Future<bool> _toggleActiveCollectionSubscription(VideoCollection collection);
 
   /// 由页面状态类提供合集预览的滚动控制器。
   ScrollController get _collectionPreviewScrollController;

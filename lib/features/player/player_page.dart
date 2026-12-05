@@ -266,6 +266,18 @@ class _PlayerPageState extends State<PlayerPage>
   int _coinCountDelta = 0;
   int _favoriteCountDelta = 0;
   @override
+  /// 合集卡片与展开面板共用的 B 站订阅状态。
+  final ValueNotifier<_CollectionSubscription> _collectionSubscription =
+      ValueNotifier<_CollectionSubscription>((
+        seasonId: null,
+        subscribed: false,
+        known: false,
+        loading: false,
+        busy: false,
+        notice: null,
+      ));
+  int _collectionSubscriptionGeneration = 0;
+
   final List<VideoPreview> _collectionVideoBackStack = <VideoPreview>[];
   @override
   final ScrollController _partScrollController = ScrollController();
@@ -299,6 +311,8 @@ class _PlayerPageState extends State<PlayerPage>
     unawaited(_loadVideoInteractionState());
     unawaited(_loadOfflineState());
     unawaited(_loadAppFavoriteState());
+    // 合集订阅状态与互动状态一起随视频切换刷新。
+    unawaited(_loadCollectionSubscription());
   }
 
   /// 为播放器各个视图扩展提供统一的状态更新入口，避免扩展直接访问 State 的保护成员。
@@ -557,6 +571,7 @@ class _PlayerPageState extends State<PlayerPage>
     _disposePlaylist();
     _playerToolsSession?.closeAfterOwnerDisposed();
     _playerToolsTriggerFocus.dispose();
+    _collectionSubscription.dispose();
     _disposeDesktopPointer();
     _disposePlayerControlsCoordinator();
     _disposePlayerVideoCoordinator();

@@ -231,6 +231,36 @@ extension _PlayerCollectionView on _PlayerPageState {
   }
 
   /// 创建当前视频所属 UGC 合集入口和横向滑动的视频预览，恢复原来的紧凑布局。
+  /// 构建合集订阅按钮；状态未知时先同步，未登录时不显示。
+  Widget _buildCollectionSubscriptionButton(
+    _CollectionSubscription state,
+    Future<bool> Function() onToggle,
+  ) {
+    if (state.seasonId == null || state.seasonId! <= 0) {
+      return const SizedBox.shrink();
+    }
+    if (state.loading) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(horizontal: 8),
+        child: SizedBox(
+          width: 16,
+          height: 16,
+          child: CircularProgressIndicator(strokeWidth: 2),
+        ),
+      );
+    }
+    final bool subscribed = state.subscribed;
+    return TextButton.icon(
+      key: const Key('player-collection-bilibili-subscribe-button'),
+      onPressed: state.busy ? null : () => unawaited(onToggle()),
+      icon: Icon(
+        subscribed ? Icons.bookmark_added_rounded : Icons.bookmark_add_outlined,
+        size: 18,
+      ),
+      label: Text(subscribed ? '已订阅合集' : '订阅合集'),
+    );
+  }
+
   Widget _buildCollectionPanel(VideoCollection collection) {
     final int currentIndex = collection.indexOfBvid(_activeVideo.bvid);
     _scheduleCollectionPreviewLocation(collection);
@@ -264,6 +294,18 @@ extension _PlayerCollectionView on _PlayerPageState {
                         : '${collection.totalCount}支',
                   ),
                   const SizedBox(width: 4),
+                  // 订阅按钮只在合集卡片与展开面板共享同一状态时出现。
+                  ValueListenableBuilder<_CollectionSubscription>(
+                    valueListenable: _collectionSubscription,
+                    builder:
+                        (BuildContext context, _CollectionSubscription s, _) =>
+                            _buildCollectionSubscriptionButton(
+                              s,
+                              () => _toggleActiveCollectionSubscription(
+                                collection,
+                              ),
+                            ),
+                  ),
                   const Icon(Icons.chevron_right_rounded),
                 ],
               ),

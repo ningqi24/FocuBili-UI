@@ -7,12 +7,18 @@ class _CollectionPickerSheet extends StatefulWidget {
     required this.collection,
     required this.currentBvid,
     required this.watchHistoryByBvid,
+    this.bilibiliSubscription,
+    this.onToggleSubscription,
     this.onAddToLearningList,
   });
 
   final VideoCollection collection;
   final String currentBvid;
   final Map<String, WatchHistoryEntry> watchHistoryByBvid;
+
+  /// 与合集卡片共享的订阅状态；为空时不显示订阅入口。
+  final ValueListenable<_CollectionSubscription>? bilibiliSubscription;
+  final Future<bool> Function()? onToggleSubscription;
 
   /// 将当前条目加入播放器外层学习清单的回调；面板本身不保存视频数据。
   final ValueChanged<VideoCollectionEntry>? onAddToLearningList;
@@ -123,6 +129,39 @@ class _CollectionPickerSheetState extends State<_CollectionPickerSheet> {
   }
 
   /// 清除可能挡住当前项的搜索词，再滚动到当前播放视频。
+  /// 展开面板的订阅按钮；布局与合集卡片一致，只复用传入的状态与回调。
+  Widget _buildSubscriptionButton(_CollectionSubscription state) {
+    if (state.seasonId == null || state.seasonId! <= 0) {
+      return const SizedBox.shrink();
+    }
+    if (state.loading) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(horizontal: 8),
+        child: SizedBox(
+          width: 16,
+          height: 16,
+          child: CircularProgressIndicator(strokeWidth: 2),
+        ),
+      );
+    }
+    final bool subscribed = state.subscribed;
+    return TextButton.icon(
+      key: const Key('collection-sheet-bilibili-subscribe-button'),
+      onPressed: state.busy
+          ? null
+          : () {
+              final Future<bool> Function()? toggle =
+                  widget.onToggleSubscription;
+              if (toggle != null) unawaited(toggle());
+            },
+      icon: Icon(
+        subscribed ? Icons.bookmark_added_rounded : Icons.bookmark_add_outlined,
+        size: 18,
+      ),
+      label: Text(subscribed ? '已订阅合集' : '订阅合集'),
+    );
+  }
+
   void _locateCurrent({bool animated = true}) {
     if (_keyword.isNotEmpty) {
       _clearSearch();
@@ -327,6 +366,18 @@ class _CollectionPickerSheetState extends State<_CollectionPickerSheet> {
                     ),
                   ),
                   Text('${entries.length}/${widget.collection.entries.length}'),
+                  // 展开面板复用同一订阅状态，和合集卡片保持一致。
+                  if (widget.bilibiliSubscription
+                      case final ValueListenable<_CollectionSubscription> sub)
+                    ValueListenableBuilder<_CollectionSubscription>(
+                      valueListenable: sub,
+                      builder:
+                          (
+                            BuildContext context,
+                            _CollectionSubscription state,
+                            _,
+                          ) => _buildSubscriptionButton(state),
+                    ),
                   IconButton(
                     key: const Key('collection-locate-current'),
                     tooltip: '定位到正在播放',

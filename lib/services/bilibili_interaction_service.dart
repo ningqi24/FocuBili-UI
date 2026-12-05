@@ -425,6 +425,92 @@ class BilibiliInteractionService {
   }
 
   /// 打开收藏夹编辑器会话：只读保护、账号身份与可见性都必须一致。
+  /// 校验账号可以写入（未开启只读）；供需要先探测状态再写入的入口复用。
+  Future<void> ensureAccountWritable() async {
+    if (await _behaviorPreferencesService.loadAccountReadOnly()) {
+      throw const BilibiliInteractionException(
+        '账号只读已开启，请先在“设置 - 账号与隐私”中关闭后再操作。',
+      );
+    }
+  }
+
+  /// 逐页查找当前账号的 UGC 合集，确认是否已订阅；只有读完整份列表才判定未订阅。
+  Future<bool> loadCollectionSubscribedState(int seasonId) async {
+    if (seasonId <= 0) return false;
+    final _InteractionSession session = await _openSession();
+    const BilibiliInteractionException unknown = BilibiliInteractionException(
+      '无法确认合集订阅状态，请稍后重试。',
+    );
+    const int pageSize = 20;
+    const int maxPages = 100;
+    final Set<(int, int)> seen = <(int, int)>{};
+    for (int page = 1; page <= maxPages; page += 1) {
+      final BilibiliInteractionResponse response = await _request(
+        Uri.https(_apiHost, '/x/v3/fav/folder/collected/list', <String, String>{
+          'up_mid': session.accountMid.toString(),
+          'pn': page.toString(),
+          'ps': pageSize.toString(),
+          'platform': 'web',
+        }),
+        cookieHeader: session.cookieHeader,
+      );
+      if (!_matchesCurrentScope(session)) throw _staleSession;
+      final Object? data = _parseData(response);
+      if (data is! Map || !data.containsKey('list')) throw unknown;
+      final Object? list = data['list'];
+      final Object? count = data['count'];
+      final Object? more = data['has_more'];
+      if (count != null && (count is! int || count < 0)) throw unknown;
+      if (more != null && more is! bool) throw unknown;
+      if (list == null && page == 1 && count == 0 && more != true) return false;
+      if (list is! List) throw unknown;
+      for (final Object? item in list) {
+        if (item is! Map) throw unknown;
+        final Object? type = item['type'];
+        final Object? id = item['id'];
+        if (type is! int || id is! int || id <= 0) throw unknown;
+        // type 21 表示 UGC 合集。
+        if (type == 21 && id == seasonId) return true;
+        if (!seen.add((type, id))) throw unknown;
+      }
+      final bool hasMore =
+          more == true ||
+          (count is int && seen.length < count) ||
+          (more == null && count == null && list.length == pageSize);
+      if (!hasMore) return false;
+      if (list.isEmpty) throw unknown;
+    }
+    throw unknown;
+  }
+
+  /// 同步 B 站合集订阅状态；只读开关开启时由 `_postData` 直接拒绝。
+  Future<void> setCollectionSubscribed({
+    required int seasonId,
+    required bool subscribe,
+  }) async {
+    if (seasonId <= 0) {
+      throw const BilibiliInteractionException('合集编号无效，无法修改订阅状态。');
+    }
+    // 只读时先本地终止，避免无谓的会话请求。
+    if (await _behaviorPreferencesService.loadAccountReadOnly()) {
+      throw const BilibiliInteractionException(
+        '账号只读已开启，请先在“设置 - 账号与隐私”中关闭后再操作。',
+      );
+    }
+    final int revision = CacheLifecycle.account.value;
+    final _InteractionSession session = await _openSession();
+    if (revision != CacheLifecycle.account.value) throw _staleSession;
+    if (!_matchesCurrentScope(session)) throw _staleSession;
+    await _postData(
+      Uri.https(
+        _apiHost,
+        subscribe ? '/x/v3/fav/season/fav' : '/x/v3/fav/season/unfav',
+      ),
+      session,
+      <String, String>{'season_id': seasonId.toString(), 'platform': 'web'},
+    );
+  }
+
   Future<_InteractionSession> _openFolderEditorSession(
     int mediaId,
     int expectedMid,
