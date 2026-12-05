@@ -53,4 +53,19 @@ void main() {
     expect(find.text('收藏夹'), findsNothing);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('批量缓存与学习清单、收藏夹平级', (tester) async {
+    final open = host(tester);
+    await open();
+    // 三个目标并列，不再只有两条。
+    expect(find.text('学习清单'), findsOneWidget);
+    expect(find.text('收藏夹'), findsOneWidget);
+    expect(find.text('批量缓存'), findsOneWidget);
+    await tester.tap(
+      find.byKey(const ValueKey('save-destination-offlineCache')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('批量缓存'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
 }

@@ -5,7 +5,10 @@ import '../../services/app_favorites_service.dart';
 import '../../services/bilibili_interaction_service.dart';
 import '../../services/bilibili_service.dart';
 import '../../services/learning_list_service.dart';
+import '../../services/offline_download_queue.dart';
+import '../../services/playback_preferences_service.dart';
 import '../learning/learning_add_sheet.dart';
+import 'video_offline_cache_batch_dialog.dart';
 import 'video_save_destination_dialog.dart';
 import 'video_favorites_batch_dialog.dart';
 
@@ -17,15 +20,26 @@ class VideoBatchActions {
     AppFavoritesService? appFavoritesService,
     BilibiliAccountDataService? accountService,
     BilibiliInteractionService? interactionService,
+    OfflineDownloadQueue? downloadQueue,
+    PlaybackPreferencesService? playbackPreferencesService,
   }) : appFavoritesService = appFavoritesService ?? AppFavoritesService(),
        accountService = accountService ?? BilibiliAccountDataService(),
-       interactionService = interactionService ?? BilibiliInteractionService();
+       interactionService = interactionService ?? BilibiliInteractionService(),
+       _downloadQueue = downloadQueue,
+       playbackPreferencesService =
+           playbackPreferencesService ?? const PlaybackPreferencesService();
 
   final LearningListService learningService;
   final BilibiliService videoService;
   final AppFavoritesService appFavoritesService;
   final BilibiliAccountDataService accountService;
   final BilibiliInteractionService interactionService;
+  final OfflineDownloadQueue? _downloadQueue;
+  final PlaybackPreferencesService playbackPreferencesService;
+
+  /// 只有选择「批量缓存」时才解析下载队列，避免其它入口提前初始化。
+  OfflineDownloadQueue get downloadQueue =>
+      _downloadQueue ?? OfflineDownloadQueue.instance;
 
   Future<bool> run(
     BuildContext context, {
@@ -67,6 +81,16 @@ class VideoBatchActions {
           ),
         );
         return true;
+      }
+      if (target == VideoSaveDestination.offlineCache) {
+        return await VideoOfflineCacheBatchDialog.show(
+          context,
+          items: items,
+          videoService: videoService,
+          downloadQueue: downloadQueue,
+          playbackPreferencesService: playbackPreferencesService,
+          sourceIsCurrent: sourceIsCurrent,
+        );
       }
       return await showDialog<bool>(
             context: context,
