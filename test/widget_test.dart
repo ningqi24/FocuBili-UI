@@ -663,6 +663,24 @@ class _FakePlayerInteractionService extends BilibiliInteractionService {
     return followingByMid[mid] ?? false;
   }
 
+  /// 测试中的合集订阅状态；默认未订阅，避免触发真实网络请求。
+  bool collectionSubscribed = false;
+
+  @override
+  Future<bool> loadCollectionSubscribedState(int seasonId) async =>
+      collectionSubscribed;
+
+  @override
+  Future<void> setCollectionSubscribed({
+    required int seasonId,
+    required bool subscribe,
+  }) async {
+    collectionSubscribed = subscribe;
+  }
+
+  @override
+  Future<void> ensureAccountWritable() async {}
+
   /// 记录播放器作者卡发出的关注或取消关注操作。
   @override
   Future<void> setFollowing({required int mid, required bool following}) async {
