@@ -204,59 +204,6 @@ mixin _PlayerLearningCoordinator on State<PlayerPage>, _PlayerPlaybackSession {
     }
   }
 
-  /// 查询合集条目的完整资料后加入学习清单；当前正在播放的视频无需重复查询。
-  Future<void> _addCollectionVideoToLearningList(
-    VideoCollectionEntry entry,
-  ) async {
-    if (_addingLearningBvid != null) {
-      return;
-    }
-    final String bvid = entry.bvid;
-    setState(() => _addingLearningBvid = bvid);
-    try {
-      final bool currentVideo = bvid == _activeVideo.bvid;
-      final VideoPreview video = currentVideo
-          ? _activeVideo
-          : await _bilibiliService.lookupVideo(bvid);
-      final bool hasLivePlayback =
-          currentVideo && _playbackSnapshot.phase == PlaybackPhase.ready;
-      final List<LearningListEntry> entries = await _learningListService
-          .addVideo(
-            video,
-            part: hasLivePlayback ? _currentPart : null,
-            position: hasLivePlayback ? _playbackSnapshot.position : null,
-            status: hasLivePlayback && _playing
-                ? LearningListStatus.learning
-                : null,
-          );
-      if (!mounted) {
-        return;
-      }
-      if (_activeVideo.bvid == bvid) {
-        final LearningListEntry? learningEntry = _entryForPart(
-          entries,
-          bvid,
-          _currentPart.cid,
-        );
-        setState(() {
-          _learningListEntry = learningEntry;
-          _recordedLearningListPartCid = learningEntry?.partCid;
-          _lastLearningListSavedPosition =
-              learningEntry?.position ?? Duration.zero;
-        });
-      }
-      _showPlayerNotice('已加入学习清单');
-    } catch (_) {
-      if (mounted) {
-        _showPlayerNotice('加入学习清单失败，请检查网络后重试。');
-      }
-    } finally {
-      if (mounted && _addingLearningBvid == bvid) {
-        setState(() => _addingLearningBvid = null);
-      }
-    }
-  }
-
   /// 从服务返回的任务列表中取出指定 BV 与 CID，避免同视频不同 P 读到错误任务。
   LearningListEntry? _entryForPart(
     List<LearningListEntry> entries,

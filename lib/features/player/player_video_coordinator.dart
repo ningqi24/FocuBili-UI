@@ -600,91 +600,6 @@ mixin _PlayerVideoCoordinator
   }
 
   /// 打开当前合集的底部列表，让用户在同一播放器内选择其他独立视频。
-  Future<void> _showCollectionSheet(VideoCollection collection) async {
-    final VideoPreview video = _activeVideo;
-    final int sessionGeneration = _collectionSessionGeneration;
-    unawaited(_loadCollectionLearningMembership());
-    final VideoCollectionEntry? selected =
-        await showModalBottomSheet<VideoCollectionEntry>(
-          context: context,
-          isScrollControlled: true,
-          showDragHandle: true,
-          // 合集面板构建函数提供搜索、排序、当前位置与本机观看标记。
-          builder: (BuildContext sheetContext) => _CollectionPickerSheet(
-            collection: collection,
-            currentBvid: video.bvid,
-            ownerName: video.ownerName,
-            watchHistoryByBvid: _watchHistoryByBvid,
-            learningMembership: _collectionLearningMembership,
-            onAddLearning: (BuildContext context, String bvid) =>
-                _showCollectionLearningAdd(context, bvid, collection),
-            sourceIsCurrent: () =>
-                mounted &&
-                _isCollectionSourceCurrent(collection, sessionGeneration),
-            batchActions: VideoBatchActions(
-              learningService: _learningListService,
-              videoService: _bilibiliService,
-              appFavoritesService: _appFavoritesService,
-              interactionService: _interactionService,
-              downloadQueue: _downloadQueue,
-              playbackPreferencesService: _playbackPreferencesService,
-            ),
-            onBatchFinished: _refreshCollectionBatchState,
-            // 订阅状态与合集卡片共享，切换后两边同步。
-            bilibiliSubscription: _collectionSubscription,
-            onToggleBilibiliSubscription: () =>
-                _toggleActiveCollectionSubscription(collection),
-          ),
-        );
-    if (selected != null && mounted && selected.bvid != _activeVideo.bvid) {
-      await _openCollectionVideo(selected);
-    }
-  }
-
-  /// 由页面状态类提供公开 UP 主页面使用的只读内容服务。
-  BilibiliPublicContentService get _publicContentService;
-
-  /// 由页面状态类提供互动选项提示计时器；AB 协调器也声明了同名 getter。
-  @override
-  Timer? get _interactivePromptTimer;
-  set _interactivePromptTimer(Timer? value);
-
-  /// 由页面状态类标记互动分支是否正在打开。
-  bool get _interactiveChoiceOpening;
-  set _interactiveChoiceOpening(bool value);
-
-  /// 由页面状态类标记当前正在查询的合集视频。
-  String? get _openingCollectionBvid;
-  set _openingCollectionBvid(String? value);
-
-  /// 由页面状态类提供合集订阅状态，供展开面板复用。
-  ValueNotifier<_CollectionSubscription> get _collectionSubscription;
-
-  /// 由页面状态类实现订阅切换，展开面板与卡片共用同一逻辑。
-  Future<bool> _toggleActiveCollectionSubscription(VideoCollection collection);
-
-  /// 由页面状态类提供合集预览的滚动控制器。
-  ScrollController get _collectionPreviewScrollController;
-
-  /// 由页面状态类记录合集预览已经定位的视频。
-  set _locatedCollectionPreviewBvid(String? value);
-
-  /// 由页面状态类提供详情简介的展开状态。
-  set _descriptionExpanded(bool value);
-
-  /// 取消互动提示并释放合集预览和增强控制器。
-  void _disposePlayerVideoCoordinator() {
-    _interactivePromptTimer?.cancel();
-    _collectionPreviewScrollController.dispose();
-    _playerEnhancementController.removeListener(
-      _handlePlayerEnhancementChanged,
-    );
-    _playerEnhancementController.dispose();
-  }
-}
-
-/// 把播放器的本机学习清单状态接入合集面板。
-extension _PlayerCollectionNavigation on _PlayerPageState {
   /// 同步合集预览与完整面板的学习清单标记。
   Future<void> _loadCollectionLearningMembership() async {
     final entries = await _learningListService.loadEntries();
@@ -766,5 +681,88 @@ extension _PlayerCollectionNavigation on _PlayerPageState {
     } finally {
       _collectionLearningAddBusy = false;
     }
+  }
+
+  /// 打开完整合集，并在保存流程中核对打开时的合集与当前播放来源。
+  Future<void> _showCollectionSheet(VideoCollection collection) async {
+    final VideoPreview video = _activeVideo;
+    final int sessionGeneration = _collectionSessionGeneration;
+    unawaited(_loadCollectionLearningMembership());
+    final VideoCollectionEntry? selected =
+        await showModalBottomSheet<VideoCollectionEntry>(
+          context: context,
+          isScrollControlled: true,
+          showDragHandle: true,
+          // 合集面板构建函数提供搜索、排序、当前位置与本机观看标记。
+          builder: (BuildContext sheetContext) => _CollectionPickerSheet(
+            collection: collection,
+            currentBvid: video.bvid,
+            ownerName: video.ownerName,
+            watchHistoryByBvid: _watchHistoryByBvid,
+            learningMembership: _collectionLearningMembership,
+            onAddLearning: (BuildContext context, String bvid) =>
+                _showCollectionLearningAdd(context, bvid, collection),
+            sourceIsCurrent: () =>
+                mounted &&
+                _isCollectionSourceCurrent(collection, sessionGeneration),
+            batchActions: VideoBatchActions(
+              learningService: _learningListService,
+              videoService: _bilibiliService,
+              appFavoritesService: _appFavoritesService,
+              interactionService: _interactionService,
+              downloadQueue: _downloadQueue,
+              playbackPreferencesService: _playbackPreferencesService,
+            ),
+            onBatchFinished: _refreshCollectionBatchState,
+            // 订阅状态与合集卡片共享，切换后两边同步。
+            bilibiliSubscription: _collectionSubscription,
+            onToggleBilibiliSubscription: () =>
+                _toggleActiveCollectionSubscription(collection),
+          ),
+        );
+    if (selected != null && mounted && selected.bvid != _activeVideo.bvid) {
+      await _openCollectionVideo(selected);
+    }
+  }
+
+  /// 由页面状态类提供公开 UP 主页面使用的只读内容服务。
+  BilibiliPublicContentService get _publicContentService;
+
+  /// 由页面状态类提供互动选项提示计时器；AB 协调器也声明了同名 getter。
+  @override
+  Timer? get _interactivePromptTimer;
+  set _interactivePromptTimer(Timer? value);
+
+  /// 由页面状态类标记互动分支是否正在打开。
+  bool get _interactiveChoiceOpening;
+  set _interactiveChoiceOpening(bool value);
+
+  /// 由页面状态类标记当前正在查询的合集视频。
+  String? get _openingCollectionBvid;
+  set _openingCollectionBvid(String? value);
+
+  /// 由页面状态类提供合集订阅状态，供展开面板复用。
+  ValueNotifier<_CollectionSubscription> get _collectionSubscription;
+
+  /// 由页面状态类实现订阅切换，展开面板与卡片共用同一逻辑。
+  Future<bool> _toggleActiveCollectionSubscription(VideoCollection collection);
+
+  /// 由页面状态类提供合集预览的滚动控制器。
+  ScrollController get _collectionPreviewScrollController;
+
+  /// 由页面状态类记录合集预览已经定位的视频。
+  set _locatedCollectionPreviewBvid(String? value);
+
+  /// 由页面状态类提供详情简介的展开状态。
+  set _descriptionExpanded(bool value);
+
+  /// 取消互动提示并释放合集预览和增强控制器。
+  void _disposePlayerVideoCoordinator() {
+    _interactivePromptTimer?.cancel();
+    _collectionPreviewScrollController.dispose();
+    _playerEnhancementController.removeListener(
+      _handlePlayerEnhancementChanged,
+    );
+    _playerEnhancementController.dispose();
   }
 }
