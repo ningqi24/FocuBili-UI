@@ -7,6 +7,7 @@ import '../models/learning_list_entry.dart';
 import '../models/learning_subject_folder.dart';
 import '../models/video_preview.dart';
 import '../models/watch_history_entry.dart';
+import 'app_behavior_preferences_service.dart';
 import 'watch_history_service.dart';
 
 /// 定义读取学习清单偏好设置的可替换入口，方便单元测试使用内存存储。
@@ -18,18 +19,33 @@ class LearningListService {
   LearningListService({
     LearningListPreferencesLoader? preferencesLoader,
     WatchHistoryService? watchHistoryService,
+    AppBehaviorPreferencesService? behaviorPreferencesService,
+    DateTime Function()? clock,
   }) : _preferencesLoader = preferencesLoader ?? SharedPreferences.getInstance,
-       _watchHistoryService = watchHistoryService ?? WatchHistoryService();
+       _watchHistoryService = watchHistoryService ?? WatchHistoryService(),
+       _behaviorPreferencesService =
+           behaviorPreferencesService ?? AppBehaviorPreferencesService(),
+       _clock = clock ?? DateTime.now;
 
   static const String _storageKey = 'focubili_learning_list_v2';
   static const String _newestFirstKey = 'focubili_learning_list_newest_first';
   static const String _legacyStorageKey = 'focubili_learning_list_v1';
 
-  /// 限制本机最多保存的任务数，避免长期使用后偏好设置无限增长。
-  static const int maximumEntries = 100;
+  /// 本机学习清单允许同时保存的未完成任务数；已完成记录不计入容量。
+  static const int maximumEntries = 500;
+
+  /// 统计计入容量的未完成任务，供服务与选择界面共用。
+  static int activeEntryCount(Iterable<LearningListEntry> entries) => entries
+      .where(
+        (LearningListEntry entry) =>
+            entry.status != LearningListStatus.completed,
+      )
+      .length;
 
   final LearningListPreferencesLoader _preferencesLoader;
   final WatchHistoryService _watchHistoryService;
+  final AppBehaviorPreferencesService _behaviorPreferencesService;
+  final DateTime Function() _clock;
 
   /// 同一偏好设置实例上的所有清单服务共用写入队列。
   static final Expando<Future<void>> _writeQueues = Expando('learning writes');
@@ -73,7 +89,12 @@ class LearningListService {
         try {
           final state = await _loadStateStrict();
           readFailed = false;
-          return state;
+          // 读取成功后顺带清理到期已完成记录；失败不影响本次读取。
+          try {
+            return await _pruneExpiredCompleted(state);
+          } catch (_) {
+            return state;
+          }
         } catch (_) {
           readFailed = true;
           return const LearningListState();
@@ -82,6 +103,40 @@ class LearningListService {
         readFailed = true;
         return const LearningListState();
       });
+
+  /// 直接清理一次到期已完成记录，返回被清理的条数。
+  Future<int> cleanupExpiredCompletedEntries() async {
+    try {
+      return await _serialized(() async {
+        final LearningListState state = await _loadStateStrict();
+        final LearningListState pruned = await _pruneExpiredCompleted(state);
+        return state.entries.length - pruned.entries.length;
+      });
+    } catch (_) {
+      return 0;
+    }
+  }
+
+  /// 按保留策略移除过期的已完成记录；0 或读取失败时不删除任何条目。
+  Future<LearningListState> _pruneExpiredCompleted(
+    LearningListState state,
+  ) async {
+    final int? days = await _behaviorPreferencesService
+        .tryLoadLearningCompletedRetentionDays();
+    if (days == null || days <= 0) return state;
+    final DateTime now = _clock();
+    final Duration retention = Duration(days: days);
+    final List<LearningListEntry> kept = state.entries.where((
+      LearningListEntry entry,
+    ) {
+      if (entry.status != LearningListStatus.completed) return true;
+      final DateTime? completedAt = entry.effectiveCompletedAt;
+      return completedAt == null || now.isBefore(completedAt.add(retention));
+    }).toList();
+    if (kept.length == state.entries.length) return state;
+    await _writeState(LearningListState(entries: kept, folders: state.folders));
+    return LearningListState(entries: kept, folders: state.folders);
+  }
 
   Future<List<LearningListEntry>> loadEntries() async =>
       (await loadState()).entries;
@@ -372,6 +427,12 @@ class LearningListService {
         updatedAt: now,
         sortOrder: order,
         folderId: folderId,
+        // 直接以“已完成”加入时也要记录完成时间，供保留策略使用。
+        completedAt:
+            (selection.status ?? LearningListStatus.notStarted) ==
+                LearningListStatus.completed
+            ? now
+            : null,
       );
       if (LearningListEntry.tryParse(entry.toJson()) == null ||
           !video.parts.any((p) => p.cid == part.cid)) {
@@ -386,8 +447,14 @@ class LearningListService {
       }
     }
     // A rejected confirmation must not save a subset behind the form.
-    final capacityExceeded =
-        entries.length - removed.length + pending.length > maximumEntries;
+    final int remainingActive = activeEntryCount(
+      entries.where(
+        (LearningListEntry entry) => !removed.contains(entry.stableId),
+      ),
+    );
+    final int pendingActive = activeEntryCount(pending);
+    final bool capacityExceeded =
+        remainingActive + pendingActive > maximumEntries;
     if (failed.isNotEmpty || capacityExceeded) {
       return LearningBatchResult(
         entries: entries,
@@ -439,7 +506,14 @@ class LearningListService {
     return _saveEntries([
       for (final entry in entries)
         ids.contains(entry.stableId)
-            ? entry.copyWith(status: status, updatedAt: DateTime.now())
+            ? entry.copyWith(
+                status: status,
+                updatedAt: DateTime.now(),
+                completedAt: status == LearningListStatus.completed
+                    ? DateTime.now()
+                    : null,
+                clearCompletedAt: status != LearningListStatus.completed,
+              )
             : entry,
     ]);
   });
@@ -479,6 +553,10 @@ class LearningListService {
       duration: part.duration,
       status: status,
       updatedAt: DateTime.now(),
+      completedAt: status == LearningListStatus.completed
+          ? DateTime.now()
+          : null,
+      clearCompletedAt: status != LearningListStatus.completed,
     );
     return _saveEntries(entries);
   });
@@ -504,7 +582,12 @@ class LearningListService {
           (partCid != null && entry.partCid != partCid)) {
         continue;
       }
-      entries[index] = entry.copyWith(status: status, updatedAt: now);
+      entries[index] = entry.copyWith(
+        status: status,
+        updatedAt: now,
+        completedAt: status == LearningListStatus.completed ? now : null,
+        clearCompletedAt: status != LearningListStatus.completed,
+      );
       changed = true;
     }
     return changed
@@ -670,7 +753,7 @@ class LearningListService {
       }
     }
     _sortEntries(normalized);
-    if (normalized.length > maximumEntries) {
+    if (activeEntryCount(normalized) > maximumEntries) {
       throw const LearningListCapacityException();
     }
     final List<LearningListEntry> limited = normalized;

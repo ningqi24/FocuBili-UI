@@ -7,6 +7,7 @@ import '../../core/router/app_router.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/playback_preferences.dart';
 import '../../services/app_behavior_preferences_service.dart';
+import '../../services/learning_list_service.dart';
 import '../../services/playback_preferences_service.dart';
 import '../../services/app_layout_preferences_service.dart';
 import '../../services/app_theme_mode_service.dart';
@@ -89,6 +90,8 @@ class _PersonalizationSettingsPageState
   bool _windowsClipboardDetectionEnabled = false;
   bool _savingWindowsClipboardPreference = false;
   bool _accountReadOnly = true;
+  int _learningRetentionDays =
+      AppBehaviorPreferencesService.defaultLearningCompletedRetentionDays;
   bool _searchHistoryEnabled = true;
   bool _watchHistoryEnabled = true;
   bool _wbiSigningEnabled = false;
@@ -171,6 +174,10 @@ class _PersonalizationSettingsPageState
           .loadWatchHistoryEnabled();
       final bool wbiSigningEnabled = await _behaviorPreferencesService
           .loadWbiSigningEnabled();
+      final int retentionDays =
+          await _behaviorPreferencesService
+              .tryLoadLearningCompletedRetentionDays() ??
+          AppBehaviorPreferencesService.defaultLearningCompletedRetentionDays;
       final bool liquidGlassBottomBar = await _behaviorPreferencesService
           .loadLiquidGlassBottomBar();
       final bool hasDoNotDisturbAccess =
@@ -189,6 +196,7 @@ class _PersonalizationSettingsPageState
         _searchHistoryEnabled = searchHistoryEnabled;
         _watchHistoryEnabled = watchHistoryEnabled;
         _wbiSigningEnabled = wbiSigningEnabled;
+        _learningRetentionDays = retentionDays;
         _liquidGlassBottomBar = liquidGlassBottomBar;
         _hasDoNotDisturbAccess = hasDoNotDisturbAccess;
         _loading = false;
@@ -209,6 +217,25 @@ class _PersonalizationSettingsPageState
       saveValue: _behaviorPreferencesService.saveAccountReadOnly,
       failureMessage: '账号只读设置保存失败，请稍后重试。',
     );
+  }
+
+  /// 保存已完成记录的保留天数；保存后立即清理一次已到期记录。
+  Future<void> _setLearningRetentionDays(int days) async {
+    final int previous = _learningRetentionDays;
+    setState(() => _learningRetentionDays = days);
+    try {
+      await _behaviorPreferencesService.saveLearningCompletedRetentionDays(
+        days,
+      );
+      await LearningListService().cleanupExpiredCompletedEntries();
+    } catch (_) {
+      if (mounted) {
+        setState(() => _learningRetentionDays = previous);
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('自动清理设置保存失败，请稍后重试。')));
+      }
+    }
   }
 
   /// 保存搜索记录开关；关闭后保留已有记录但不再新增。
@@ -1013,6 +1040,36 @@ class _PersonalizationSettingsPageState
           secondary: const Icon(Icons.history_rounded),
           title: const Text('启用观看记录'),
           subtitle: const Text('关闭后不再新增或更新观看进度，已有记录会继续保留。'),
+        ),
+        ListTile(
+          key: const Key('learning-completed-retention'),
+          leading: const Icon(Icons.auto_delete_outlined),
+          title: const Text('学习清单已完成记录'),
+          subtitle: Text(
+            AppBehaviorPreferencesService.learningCompletedRetentionLabel(
+              _learningRetentionDays,
+            ),
+          ),
+          trailing: DropdownButton<int>(
+            key: const Key('learning-completed-retention-dropdown'),
+            value: _learningRetentionDays,
+            onChanged: (int? days) {
+              if (days != null) unawaited(_setLearningRetentionDays(days));
+            },
+            items: <DropdownMenuItem<int>>[
+              for (final int days
+                  in AppBehaviorPreferencesService
+                      .learningCompletedRetentionDayOptions)
+                DropdownMenuItem<int>(
+                  value: days,
+                  child: Text(
+                    AppBehaviorPreferencesService.learningCompletedRetentionLabel(
+                      days,
+                    ),
+                  ),
+                ),
+            ],
+          ),
         ),
         if (_supportsClipboardDetection)
           SwitchListTile.adaptive(

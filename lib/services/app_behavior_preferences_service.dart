@@ -26,6 +26,26 @@ class AppBehaviorPreferencesService {
   static const String noteMarkdownEnabledKey =
       'app_behavior.note_markdown_enabled';
 
+  /// 学习清单已完成记录的自动清理策略；0 表示不清理。
+  static const String learningCompletedRetentionDaysKey =
+      'app_behavior.learning_completed_retention_days';
+  static const int defaultLearningCompletedRetentionDays = 14;
+  static const List<int> learningCompletedRetentionDayOptions = <int>[
+    0,
+    3,
+    7,
+    14,
+    30,
+  ];
+
+  /// 检查保留天数是否属于设置页支持的选项。
+  static bool isValidLearningCompletedRetentionDays(int days) =>
+      learningCompletedRetentionDayOptions.contains(days);
+
+  /// 将保留天数显示为设置页使用的文字。
+  static String learningCompletedRetentionLabel(int days) =>
+      days == 0 ? '不清理' : '$days 天后清理';
+
   /// 液态玻璃底栏开关的存储键，主框架和设置页共用同一键读取当前风格。
   static const String liquidGlassBottomBarKey =
       'app_behavior.liquid_glass_bottom_bar';
@@ -83,6 +103,43 @@ class AppBehaviorPreferencesService {
   /// 只保存正文显示偏好，不改动任何笔记。
   Future<bool> saveNoteMarkdownEnabled(bool enabled) =>
       _saveBool(noteMarkdownEnabledKey, enabled);
+
+  /// 读取已完成记录保留天数；非法或缺失时用默认值，读取失败返回 null。
+  Future<int?> tryLoadLearningCompletedRetentionDays() async {
+    try {
+      final preferences = await _preferencesLoader();
+      final Object? days = preferences.get(learningCompletedRetentionDaysKey);
+      return days is int && isValidLearningCompletedRetentionDays(days)
+          ? days
+          : defaultLearningCompletedRetentionDays;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// 保存保留天数并通知设置页；非法值直接拒绝。
+  Future<void> saveLearningCompletedRetentionDays(int days) {
+    if (!isValidLearningCompletedRetentionDays(days)) {
+      return Future<void>.error(ArgumentError.value(days, 'days'));
+    }
+    return _serializedRetentionWrite(() async {
+      final preferences = await _preferencesLoader();
+      if (!await preferences.setInt(learningCompletedRetentionDaysKey, days)) {
+        throw StateError('无法保存学习清单自动清理设置');
+      }
+      changes.value++;
+    });
+  }
+
+  /// 串行化保留策略写入，避免并发写覆盖。
+  static Future<void> _retentionWriteQueue = Future<void>.value();
+  static Future<void> _serializedRetentionWrite(
+    Future<void> Function() action,
+  ) {
+    final Future<void> next = _retentionWriteQueue.then((_) => action());
+    _retentionWriteQueue = next.catchError((Object _) {});
+    return next;
+  }
 
   /// 读取底栏风格开关；没有旧配置或读取失败时默认启用液态玻璃底栏。
   Future<bool> loadLiquidGlassBottomBar() async {

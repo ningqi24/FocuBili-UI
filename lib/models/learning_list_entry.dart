@@ -40,6 +40,7 @@ class LearningListEntry {
     required this.updatedAt,
     this.sortOrder = 0,
     this.folderId,
+    this.completedAt,
     this.extraFields = const {},
   });
 
@@ -85,6 +86,14 @@ class LearningListEntry {
   /// 所属一级学科分组；空值表示未分组，不参与 BV/CID 任务身份。
   final String? folderId;
 
+  /// 任务被标记为完成的时间；用于按保留策略自动清理已完成记录。
+  final DateTime? completedAt;
+
+  /// 完成时间；旧数据没有记录时退回最后更新时间，避免清理逻辑漏掉它们。
+  DateTime? get effectiveCompletedAt => status == LearningListStatus.completed
+      ? (completedAt ?? updatedAt)
+      : null;
+
   /// 前向兼容的未知 JSON 字段；移动、迁移和进度更新不丢弃其他模块的元数据。
   final Map<String, Object?> extraFields;
 
@@ -103,6 +112,7 @@ class LearningListEntry {
     'updatedAt',
     'sortOrder',
     'folderId',
+    'completedAt',
   };
 
   /// 返回以 BV 与 CID 组成的稳定唯一标识，避免同一视频不同 P 相互覆盖。
@@ -129,6 +139,8 @@ class LearningListEntry {
     DateTime? updatedAt,
     int? sortOrder,
     String? folderId,
+    DateTime? completedAt,
+    bool clearCompletedAt = false,
     bool clearFolder = false,
     Map<String, Object?>? extraFields,
   }) {
@@ -147,6 +159,7 @@ class LearningListEntry {
       updatedAt: updatedAt ?? this.updatedAt,
       sortOrder: sortOrder ?? this.sortOrder,
       folderId: clearFolder ? null : folderId ?? this.folderId,
+      completedAt: clearCompletedAt ? null : completedAt ?? this.completedAt,
       extraFields: extraFields ?? this.extraFields,
     );
   }
@@ -170,6 +183,8 @@ class LearningListEntry {
       'updatedAt': updatedAt.toUtc().toIso8601String(),
       'sortOrder': sortOrder,
       'folderId': ?folderId,
+      if (completedAt != null)
+        'completedAt': completedAt!.toUtc().toIso8601String(),
     };
   }
 
@@ -222,6 +237,10 @@ class LearningListEntry {
         .toInt();
     final DateTime? parsedAddedAt = DateTime.tryParse(addedAt);
     final DateTime? parsedUpdatedAt = DateTime.tryParse(updatedAt);
+    final Object? rawCompletedAt = json['completedAt'];
+    final DateTime? parsedCompletedAt = rawCompletedAt is String
+        ? DateTime.tryParse(rawCompletedAt)?.toLocal()
+        : null;
     final LearningListStatus parsedStatus = LearningListStatus.values
         .firstWhere(
           (LearningListStatus value) => value.name == status,
@@ -255,6 +274,7 @@ class LearningListEntry {
               (json['folderId'] as String).trim().isNotEmpty
           ? (json['folderId'] as String).trim()
           : null,
+      completedAt: parsedCompletedAt,
       extraFields: _readExtraFields(json),
     );
   }
@@ -277,6 +297,7 @@ class LearningListEntry {
         updatedAt == other.updatedAt &&
         sortOrder == other.sortOrder &&
         folderId == other.folderId &&
+        completedAt == other.completedAt &&
         _extraFieldsJson == other._extraFieldsJson;
   }
 
@@ -297,6 +318,7 @@ class LearningListEntry {
     updatedAt,
     sortOrder,
     folderId,
+    completedAt,
     _extraFieldsJson,
   );
 
