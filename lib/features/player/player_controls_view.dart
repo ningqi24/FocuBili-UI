@@ -43,19 +43,21 @@ extension _PlayerControlsView on _PlayerPageState {
             : Icons.subtitles_off_rounded,
         tooltip: _danmakuEnabled ? '关闭弹幕' : '开启弹幕',
       ),
+      // 更多按钮打开分组工具面板；面板关闭后回传所选动作。
       SizedBox(
         width: size.moreButton,
         height: size.moreButton,
-        child: PopupMenuButton<_PlayerMoreMenuAction>(
+        child: IconButton(
           key: const Key('more-settings-menu'),
           tooltip: '更多选项',
           padding: EdgeInsets.zero,
           iconSize: 22 * size.scale,
-          popUpAnimationStyle:
-              _PlayerControlsCoordinator._playerPopupMenuAnimationStyle,
+          style: IconButton.styleFrom(
+            fixedSize: Size.square(size.moreButton),
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          ),
           icon: const Icon(Icons.more_vert_rounded, color: Colors.white),
-          onSelected: _handleMoreSettingsSelection,
-          itemBuilder: (context) => _buildMoreSettingsMenu(),
+          onPressed: () => unawaited(_openPlayerTools()),
         ),
       ),
     ];
@@ -277,168 +279,6 @@ extension _PlayerControlsView on _PlayerPageState {
           ),
         ),
       ),
-    );
-  }
-
-  /// 构建“更多”菜单，只保留字幕、弹幕和画面比例等次级播放器设置。
-  List<PopupMenuEntry<_PlayerMoreMenuAction>> _buildMoreSettingsMenu() {
-    return <PopupMenuEntry<_PlayerMoreMenuAction>>[
-      if (_playbackService is ListeningPlaybackService)
-        PopupMenuItem<_PlayerMoreMenuAction>(
-          key: const Key('listening-menu-item'),
-          value: _PlayerMoreMenuAction.listening,
-          enabled:
-              !_switchingListening &&
-              _playbackSnapshot.phase != PlaybackPhase.loading,
-          child: Row(
-            children: [
-              Icon(
-                _playbackSnapshot.audioOnly
-                    ? Icons.ondemand_video_rounded
-                    : Icons.headphones_rounded,
-              ),
-              const SizedBox(width: 8),
-              Text(_playbackSnapshot.audioOnly ? '返回看视频' : '听视频（省流）'),
-            ],
-          ),
-        ),
-      const PopupMenuItem<_PlayerMoreMenuAction>(
-        value: _PlayerMoreMenuAction.subtitles,
-        child: Row(
-          children: <Widget>[
-            Icon(Icons.subtitles_rounded),
-            SizedBox(width: 8),
-            Text('字幕'),
-          ],
-        ),
-      ),
-      const PopupMenuDivider(),
-      CheckedPopupMenuItem<_PlayerMoreMenuAction>(
-        key: const Key('playback-loop-menu-item'),
-        value: _PlayerMoreMenuAction.playbackLoop,
-        checked: _playbackLoopEnabled,
-        child: Text(_playbackLoopEnabled ? '循环播放（已开启）' : '循环播放'),
-      ),
-      PopupMenuItem<_PlayerMoreMenuAction>(
-        key: const Key('sleep-timer-menu-item'),
-        value: _PlayerMoreMenuAction.sleepTimer,
-        child: Row(
-          children: <Widget>[
-            const Icon(Icons.bedtime_outlined),
-            const SizedBox(width: 8),
-            Expanded(child: Text(_sleepTimerSummary)),
-          ],
-        ),
-      ),
-      const PopupMenuDivider(),
-      const PopupMenuItem<_PlayerMoreMenuAction>(
-        key: Key('danmaku-settings-menu-item'),
-        value: _PlayerMoreMenuAction.danmakuSettings,
-        child: Row(
-          children: <Widget>[
-            Icon(Icons.tune_rounded),
-            SizedBox(width: 8),
-            Text('弹幕设置'),
-          ],
-        ),
-      ),
-      const PopupMenuDivider(),
-      const PopupMenuItem<_PlayerMoreMenuAction>(
-        enabled: false,
-        child: Text('画面比例'),
-      ),
-      _buildVideoFitModeMenuItem(
-        action: _PlayerMoreMenuAction.fitContain,
-        mode: _VideoFitMode.contain,
-      ),
-      _buildVideoFitModeMenuItem(
-        action: _PlayerMoreMenuAction.fitCover,
-        mode: _VideoFitMode.cover,
-      ),
-      _buildVideoFitModeMenuItem(
-        action: _PlayerMoreMenuAction.fitStretch,
-        mode: _VideoFitMode.stretch,
-      ),
-      const PopupMenuDivider(),
-      // 仅当来源列表还有可导航项时才显示播放列表入口。
-      if (_hasPlaylistNavigation)
-        const PopupMenuItem<_PlayerMoreMenuAction>(
-          key: Key('playlist-menu-item'),
-          value: _PlayerMoreMenuAction.playlist,
-          child: Row(
-            children: <Widget>[
-              Icon(Icons.queue_music_rounded),
-              SizedBox(width: 8),
-              Text('播放列表'),
-            ],
-          ),
-        ),
-      CheckedPopupMenuItem<_PlayerMoreMenuAction>(
-        key: const Key('ab-repeat-menu-item'),
-        value: _PlayerMoreMenuAction.abRepeat,
-        checked: _abRepeatActive,
-        child: Row(
-          children: <Widget>[
-            const Icon(Icons.repeat_on_outlined),
-            const SizedBox(width: 8),
-            // 已设置时展示提示，避免用户误以为要重新设置。
-            Flexible(child: Text(_abRepeatActive ? 'AB 复读（已设置）' : 'AB 复读')),
-          ],
-        ),
-      ),
-      const PopupMenuItem<_PlayerMoreMenuAction>(
-        key: Key('block-video-menu-item'),
-        value: _PlayerMoreMenuAction.blockVideo,
-        child: Row(
-          children: <Widget>[
-            Icon(Icons.visibility_off_outlined),
-            SizedBox(width: 8),
-            Text('屏蔽该视频'),
-          ],
-        ),
-      ),
-      PopupMenuItem<_PlayerMoreMenuAction>(
-        key: const Key('block-creator-menu-item'),
-        value: _PlayerMoreMenuAction.blockCreator,
-        // 未取得 UP 主编号时无法建立屏蔽规则。
-        enabled: _activeVideo.ownerMid > 0,
-        child: Row(
-          children: <Widget>[
-            const Icon(Icons.person_off_outlined),
-            const SizedBox(width: 8),
-            // 窄屏下长文案必须可换行，否则会撑破菜单宽度。
-            Flexible(
-              child: Text(
-                _activeVideo.ownerMid > 0 ? '屏蔽该 UP 主' : '屏蔽该 UP 主（未取得信息）',
-              ),
-            ),
-          ],
-        ),
-      ),
-      const PopupMenuItem<_PlayerMoreMenuAction>(
-        key: Key('manage-blocklist-menu-item'),
-        value: _PlayerMoreMenuAction.manageBlocklist,
-        child: Row(
-          children: <Widget>[
-            Icon(Icons.manage_accounts_outlined),
-            SizedBox(width: 8),
-            Text('管理黑名单'),
-          ],
-        ),
-      ),
-    ];
-  }
-
-  /// 创建一项带勾选状态的画面比例菜单，帮助用户确认当前正在使用的模式。
-  CheckedPopupMenuItem<_PlayerMoreMenuAction> _buildVideoFitModeMenuItem({
-    required _PlayerMoreMenuAction action,
-    required _VideoFitMode mode,
-  }) {
-    return CheckedPopupMenuItem<_PlayerMoreMenuAction>(
-      key: Key('video-fit-mode-${mode.name}'),
-      value: action,
-      checked: _videoFitMode == mode,
-      child: Text(_videoFitModeLabel(mode)),
     );
   }
 

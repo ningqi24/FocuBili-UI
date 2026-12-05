@@ -119,6 +119,7 @@ part 'player_details_view.dart';
 part 'player_video_tags.dart';
 part 'player_local_library.dart';
 part 'player_desktop_pointer.dart';
+part 'player_tools_panel.dart';
 part 'player_collection_view.dart';
 part 'player_page_view.dart';
 
@@ -126,21 +127,6 @@ part 'player_page_view.dart';
 enum _VideoFitMode { contain, cover, stretch }
 
 /// 标识播放器右上角“更多”菜单中可执行的本地播放器设置。
-enum _PlayerMoreMenuAction {
-  listening,
-  subtitles,
-  danmakuSettings,
-  playbackLoop,
-  sleepTimer,
-  fitContain,
-  fitCover,
-  fitStretch,
-  blockVideo,
-  blockCreator,
-  manageBlocklist,
-  abRepeat,
-  playlist,
-}
 
 /// 标识合集展开列表的四种本地排序方式，不改变服务端原始合集顺序。
 enum _CollectionEntryOrder { original, newest, oldest, mostPlayed }
@@ -234,6 +220,13 @@ class _PlayerPageState extends State<PlayerPage>
         _PlayerPlaylistCoordinator,
         _PlayerDesktopPointer {
   @override
+  /// 已打开的工具面板会话；为空表示未打开。
+  _PlayerToolsSession? _playerToolsSession;
+  final FocusNode _playerToolsTriggerFocus = FocusNode(
+    debugLabel: 'player-tools-trigger',
+  );
+  bool get _playerToolsOpen => _playerToolsSession != null;
+
   late final PlaybackService _playbackService;
   @override
   late final WatchHistoryService _watchHistoryService;
@@ -562,6 +555,8 @@ class _PlayerPageState extends State<PlayerPage>
     // AB 复读的定时器与未完成的跳转必须先收口，否则会在页面销毁后回调。
     unawaited(_disposeAbRepeat());
     _disposePlaylist();
+    _playerToolsSession?.closeAfterOwnerDisposed();
+    _playerToolsTriggerFocus.dispose();
     _disposeDesktopPointer();
     _disposePlayerControlsCoordinator();
     _disposePlayerVideoCoordinator();
@@ -577,5 +572,9 @@ class _PlayerPageState extends State<PlayerPage>
   }
 
   @override
-  Widget build(BuildContext context) => _buildPlayerPage(context);
+  Widget build(BuildContext context) {
+    // 页面状态变化时同步已打开面板的可用项，但不重建另一个路由。
+    _refreshPlayerTools();
+    return _buildPlayerPage(context);
+  }
 }
