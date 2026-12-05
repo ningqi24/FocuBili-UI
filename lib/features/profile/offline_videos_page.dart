@@ -66,9 +66,9 @@ class _OfflineVideosPageState extends State<OfflineVideosPage> {
   /// 已缓存内容的统一身份（普通视频与课程），批量删除与范围选择都用它。
   List<String> get _visibleSelectionIds => <String>[
     ..._visibleDownloads().map(
-      (OfflineVideoDownload d) => d.bvid + ':' + d.cid.toString(),
+      (OfflineVideoDownload d) => '${d.bvid}:${d.cid}',
     ),
-    ..._courseEntries.map((CourseCacheEntry e) => 'course-' + e.id),
+    ..._courseEntries.map((CourseCacheEntry e) => 'course-${e.id}'),
   ];
 
   /// 创建页面服务并在首次进入时读取一次本机离线列表。
