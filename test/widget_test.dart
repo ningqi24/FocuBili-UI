@@ -6807,6 +6807,11 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(find.byKey(const Key('video-fit-contain')), findsOneWidget);
+    // 面板需要控制栏可见；先点一下画面把它唤出来。
+    if (find.byKey(const Key('more-settings-menu')).evaluate().isEmpty) {
+      await tester.tap(find.byKey(const Key('player-mouse-region')));
+      await tester.pumpAndSettle();
+    }
     await tester.tap(find.byKey(const Key('more-settings-menu')));
     await tester.pumpAndSettle();
     final Finder coverItem = find.byKey(const Key('video-fit-mode-cover'));
