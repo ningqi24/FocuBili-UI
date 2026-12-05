@@ -402,7 +402,7 @@ class LearningListService {
     final added = <String>[];
     final duplicates = <String>[];
     final failed = <String>[];
-    final now = DateTime.now();
+    final DateTime now = _clock();
     var order = _nextSortOrder(entries);
     final pending = <LearningListEntry>[];
     for (final selection in selections) {
@@ -508,9 +508,9 @@ class LearningListService {
         ids.contains(entry.stableId)
             ? entry.copyWith(
                 status: status,
-                updatedAt: DateTime.now(),
+                updatedAt: _clock(),
                 completedAt: status == LearningListStatus.completed
-                    ? DateTime.now()
+                    ? _clock()
                     : null,
                 clearCompletedAt: status != LearningListStatus.completed,
               )
@@ -552,10 +552,8 @@ class LearningListService {
       position: _clampPosition(position, part.duration),
       duration: part.duration,
       status: status,
-      updatedAt: DateTime.now(),
-      completedAt: status == LearningListStatus.completed
-          ? DateTime.now()
-          : null,
+      updatedAt: _clock(),
+      completedAt: status == LearningListStatus.completed ? _clock() : null,
       clearCompletedAt: status != LearningListStatus.completed,
     );
     return _saveEntries(entries);
@@ -575,7 +573,7 @@ class LearningListService {
       await _loadStrict(),
     );
     bool changed = false;
-    final DateTime now = DateTime.now();
+    final DateTime now = _clock();
     for (int index = 0; index < entries.length; index += 1) {
       final LearningListEntry entry = entries[index];
       if (entry.bvid != normalizedBvid ||
