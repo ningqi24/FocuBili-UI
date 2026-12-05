@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/layout/adaptive_page_frame.dart';
 import '../../core/layout/adaptive_two_column_list.dart';
+import '../../core/widgets/drag_selection_region.dart';
 import '../../models/offline_video_download.dart';
 import '../../services/cache_lifecycle.dart';
 import '../../services/course_cache_library.dart';
@@ -56,6 +57,20 @@ class _OfflineVideosPageState extends State<OfflineVideosPage> {
   int _courseLoadGeneration = 0;
   String? _openingCourse;
 
+  /// 批量选择状态：是否处于选择模式、已选身份与批量操作占用中。
+  bool _selecting = false;
+  bool _batchBusy = false;
+  final Set<String> _selectedIds = <String>{};
+  final ScrollController _selectionScrollController = ScrollController();
+
+  /// 已缓存内容的统一身份（普通视频与课程），批量删除与范围选择都用它。
+  List<String> get _visibleSelectionIds => <String>[
+    ..._visibleDownloads().map(
+      (OfflineVideoDownload d) => d.bvid + ':' + d.cid.toString(),
+    ),
+    ..._courseEntries.map((CourseCacheEntry e) => 'course-' + e.id),
+  ];
+
   /// 创建页面服务并在首次进入时读取一次本机离线列表。
   @override
   void initState() {
@@ -96,6 +111,7 @@ class _OfflineVideosPageState extends State<OfflineVideosPage> {
   void dispose() {
     _queue.removeListener(_queueChanged);
     _courses.removeListener(_courseChanged);
+    _selectionScrollController.dispose();
     super.dispose();
   }
 
@@ -239,6 +255,144 @@ class _OfflineVideosPageState extends State<OfflineVideosPage> {
         onTap: opening ? null : () => unawaited(_openCourse(entry)),
       ),
     );
+  }
+
+  /// 按当前搜索词过滤本机离线视频，供列表与批量选择共用。
+  List<OfflineVideoDownload> _visibleDownloads() {
+    final String needle = _query.trim().toLowerCase();
+    if (needle.isEmpty) return _downloads;
+    return _downloads
+        .where(
+          (OfflineVideoDownload e) => '${e.title} ${e.ownerName} ${e.bvid}'
+              .toLowerCase()
+              .contains(needle),
+        )
+        .toList();
+  }
+
+  /// 进入或退出批量选择；退出时清空已选。
+  void _beginSelection([String? id]) {
+    if (_selecting || _batchBusy) return;
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(() {
+      _selecting = true;
+      if (id != null) _selectedIds.add(id);
+    });
+  }
+
+  void _endSelection() {
+    if (_batchBusy || !_selecting) return;
+    setState(() {
+      _selecting = false;
+      _selectedIds.clear();
+    });
+  }
+
+  void _setChecked(String id, bool value) {
+    if (value) {
+      _selectedIds.add(id);
+    } else {
+      _selectedIds.remove(id);
+    }
+  }
+
+  /// 拖动选择区域时按行区间勾选。
+  void _selectRange(DragSelectionUpdate change, List<String> visible) {
+    if (!_selecting || _batchBusy) return;
+    final int a = change.previous, b = change.current;
+    final int start = a < b ? a : b;
+    final int end = a > b ? a : b;
+    setState(() {
+      for (int i = start; i <= end && i < visible.length; i++) {
+        _setChecked(visible[i], change.checked);
+      }
+    });
+  }
+
+  /// 删除所选：普通视频走离线服务，课程走缓存库，最后同步下载队列。
+  Future<void> _deleteSelected() async {
+    if (!_selecting || _batchBusy || _selectedIds.isEmpty) return;
+    final int account = CacheLifecycle.account.value;
+    final List<OfflineVideoDownload> videos = _downloads
+        .where(
+          (OfflineVideoDownload d) =>
+              _selectedIds.contains('${d.bvid}:${d.cid}'),
+        )
+        .toList();
+    final List<CourseCacheEntry> courses = _courseEntries
+        .where((CourseCacheEntry e) => _selectedIds.contains('course-${e.id}'))
+        .toList();
+    final int total = videos.length + courses.length;
+    if (total == 0) return;
+    setState(() => _batchBusy = true);
+    try {
+      final bool confirmed =
+          await showDialog<bool>(
+            context: context,
+            builder: (BuildContext dialogContext) => AlertDialog(
+              title: const Text('删除所选离线缓存'),
+              content: Text('将删除本机的 $total 条所选缓存，且无法恢复。'),
+              actions: <Widget>[
+                TextButton(
+                  onPressed: () => Navigator.of(dialogContext).pop(false),
+                  child: const Text('取消'),
+                ),
+                FilledButton(
+                  key: const Key('confirm-delete-offline-selection'),
+                  onPressed: () => Navigator.of(dialogContext).pop(true),
+                  child: const Text('删除'),
+                ),
+              ],
+            ),
+          ) ??
+          false;
+      if (!confirmed || !mounted) return;
+      final Set<String> removedTaskIds = <String>{};
+      String? failure;
+      for (final OfflineVideoDownload video in videos) {
+        if (!mounted) return;
+        try {
+          if (await _offlineVideoService.delete(video.bvid, cid: video.cid)) {
+            removedTaskIds.add('${video.bvid}:${video.cid}');
+          } else {
+            failure ??= '部分缓存已不存在。';
+          }
+        } on OfflineVideoException catch (error) {
+          failure ??= error.message;
+        } catch (_) {
+          failure ??= '部分缓存操作失败，请重试。';
+        }
+      }
+      if (account != CacheLifecycle.account.value) {
+        failure ??= '账号已变化，未继续删除课程缓存。';
+      } else {
+        for (final CourseCacheEntry entry in courses) {
+          if (!mounted) return;
+          try {
+            await _courses.remove(entry);
+          } on CourseCacheFailure catch (error) {
+            failure ??= error.message;
+          } catch (_) {
+            failure ??= '部分课程缓存删除失败。';
+          }
+        }
+      }
+      await _loadDownloads();
+      await _loadCourses();
+      try {
+        await _queue.reconcileDeleted(removedTaskIds);
+      } catch (_) {
+        failure ??= '下载队列未能同步。';
+      }
+      if (!mounted) return;
+      setState(() {
+        _selecting = false;
+        _selectedIds.clear();
+      });
+      _showMessage(failure ?? '已删除所选离线缓存');
+    } finally {
+      if (mounted) setState(() => _batchBusy = false);
+    }
   }
 
   /// 打开离线播放页，返回后保留当前列表。
@@ -405,15 +559,38 @@ class _OfflineVideosPageState extends State<OfflineVideosPage> {
 
   /// 创建单个离线视频卡片，点击进入播放器并提供删除入口。
   Widget _buildDownloadCard(OfflineVideoDownload download) {
+    final String selectionId = '${download.bvid}:${download.cid}';
+    final bool checked = _selectedIds.contains(selectionId);
     return Card(
       key: Key('offline-video-${download.bvid}-${download.cid}'),
+      color: checked ? Theme.of(context).colorScheme.secondaryContainer : null,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => _playDownload(download),
+        // 选择模式下点击是勾选，否则照常播放。
+        onTap: _batchBusy
+            ? null
+            : _selecting
+            ? () => setState(() => _setChecked(selectionId, !checked))
+            : () => _playDownload(download),
+        onLongPress: _selecting || _batchBusy
+            ? null
+            : () => _beginSelection(selectionId),
         child: Padding(
           padding: const EdgeInsets.all(10),
           child: Row(
             children: <Widget>[
+              if (_selecting) ...<Widget>[
+                Checkbox(
+                  key: Key('offline-select-${download.bvid}-${download.cid}'),
+                  value: checked,
+                  onChanged: _batchBusy
+                      ? null
+                      : (bool? value) => setState(
+                          () => _setChecked(selectionId, value ?? false),
+                        ),
+                ),
+                const SizedBox(width: 4),
+              ],
               _buildThumbnail(download),
               const SizedBox(width: 12),
               Expanded(
@@ -486,29 +663,39 @@ class _OfflineVideosPageState extends State<OfflineVideosPage> {
       );
     }
     final needle = _query.trim().toLowerCase();
-    final visible = _downloads
-        .where(
-          (e) => '${e.title} ${e.ownerName} ${e.bvid}'.toLowerCase().contains(
-            needle,
-          ),
-        )
-        .toList();
-    if (visible.isEmpty) return const Center(child: Text('没有匹配的离线视频'));
+    final visible = _visibleDownloads();
+    if (visible.isEmpty && _courseEntries.isEmpty && needle.isNotEmpty) {
+      return const Center(child: Text('没有匹配的离线视频'));
+    }
+    final selectionIds = _visibleSelectionIds;
     return RefreshIndicator(
       onRefresh: _loadDownloads,
-      child: AdaptiveTwoColumnList(
-        key: const Key('offline-videos-list'),
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-        // 课程缓存排在本机离线视频之后，两者共用同一列表与下拉刷新。
+      child: DragSelectionRegion(
+        controller: _selectionScrollController,
         itemCount: visible.length + _courseEntries.length,
-        mainAxisSpacing: 8,
-        itemBuilder: (BuildContext context, int index) {
-          if (index < visible.length) {
-            return _buildDownloadCard(visible[index]);
-          }
-          return _buildCourseCard(_courseEntries[index - visible.length]);
-        },
+        // 只有处于选择模式时才允许拖动区间勾选。
+        enabled: _selecting && !_batchBusy,
+        checkedAt: (int index) => _selectedIds.contains(selectionIds[index]),
+        onDragUpdate: (DragSelectionUpdate change) =>
+            _selectRange(change, selectionIds),
+        builder: (BuildContext context, bool dragging) => AdaptiveTwoColumnList(
+          key: const Key('offline-videos-list'),
+          controller: _selectionScrollController,
+          // 拖动选择时冻结滚动，避免选择手势被列表带走。
+          physics: dragging
+              ? const NeverScrollableScrollPhysics()
+              : const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+          // 课程缓存排在本机离线视频之后，两者共用同一列表与下拉刷新。
+          itemCount: visible.length + _courseEntries.length,
+          mainAxisSpacing: 8,
+          itemBuilder: (BuildContext context, int index) {
+            if (index < visible.length) {
+              return _buildDownloadCard(visible[index]);
+            }
+            return _buildCourseCard(_courseEntries[index - visible.length]);
+          },
+        ),
       ),
     );
   }
@@ -529,13 +716,40 @@ class _OfflineVideosPageState extends State<OfflineVideosPage> {
             ],
           ),
           actions: <Widget>[
-            if (_downloads.isNotEmpty)
+            // 选择模式下顶栏换成批量操作，避免与单条操作混淆。
+            if (_selecting) ...<Widget>[
+              Text('${_selectedIds.length} 项已选'),
+              const SizedBox(width: 8),
               IconButton(
-                key: const Key('clear-offline-videos'),
-                tooltip: '清空全部',
-                onPressed: () => unawaited(_clearAll()),
-                icon: const Icon(Icons.delete_sweep_outlined),
+                key: const Key('delete-offline-selection'),
+                tooltip: '删除所选',
+                onPressed: _batchBusy || _selectedIds.isEmpty
+                    ? null
+                    : () => unawaited(_deleteSelected()),
+                icon: const Icon(Icons.delete_outline),
               ),
+              IconButton(
+                key: const Key('cancel-offline-selection'),
+                tooltip: '取消选择',
+                onPressed: _batchBusy ? null : _endSelection,
+                icon: const Icon(Icons.close),
+              ),
+            ] else ...<Widget>[
+              if (_downloads.isNotEmpty)
+                IconButton(
+                  key: const Key('clear-offline-videos'),
+                  tooltip: '清空全部',
+                  onPressed: () => unawaited(_clearAll()),
+                  icon: const Icon(Icons.delete_sweep_outlined),
+                ),
+              if (_downloads.isNotEmpty || _courseEntries.isNotEmpty)
+                IconButton(
+                  key: const Key('begin-offline-selection'),
+                  tooltip: '批量选择',
+                  onPressed: () => _beginSelection(),
+                  icon: const Icon(Icons.checklist_rounded),
+                ),
+            ],
           ],
         ),
         body: AdaptivePageFrame(

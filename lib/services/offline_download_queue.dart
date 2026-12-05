@@ -311,6 +311,29 @@ class OfflineDownloadQueue extends ChangeNotifier {
     _emit();
   });
 
+  /// Removes finished tasks whose media is gone, matching by BV/CID identity.
+  /// 批量删除后同步队列，避免留下指向已删除文件的完成记录。
+  Future<void> reconcileDeleted(Iterable<String> taskIds) => _command(() async {
+    final removing = taskIds.toSet();
+    if (removing.isEmpty) return;
+    final before = List<OfflineDownloadTask>.of(_tasks);
+    _tasks.removeWhere(
+      (task) =>
+          task.status == DownloadTaskStatus.completed &&
+          removing.contains(task.id),
+    );
+    if (_tasks.length == before.length) return;
+    try {
+      await _save();
+    } catch (_) {
+      _tasks
+        ..clear()
+        ..addAll(before);
+      rethrow;
+    }
+    _emit();
+  });
+
   /// Finds a current immutable task by BV/CID identity.
   OfflineDownloadTask? _find(String id) {
     for (final task in _tasks) {
