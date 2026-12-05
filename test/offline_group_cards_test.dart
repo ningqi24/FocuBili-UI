@@ -55,29 +55,30 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(() => SharedPreferences.setMockInitialValues(<String, Object>{}));
 
-  /// 构造页面并等待首次加载完成。
-  Future<void> pumpPage(
+  /// 构造页面并等待首次加载；返回队列供调用方显式关闭。
+  Future<OfflineDownloadQueue> pumpPage(
     WidgetTester tester,
     List<OfflineVideoDownload> records,
   ) async {
-    final queue = OfflineDownloadQueue(library: _FixedLibrary(records));
-    addTearDown(queue.close);
+    final service = _FixedLibrary(records);
+    final queue = OfflineDownloadQueue(library: service);
     await tester.pumpWidget(
       MaterialApp(
         home: OfflineVideosPage(
-          offlineVideoService: _FixedLibrary(records),
+          offlineVideoService: service,
           downloadQueue: queue,
         ),
       ),
     );
     await tester.pumpAndSettle();
+    return queue;
   }
 
   testWidgets('同一视频的多个分P折叠为一张分组卡', (WidgetTester tester) async {
     await tester.binding.setSurfaceSize(const Size(900, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
-    await pumpPage(tester, <OfflineVideoDownload>[
+    final queue = await pumpPage(tester, <OfflineVideoDownload>[
       _record(1, bytes: 100),
       _record(2, bytes: 200),
       _record(3, bytes: 300),
@@ -88,13 +89,14 @@ void main() {
     expect(find.byKey(const Key('offline-video-BV1GJ411x7h7-1')), findsNothing);
     expect(find.textContaining('3 个分 P 已缓存'), findsOneWidget);
     expect(tester.takeException(), isNull);
+    await queue.close();
   });
 
   testWidgets('只有一个分P时不折叠，仍显示单条卡', (WidgetTester tester) async {
     await tester.binding.setSurfaceSize(const Size(900, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
-    await pumpPage(tester, <OfflineVideoDownload>[_record(7)]);
+    final queue = await pumpPage(tester, <OfflineVideoDownload>[_record(7)]);
 
     expect(find.byKey(const Key('offline-group-BV1GJ411x7h7')), findsNothing);
     expect(
@@ -102,13 +104,14 @@ void main() {
       findsOneWidget,
     );
     expect(tester.takeException(), isNull);
+    await queue.close();
   });
 
   testWidgets('点开分组卡进入只含该组分P的页面', (WidgetTester tester) async {
     await tester.binding.setSurfaceSize(const Size(900, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
-    await pumpPage(tester, <OfflineVideoDownload>[
+    final queue = await pumpPage(tester, <OfflineVideoDownload>[
       _record(11, bytes: 100),
       _record(12, bytes: 200),
     ]);
@@ -128,5 +131,6 @@ void main() {
       findsOneWidget,
     );
     expect(tester.takeException(), isNull);
+    await queue.close();
   });
 }
