@@ -159,7 +159,8 @@ class _OfflineVideosPageState extends State<OfflineVideosPage> {
     setState(() => _openingCourse = entry.id);
     try {
       final opened = await _courses.open(entry);
-      if (!valid()) return;
+      // 等待期间账号可能切换或页面已关闭，此时不能再使用 context。
+      if (!valid() || !mounted) return;
       await Navigator.of(context).push<void>(
         MaterialPageRoute<void>(
           builder: (_) =>
