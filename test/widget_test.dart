@@ -6824,6 +6824,12 @@ void main() {
       BoxFit.cover,
     );
 
+    // 第二次打开：先彻底等上一轮关闭动画结束，再确保控制栏可见。
+    await tester.pumpAndSettle();
+    if (find.byKey(const Key('more-settings-menu')).evaluate().isEmpty) {
+      await tester.tap(find.byKey(const Key('player-mouse-region')));
+      await tester.pumpAndSettle();
+    }
     await tester.tap(find.byKey(const Key('more-settings-menu')));
     await tester.pumpAndSettle();
     final Finder stretchItem = find.byKey(const Key('video-fit-mode-stretch'));
