@@ -6808,7 +6808,7 @@ void main() {
 
     expect(find.byKey(const Key('video-fit-contain')), findsOneWidget);
     await tester.tap(find.byKey(const Key('more-settings-menu')));
-    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
     final Finder coverItem = find.byKey(const Key('video-fit-mode-cover'));
     await tester.ensureVisible(coverItem);
     await tester.pump(const Duration(milliseconds: 100));
@@ -6820,7 +6820,7 @@ void main() {
     );
 
     await tester.tap(find.byKey(const Key('more-settings-menu')));
-    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
     final Finder stretchItem = find.byKey(const Key('video-fit-mode-stretch'));
     await tester.ensureVisible(stretchItem);
     await tester.pump(const Duration(milliseconds: 100));
