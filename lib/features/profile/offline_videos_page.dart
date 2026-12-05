@@ -16,6 +16,46 @@ import '../classroom/course_cache_playback_page.dart';
 import '../player/player_page.dart';
 import 'download_queue_view.dart';
 
+/// 同一视频的多个已缓存分 P；列表里折叠成一张卡，点开后只看这些分 P。
+class _SavedParts {
+  _SavedParts(List<OfflineVideoDownload> downloads)
+    : videos = List<OfflineVideoDownload>.of(downloads) {
+    // 旧记录可能缺分 P 元数据，从同一组的其他记录里补齐。
+    final missing = <int>{for (final v in downloads) v.cid};
+    for (final video in downloads) {
+      for (final part in video.parts) {
+        if (part.pageNumber > 0 && missing.remove(part.cid)) {
+          metadata[part.cid] = part;
+        }
+      }
+      if (missing.isEmpty) break;
+    }
+    videos.sort((OfflineVideoDownload a, OfflineVideoDownload b) {
+      final byPage = (part(a)?.pageNumber ?? 0x7fffffff).compareTo(
+        part(b)?.pageNumber ?? 0x7fffffff,
+      );
+      return byPage != 0 ? byPage : a.cid.compareTo(b.cid);
+    });
+  }
+
+  final List<OfflineVideoDownload> videos;
+  final Map<int, VideoPart> metadata = <int, VideoPart>{};
+
+  String get bvid => videos.first.bvid;
+
+  /// 优先使用非空的原标题，避免分享/下载时保存的占位标题覆盖真实标题。
+  String get title => videos
+      .map((OfflineVideoDownload v) => v.originalTitle.trim())
+      .firstWhere((String t) => t.isNotEmpty, orElse: () => videos.first.title);
+
+  VideoPart? part(OfflineVideoDownload video) => metadata[video.cid];
+
+  int get totalBytes => videos.fold<int>(
+    0,
+    (int sum, OfflineVideoDownload v) => sum + v.sizeBytes,
+  );
+}
+
 /// 展示已下载到本机的离线视频，并提供播放、删除和清空管理。
 class OfflineVideosPage extends StatefulWidget {
   /// 创建离线缓存页；服务可注入以支持测试和安全替换。
@@ -25,7 +65,20 @@ class OfflineVideosPage extends StatefulWidget {
     this.downloadQueue,
     this.courseCacheLibrary,
     this.initialQueue = false,
-  });
+  }) : _group = null;
+
+  /// 只展示某个视频的已缓存分 P；由分组卡片进入。
+  const OfflineVideosPage._parts({
+    required OfflineVideoService this.offlineVideoService,
+    required OfflineDownloadQueue this.downloadQueue,
+    required _SavedParts group,
+  }) : _group = group,
+       courseCacheLibrary = null,
+       initialQueue = false;
+
+  /// 非空时页面只列出该分 P 组的成员。
+  final _SavedParts? _group;
+
   final OfflineDownloadQueue? downloadQueue;
 
   /// 可选的课程缓存库，未传入时创建默认实例；测试可注入临时目录。
@@ -82,7 +135,8 @@ class _OfflineVideosPageState extends State<OfflineVideosPage> {
     _courses.addListener(_courseChanged);
     unawaited(_initializeQueue());
     unawaited(_loadDownloads());
-    unawaited(_loadCourses());
+    // 分 P 组页面只列该组视频，不读取课程缓存。
+    if (!_inGroup) unawaited(_loadCourses());
   }
 
   /// Loads durable tasks without treating unavailable queue storage as an empty queue.
@@ -255,6 +309,22 @@ class _OfflineVideosPageState extends State<OfflineVideosPage> {
         onTap: opening ? null : () => unawaited(_openCourse(entry)),
       ),
     );
+  }
+
+  /// 当前页面是否只展示一个分 P 组。
+  bool get _inGroup => widget._group != null;
+
+  /// 把已缓存视频按 BV 号聚合成行：同一视频有多个分 P 时折叠成一张分组卡。
+  List<Object> _rows(List<OfflineVideoDownload> visible) {
+    final source = _inGroup ? widget._group!.videos : visible;
+    final byBvid = <String, List<OfflineVideoDownload>>{};
+    for (final video in source) {
+      (byBvid[video.bvid] ??= <OfflineVideoDownload>[]).add(video);
+    }
+    return <Object>[
+      for (final videos in byBvid.values)
+        if (!_inGroup && videos.length > 1) _SavedParts(videos) else ...videos,
+    ];
   }
 
   /// 按当前搜索词过滤本机离线视频，供列表与批量选择共用。
@@ -558,6 +628,70 @@ class _OfflineVideosPageState extends State<OfflineVideosPage> {
   }
 
   /// 创建单个离线视频卡片，点击进入播放器并提供删除入口。
+  /// 打开某个分 P 组：复用同一页面，只列出该组的缓存分 P。
+  Future<void> _openGroup(_SavedParts group) async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => OfflineVideosPage._parts(
+          offlineVideoService: _offlineVideoService,
+          downloadQueue: _queue,
+          group: group,
+        ),
+      ),
+    );
+    if (mounted) await _loadDownloads();
+  }
+
+  /// 分组卡：标题、UP 主、已缓存分 P 数与合计占用。
+  Widget _buildGroupCard(_SavedParts group) {
+    final OfflineVideoDownload cover = group.videos.firstWhere(
+      (OfflineVideoDownload v) => v.coverUrl.isNotEmpty,
+      orElse: () => group.videos.first,
+    );
+    return Card(
+      key: Key('offline-group-\${group.bvid}'),
+      clipBehavior: Clip.antiAlias,
+      child: ListTile(
+        leading: SizedBox(
+          width: 56,
+          child: Stack(
+            alignment: Alignment.center,
+            children: <Widget>[
+              _buildThumbnail(cover),
+              // 角标提示这是一组合集，而不是单个分 P。
+              Positioned(
+                right: 0,
+                bottom: 0,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.secondaryContainer,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 4,
+                      vertical: 1,
+                    ),
+                    child: Text(
+                      '\${group.videos.length}P',
+                      style: const TextStyle(fontSize: 10),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        title: Text(group.title, maxLines: 2, overflow: TextOverflow.ellipsis),
+        subtitle: Text(
+          '\${group.videos.length} 个分 P 已缓存 · \${_formatBytes(group.totalBytes)}',
+        ),
+        trailing: const Icon(Icons.chevron_right_rounded),
+        onTap: () => unawaited(_openGroup(group)),
+      ),
+    );
+  }
+
   Widget _buildDownloadCard(OfflineVideoDownload download) {
     final String selectionId = '${download.bvid}:${download.cid}';
     final bool checked = _selectedIds.contains(selectionId);
@@ -667,12 +801,13 @@ class _OfflineVideosPageState extends State<OfflineVideosPage> {
     if (visible.isEmpty && _courseEntries.isEmpty && needle.isNotEmpty) {
       return const Center(child: Text('没有匹配的离线视频'));
     }
+    final rows = _rows(visible);
     final selectionIds = _visibleSelectionIds;
     return RefreshIndicator(
       onRefresh: _loadDownloads,
       child: DragSelectionRegion(
         controller: _selectionScrollController,
-        itemCount: visible.length + _courseEntries.length,
+        itemCount: rows.length + _courseEntries.length,
         // 只有处于选择模式时才允许拖动区间勾选。
         enabled: _selecting && !_batchBusy,
         checkedAt: (int index) => _selectedIds.contains(selectionIds[index]),
@@ -687,13 +822,16 @@ class _OfflineVideosPageState extends State<OfflineVideosPage> {
               : const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
           // 课程缓存排在本机离线视频之后，两者共用同一列表与下拉刷新。
-          itemCount: visible.length + _courseEntries.length,
+          itemCount: rows.length + _courseEntries.length,
           mainAxisSpacing: 8,
           itemBuilder: (BuildContext context, int index) {
-            if (index < visible.length) {
-              return _buildDownloadCard(visible[index]);
+            if (index >= rows.length) {
+              return _buildCourseCard(_courseEntries[index - rows.length]);
             }
-            return _buildCourseCard(_courseEntries[index - visible.length]);
+            final row = rows[index];
+            return row is _SavedParts
+                ? _buildGroupCard(row)
+                : _buildDownloadCard(row as OfflineVideoDownload);
           },
         ),
       ),
@@ -708,13 +846,17 @@ class _OfflineVideosPageState extends State<OfflineVideosPage> {
       initialIndex: widget.initialQueue ? 1 : 0,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('离线缓存'),
-          bottom: const TabBar(
-            tabs: [
-              Tab(text: '已缓存'),
-              Tab(text: '下载队列'),
-            ],
-          ),
+          // 分 P 组页面用视频名做标题，避免看起来和总列表一样。
+          title: Text(_inGroup ? widget._group!.title : '离线缓存'),
+          // 分 P 组页面只有一个内容区，不显示「已缓存 / 下载队列」切换。
+          bottom: _inGroup
+              ? null
+              : const TabBar(
+                  tabs: [
+                    Tab(text: '已缓存'),
+                    Tab(text: '下载队列'),
+                  ],
+                ),
           actions: <Widget>[
             // 选择模式下顶栏换成批量操作，避免与单条操作混淆。
             if (_selecting) ...<Widget>[
