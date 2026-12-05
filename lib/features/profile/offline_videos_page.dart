@@ -12,6 +12,7 @@ import '../../services/course_cache_library.dart';
 import '../../services/offline_video_service.dart';
 import '../../services/offline_download_queue.dart';
 import '../../models/offline_download_task.dart';
+import '../../models/video_preview.dart';
 import '../classroom/course_cache_playback_page.dart';
 import '../player/player_page.dart';
 import 'download_queue_view.dart';
