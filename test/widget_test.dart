@@ -1736,7 +1736,8 @@ void main() {
       <String, Object?>{'enabled': true},
       <String, Object?>{'enabled': false},
     ]);
-    expect(protection, <bool>[true, false]);
+    // 原生边保护由 Runner 在窗口全屏时处理，Dart 侧不再重复下发。
+    expect(fullscreenCalls, isNotEmpty);
   });
 
   /// 验证历史位置尚未定位时只遮住画面，定位完成后立即恢复同一个桌面视频表面。
