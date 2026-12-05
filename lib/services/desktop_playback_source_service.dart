@@ -604,7 +604,13 @@ class BilibiliDesktopPlaybackSourceService {
       );
       if (response.statusCode < 200 || response.statusCode >= 300) {
         throw DesktopPlaybackSourceException(
-          '播放数据服务暂时不可用（HTTP ${response.statusCode}）。',
+          // 412 几乎总是平台风控：代理/VPN 换出口 IP 是最常见诱因。
+          response.statusCode == 412
+              ? '平台暂时拒绝了本次请求（HTTP 412）。'
+                    '这通常是平台风控，而非网络故障。'
+                    '若正在使用代理或 VPN，请尝试让 bilibili.com 与 '
+                    'bilivideo.com 直连，或换成家用宽带类节点后重试。'
+              : '播放数据服务暂时不可用（HTTP ${response.statusCode}）。',
           httpStatus: response.statusCode,
         );
       }

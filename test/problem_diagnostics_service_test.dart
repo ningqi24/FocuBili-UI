@@ -86,7 +86,11 @@ void main() {
     expect(snapshot.recentErrors.single.category, 'riskControl');
     expect(snapshot.recentErrors.single.operation, 'load_play_url');
     expect(snapshot.recentErrors.single.errorCode, 412);
-    expect(snapshot.recentErrors.single.description, '平台暂时拒绝了本次请求。');
+    expect(
+      snapshot.recentErrors.single.description,
+      '平台暂时拒绝了本次请求（风控）。'
+      '若正在使用代理或 VPN，请让 bilibili.com 与 bilivideo.com 直连后重试。',
+    );
     expect(snapshot.recentErrors.single.additionalInfo, <String, String>{
       'player_state': 'preparing',
       'multi_part': 'false',
@@ -280,5 +284,31 @@ void main() {
     expect(copyText, isNot(contains(video.title)));
     expect(copyText, isNot(contains(video.ownerName)));
     expect(copyText, isNot(contains('这是不应保存的私密搜索词')));
+  });
+
+  /// 412 风控提示必须给出可操作的代理指引，且不泄露服务端原文。
+  test('412 playback failure carries proxy guidance', () async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final SharedPreferences preferences = await SharedPreferences.getInstance();
+    final ProblemDiagnosticsService service = _createDiagnosticsService(
+      preferences,
+    );
+
+    await service.recordPlaybackFailure(
+      message: '播放数据服务暂时不可用（HTTP 412）。Cookie=secret',
+      playerState: 'preparing',
+      multiPart: false,
+    );
+
+    final ProblemDiagnosticsSnapshot snapshot = await service.loadSnapshot();
+    final ProblemDiagnosticEntry record = snapshot.recentErrors.single;
+    expect(record.category, 'riskControl');
+    // 提示要说明这是风控并给出代理处理建议。
+    expect(record.description, contains('风控'));
+    expect(record.description, contains('代理'));
+    expect(record.description, contains('直连'));
+    // 不能把服务端原文或凭据带进用户可见文本。
+    expect(record.description, isNot(contains('secret')));
+    expect(record.description, isNot(contains('Cookie')));
   });
 }

@@ -906,7 +906,8 @@ class ProblemDiagnosticsService {
   /// 为播放失败生成优先可读的脱敏说明，412 类风控错误使用固定说明避免带出服务端原文。
   String _descriptionForPlayback(String message, int? code, String category) {
     if (category == 'riskControl' && code?.abs() == 412) {
-      return '平台暂时拒绝了本次请求。';
+      return '平台暂时拒绝了本次请求（风控）。'
+          '若正在使用代理或 VPN，请让 bilibili.com 与 bilivideo.com 直连后重试。';
     }
     return _sanitizeText(message, fallback: '无法获取视频播放地址，请稍后重试。');
   }
@@ -914,7 +915,8 @@ class ProblemDiagnosticsService {
   /// 为网络失败生成优先可读的脱敏说明，风控请求同样使用固定说明保护服务端原文。
   String _descriptionForNetwork(String message, int? code, String category) {
     if (category == 'riskControl' && code?.abs() == 412) {
-      return '平台暂时拒绝了本次请求。';
+      return '平台暂时拒绝了本次请求（风控）。'
+          '若正在使用代理或 VPN，请让 bilibili.com 与 bilivideo.com 直连后重试。';
     }
     return _sanitizeText(message, fallback: '网络连接失败。');
   }
