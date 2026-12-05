@@ -629,6 +629,12 @@ class _PaperNoteShareCard extends StatelessWidget {
                   'BV · ${note.bvid}',
                   style: const TextStyle(color: _muted, fontSize: 11.5),
                 ),
+                const SizedBox(height: 2),
+                // 字数统计与经典卡保持同一文案，方便分享者判断内容长度。
+                Text(
+                  '笔记 ${videoNoteCharacterCount(note.body)} 字',
+                  style: const TextStyle(color: _muted, fontSize: 11.5),
+                ),
               ],
             ),
             const SizedBox(height: 10),
