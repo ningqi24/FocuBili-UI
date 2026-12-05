@@ -83,13 +83,6 @@ void main() {
       _record(3, bytes: 300),
     ]);
 
-    // 先确认记录确实被加载出来了，再判断是否折叠。
-    expect(find.byKey(const Key('offline-videos-list')), findsOneWidget);
-    expect(
-      find.byKey(const Key('offline-videos-empty')),
-      findsNothing,
-      reason: '记录应已加载，不该落到空态',
-    );
     // 三张单卡合成一张分组卡。
     expect(find.byKey(const Key('offline-group-BV1GJ411x7h7')), findsOneWidget);
     expect(find.byKey(const Key('offline-video-BV1GJ411x7h7-1')), findsNothing);

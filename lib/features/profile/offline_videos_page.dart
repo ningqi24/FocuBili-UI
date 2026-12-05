@@ -650,7 +650,7 @@ class _OfflineVideosPageState extends State<OfflineVideosPage> {
       orElse: () => group.videos.first,
     );
     return Card(
-      key: Key('offline-group-\${group.bvid}'),
+      key: Key('offline-group-${group.bvid}'),
       clipBehavior: Clip.antiAlias,
       child: ListTile(
         leading: SizedBox(
@@ -674,7 +674,7 @@ class _OfflineVideosPageState extends State<OfflineVideosPage> {
                       vertical: 1,
                     ),
                     child: Text(
-                      '\${group.videos.length}P',
+                      '${group.videos.length}P',
                       style: const TextStyle(fontSize: 10),
                     ),
                   ),
@@ -685,7 +685,7 @@ class _OfflineVideosPageState extends State<OfflineVideosPage> {
         ),
         title: Text(group.title, maxLines: 2, overflow: TextOverflow.ellipsis),
         subtitle: Text(
-          '\${group.videos.length} 个分 P 已缓存 · \${_formatBytes(group.totalBytes)}',
+          '${group.videos.length} 个分 P 已缓存 · ${_formatBytes(group.totalBytes)}',
         ),
         trailing: const Icon(Icons.chevron_right_rounded),
         onTap: () => unawaited(_openGroup(group)),
