@@ -219,7 +219,6 @@ class _PlayerPageState extends State<PlayerPage>
         _PlayerVideoCoordinator,
         _PlayerPlaylistCoordinator,
         _PlayerDesktopPointer {
-  @override
   /// 已打开的工具面板会话；为空表示未打开。
   _PlayerToolsSession? _playerToolsSession;
   final FocusNode _playerToolsTriggerFocus = FocusNode(
@@ -227,6 +226,7 @@ class _PlayerPageState extends State<PlayerPage>
   );
   bool get _playerToolsOpen => _playerToolsSession != null;
 
+  @override
   late final PlaybackService _playbackService;
   @override
   late final WatchHistoryService _watchHistoryService;
