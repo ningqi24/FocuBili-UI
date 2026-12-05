@@ -4,6 +4,8 @@ import 'dart:ui';
 import 'package:desktop_webview_window/desktop_webview_window.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
+import 'services/windows_experience_service.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:window_manager/window_manager.dart';
@@ -54,6 +56,23 @@ void _installProblemDiagnostics() {
   };
 }
 
+/// window_manager 是否已向 Runner 声明 HWND 就绪。
+bool _windowsWindowManagerBound = false;
+
+/// 通知 Runner：window_manager 已成功绑定窗口句柄。
+Future<void> _bindWindowsWindowManager({bool force = false}) async {
+  if (!force && _windowsWindowManagerBound) return;
+  try {
+    await windowManager.ensureInitialized();
+    await const WindowsExperienceService().markWindowManagerReady();
+  } on MissingPluginException {
+    return;
+  } on PlatformException {
+    return;
+  }
+  if (!force) _windowsWindowManagerBound = true;
+}
+
 /// 按能力表初始化桌面媒体后端与窗口；移动平台不会加载这些桌面行为。
 Future<void> _prepareWindowsDesktop({
   PlatformServices? platformServices,
@@ -65,6 +84,11 @@ Future<void> _prepareWindowsDesktop({
     await AppleVideoCapabilities.initialize();
   }
   if (!services.capabilities.supportsDesktopWindow) {
+    return;
+  }
+  // Windows 的窗口尺寸与居中由 Runner 依显示器工作区处理，这里只声明绑定就绪。
+  if (services.platform == AppPlatform.windows) {
+    await _bindWindowsWindowManager();
     return;
   }
   await windowManager.ensureInitialized();
