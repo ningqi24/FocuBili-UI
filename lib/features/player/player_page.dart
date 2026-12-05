@@ -278,6 +278,7 @@ class _PlayerPageState extends State<PlayerPage>
       ));
   int _collectionSubscriptionGeneration = 0;
 
+  @override
   final List<VideoPreview> _collectionVideoBackStack = <VideoPreview>[];
   @override
   final ScrollController _partScrollController = ScrollController();
@@ -376,6 +377,7 @@ class _PlayerPageState extends State<PlayerPage>
       _collectionSubscriptionGeneration == generation;
 
   /// 状态未知时先校验写权限并重查，状态已确认时才提交订阅变更。
+  @override
   Future<bool> _toggleActiveCollectionSubscription(
     VideoCollection collection,
   ) async {
