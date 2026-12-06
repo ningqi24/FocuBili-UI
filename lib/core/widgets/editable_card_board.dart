@@ -83,9 +83,6 @@ class _EditableCardBoardState extends State<EditableCardBoard>
   Timer? _edgeTimer;
   Offset? _pointer;
   String? _dragging;
-
-  /// 正在整组拖动的分组编号；为空表示没有分组在拖动。
-  String? _draggingSection;
   String? _hoverTarget;
   bool _editing = false;
 
