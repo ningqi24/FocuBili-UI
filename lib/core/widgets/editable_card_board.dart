@@ -283,36 +283,40 @@ class _EditableCardBoardState extends State<EditableCardBoard>
 
   /// 弹出输入框修改分组标题；空标题不提交。
   Future<void> _renameSection(DashboardSection section) async {
-    final TextEditingController controller = TextEditingController(
-      text: section.title,
-    );
     final String? title = await showDialog<String>(
       context: context,
-      builder: (BuildContext dialogContext) => AlertDialog(
-        title: const Text('修改分组标题'),
-        content: TextField(
-          key: const Key('dashboard-section-title-field'),
-          controller: controller,
-          autofocus: true,
-          decoration: const InputDecoration(hintText: '分组标题'),
-          onSubmitted: (String value) => Navigator.of(dialogContext).pop(value),
-        ),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('取消'),
+      builder: (BuildContext dialogContext) {
+        // controller 必须活到对话框完全退场，提前 dispose 会让内部 TextField
+        // 在退场动画里访问已释放的 controller，触发 framework 断言。
+        final TextEditingController controller = TextEditingController(
+          text: section.title,
+        );
+        return AlertDialog(
+          title: const Text('修改分组标题'),
+          content: TextField(
+            key: const Key('dashboard-section-title-field'),
+            controller: controller,
+            autofocus: true,
+            decoration: const InputDecoration(hintText: '分组标题'),
+            onSubmitted: (String value) =>
+                Navigator.of(dialogContext).pop(value),
           ),
-          FilledButton(
-            key: const Key('dashboard-section-title-confirm'),
-            onPressed: () => Navigator.of(dialogContext).pop(controller.text),
-            child: const Text('保存'),
-          ),
-        ],
-      ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text('取消'),
+            ),
+            FilledButton(
+              key: const Key('dashboard-section-title-confirm'),
+              onPressed: () => Navigator.of(dialogContext).pop(controller.text),
+              child: const Text('保存'),
+            ),
+          ],
+        );
+      },
     );
-    controller.dispose();
     final String trimmed = (title ?? '').trim();
-    if (trimmed.isEmpty || trimmed == section.title) return;
+    if (!mounted || trimmed.isEmpty || trimmed == section.title) return;
     await _commit((layout) => layout.renameSection(section.id, trimmed));
   }
 
@@ -678,10 +682,11 @@ class _EditableCardBoardState extends State<EditableCardBoard>
               final DashboardSection? section = displayLayout.sectionOfCard(
                 card.id,
               );
-              // 停用或收起的分组不绘制标题。
+              // 编辑态始终画出标题，否则停用或收起后就没有入口能改回来。
+              // 非编辑态只在分组启用且可见时显示标题。
               if (section != null &&
-                  section.enabled &&
-                  section.id != previousSectionId) {
+                  section.id != previousSectionId &&
+                  (_editing || (section.enabled && !section.hidden))) {
                 children.add(
                   SizedBox(
                     key: ValueKey('dashboard-section-${section.id}'),
@@ -808,11 +813,16 @@ class _BoardSectionLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
+    // 停用或收起时标题变淡，让用户一眼看出状态而不是以为标题丢了。
+    final bool dimmed = !section.enabled || section.hidden;
     final Widget title = Text(
       section.title,
       style: theme.textTheme.labelSmall?.copyWith(
-        color: theme.colorScheme.onSurfaceVariant,
+        color: dimmed
+            ? theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.45)
+            : theme.colorScheme.onSurfaceVariant,
         fontWeight: FontWeight.w600,
+        decoration: section.hidden ? TextDecoration.lineThrough : null,
       ),
     );
     if (!editing) {

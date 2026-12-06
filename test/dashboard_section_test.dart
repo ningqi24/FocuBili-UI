@@ -129,4 +129,21 @@ void main() {
     expect(reloaded.sectionOf('内容与系统')?.enabled, isFalse);
     expect(reloaded.cardSection['a'], '学习资产');
   });
+
+  test('停用与收起都可以恢复', () {
+    final base = DashboardLayout(order: const <String>[]).reconcile(cards);
+    // 停用后能重新启用。
+    final disabled = base.setSectionEnabled('学习资产', false);
+    expect(disabled.sectionOf('学习资产')?.enabled, isFalse);
+    final reEnabled = disabled.setSectionEnabled('学习资产', true);
+    expect(reEnabled.sectionOf('学习资产')?.enabled, isTrue);
+    // 收起后能重新展开，卡片回到可见列表。
+    final folded = base.setSectionHidden('学习资产', true);
+    expect(
+      folded.visibleCardsInOrder(cards).map((c) => c.id),
+      isNot(contains('a')),
+    );
+    final unfolded = folded.setSectionHidden('学习资产', false);
+    expect(unfolded.visibleCardsInOrder(cards).map((c) => c.id), contains('a'));
+  });
 }

@@ -617,6 +617,7 @@ class _ProfilePageState extends State<ProfilePage> {
         icon: Icons.offline_pin_rounded,
         title: '离线缓存',
         id: 'offline-videos',
+        sectionTitle: '学习资产',
         // 离线缓存入口函数打开已下载到本机的视频列表。
         onTap: () => _openOfflineVideos(),
       ),
@@ -624,6 +625,7 @@ class _ProfilePageState extends State<ProfilePage> {
         icon: Icons.bookmark_added_rounded,
         title: '软件收藏夹',
         id: 'app-favorites',
+        sectionTitle: '学习资产',
         // 软件收藏夹入口函数打开本机独立收藏夹，不依赖 B 站登录状态。
         onTap: () => _openAppFavoriteFolders(),
       ),
@@ -631,6 +633,7 @@ class _ProfilePageState extends State<ProfilePage> {
         icon: Icons.checklist_rounded,
         title: '学习清单',
         id: 'learning-list',
+        sectionTitle: '学习资产',
         // 学习清单入口函数打开本机任务清单，返回后刷新统计计数。
         onTap: () => _openLearningList(),
       ),
@@ -638,6 +641,7 @@ class _ProfilePageState extends State<ProfilePage> {
         icon: Icons.edit_note_rounded,
         title: '时间点笔记',
         id: 'video-notes',
+        sectionTitle: '学习资产',
         // 时间点笔记入口函数打开本机笔记的统一查看与管理页面。
         onTap: () => Navigator.of(context).pushNamed(AppRoutes.videoNotes),
       ),
@@ -645,6 +649,7 @@ class _ProfilePageState extends State<ProfilePage> {
         icon: Icons.insights_rounded,
         title: '专注数据',
         id: 'focus-statistics',
+        sectionTitle: '学习资产',
         // 专注数据入口函数打开本机看板、筛选和统一记录管理页面。
         onTap: () => Navigator.of(context).pushNamed(AppRoutes.focusStatistics),
       ),
@@ -652,6 +657,7 @@ class _ProfilePageState extends State<ProfilePage> {
         icon: Icons.subscriptions_outlined,
         title: '我的订阅',
         id: 'subscriptions',
+        sectionTitle: '学习资产',
         // 订阅入口函数只展示由多支独立视频组成的 UGC 合集。
         onTap: () => _openSubscribedCollections(),
       ),
@@ -667,6 +673,7 @@ class _ProfilePageState extends State<ProfilePage> {
         icon: Icons.people_outline_rounded,
         title: '我的关注',
         id: 'following',
+        sectionTitle: '内容与系统',
         // 关注入口函数只展示当前账号已关注的 UP 主。
         onTap: () => _openFollowedCreators(),
       ),
@@ -674,6 +681,7 @@ class _ProfilePageState extends State<ProfilePage> {
         icon: Icons.rss_feed,
         title: '焦点订阅',
         id: 'subscription-updates',
+        sectionTitle: '内容与系统',
         onTap: () => Navigator.of(context).push<void>(
           MaterialPageRoute(builder: (_) => const SubscriptionUpdatesPage()),
         ),
@@ -682,6 +690,7 @@ class _ProfilePageState extends State<ProfilePage> {
         icon: Icons.block_rounded,
         title: '内容屏蔽',
         id: 'content-blocklist',
+        sectionTitle: '内容与系统',
         // 内容屏蔽页管理本机 UP 主/视频/标签/标题关键词黑名单。
         onTap: () => Navigator.of(context).push<void>(
           MaterialPageRoute(builder: (_) => const ContentBlocklistPage()),
@@ -691,6 +700,7 @@ class _ProfilePageState extends State<ProfilePage> {
         icon: Icons.settings_outlined,
         title: '设置',
         id: 'settings',
+        sectionTitle: '内容与系统',
         showBadge: hasUpdate,
         onTap: () =>
             Navigator.of(context).pushNamed(AppRoutes.personalizationSettings),
