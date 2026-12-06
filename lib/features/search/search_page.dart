@@ -1948,6 +1948,7 @@ class _SearchPageState extends State<SearchPage> {
       );
       return ListView(
         controller: _resultScrollController,
+        padding: EdgeInsets.only(bottom: FloatingBottomBarInset.of(context)),
         children: <Widget>[
           _buildSearchResultCard(directRow, directVideo: directResult),
         ],
@@ -1956,6 +1957,7 @@ class _SearchPageState extends State<SearchPage> {
     if (_userResults.isNotEmpty) {
       return ListView.separated(
         controller: _resultScrollController,
+        padding: EdgeInsets.only(bottom: FloatingBottomBarInset.of(context)),
         itemCount: _userResults.length + 1,
         separatorBuilder: (BuildContext context, int index) =>
             const SizedBox(height: 6),
@@ -1973,6 +1975,7 @@ class _SearchPageState extends State<SearchPage> {
       if (visibleResults.isEmpty) {
         return ListView(
           controller: _resultScrollController,
+          padding: EdgeInsets.only(bottom: FloatingBottomBarInset.of(context)),
           physics: const AlwaysScrollableScrollPhysics(),
           children: <Widget>[
             const Padding(

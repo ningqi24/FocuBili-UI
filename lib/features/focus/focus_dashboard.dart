@@ -729,16 +729,17 @@ class _FocusDashboardState extends State<FocusDashboard> {
           controller: _scrollController,
           slivers: <Widget>[
             _buildCardsSliver(context, activeSession, finishedSession),
+            if (floatingBarInset > 0)
+              SliverPadding(padding: EdgeInsets.only(bottom: floatingBarInset)),
           ],
         );
         if (floatingBarInset <= 0) {
           return content;
         }
-        // 页面铺满玻璃下方，滚动内容再让出底栏高度，避免最后一项被遮挡。
-        return Padding(
-          padding: EdgeInsets.only(bottom: floatingBarInset),
-          child: content,
-        );
+        // 把底部留白放进滚动视图内部：Padding 包在外面会让滚动视图的绘制边界
+        // 整体上移，玻璃底栏下方只剩 Scaffold 底色，形成整条暗带；这里改成
+        // CustomScrollView 的最后一个 sliver 的 padding，让视图铺满到玻璃下方。
+        return content;
       },
     );
   }
