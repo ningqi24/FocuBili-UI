@@ -1995,6 +1995,8 @@ class _SearchPageState extends State<SearchPage> {
       return AdaptiveTwoColumnList(
         key: const Key('search-results-list'),
         controller: _resultScrollController,
+        // 留白放在滚动容器内部，容器本身铺到屏幕底边，玻璃底栏才能采到内容。
+        padding: EdgeInsets.only(bottom: FloatingBottomBarInset.of(context)),
         breakpoint: 840,
         crossAxisSpacing: 24,
         mainAxisSpacing: 4,
@@ -2408,6 +2410,7 @@ class _SearchEmptyState extends StatelessWidget {
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
         return SingleChildScrollView(
+          padding: EdgeInsets.only(bottom: FloatingBottomBarInset.of(context)),
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: constraints.maxHeight),
             child: const Center(
