@@ -462,10 +462,11 @@ class _MainShellState extends State<MainShell>
           lightIntensity: 0.55,
           shadowElevation: 0,
         ),
-        // 用 standard 而不是默认的 premium：premium 会走 ImageFilter.shader 层，
-        // 它按 clipExpansion（水平 20 / 垂直 15）把绘制区扩到胶囊之外，
-        // 那片区域被 shader 处理后就是一条整宽的矩形暗带。
-        quality: GlassQuality.standard,
+        // 必须用 minimal：standard/premium 都会包一层 LiquidGlassLayer，
+        // 该层按写死的 clipExpansion（水平 20 / 垂直 15）把绘制区扩到胶囊之外，
+        // 那圈矩形被着色后就是胶囊外的一整条暗带。minimal 是唯一跳过该层、
+        // 只保留胶囊形状内模糊的档位。
+        quality: GlassQuality.minimal,
       ),
     );
   }
