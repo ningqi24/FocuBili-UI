@@ -83,6 +83,9 @@ class _EditableCardBoardState extends State<EditableCardBoard>
   Timer? _edgeTimer;
   Offset? _pointer;
   String? _dragging;
+
+  /// 正在整组拖动的分组编号；为空表示没有分组在拖动。
+  String? _draggingSection;
   String? _hoverTarget;
   bool _editing = false;
 
@@ -279,6 +282,55 @@ class _EditableCardBoardState extends State<EditableCardBoard>
     if (!mounted) return;
     setState(() => _finishing = false);
     _setEditing(false);
+  }
+
+  /// 弹出输入框修改分组标题；空标题不提交。
+  Future<void> _renameSection(DashboardSection section) async {
+    final TextEditingController controller = TextEditingController(
+      text: section.title,
+    );
+    final String? title = await showDialog<String>(
+      context: context,
+      builder: (BuildContext dialogContext) => AlertDialog(
+        title: const Text('修改分组标题'),
+        content: TextField(
+          key: const Key('dashboard-section-title-field'),
+          controller: controller,
+          autofocus: true,
+          decoration: const InputDecoration(hintText: '分组标题'),
+          onSubmitted: (String value) => Navigator.of(dialogContext).pop(value),
+        ),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('取消'),
+          ),
+          FilledButton(
+            key: const Key('dashboard-section-title-confirm'),
+            onPressed: () => Navigator.of(dialogContext).pop(controller.text),
+            child: const Text('保存'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    final String trimmed = (title ?? '').trim();
+    if (trimmed.isEmpty || trimmed == section.title) return;
+    await _commit((layout) => layout.renameSection(section.id, trimmed));
+  }
+
+  /// 切换分组标题是否显示；卡片不受影响。
+  Future<void> _toggleSectionEnabled(DashboardSection section) async {
+    await _commit(
+      (layout) => layout.setSectionEnabled(section.id, !section.enabled),
+    );
+  }
+
+  /// 整组收起或展开。
+  Future<void> _toggleSectionHidden(DashboardSection section) async {
+    await _commit(
+      (layout) => layout.setSectionHidden(section.id, !section.hidden),
+    );
   }
 
   /// 点击即排入隐藏写入，成功保存后仍保留散片动画的原始占位。
@@ -489,22 +541,81 @@ class _EditableCardBoardState extends State<EditableCardBoard>
     final slot = '$closest:$after';
     if (_hoverTarget == slot) return;
     _hoverTarget = slot;
-    final next = _dragLayout!.move(id, closest, after: after);
-    if (!listEquals(next.order, _dragLayout!.order)) {
+    final moved = _dragLayout!.move(id, closest, after: after);
+    // 预览时同步目标位置所属的分组，让用户在拖动过程中就能看到归属变化。
+    final String? targetSection = _layout.cardSection[closest];
+    final next = moved.cardSection[id] == targetSection
+        ? moved
+        : moved.reassign(id, targetSection);
+    if (!listEquals(next.order, _dragLayout!.order) ||
+        next.cardSection[id] != _dragLayout!.cardSection[id]) {
       setState(() => _dragLayout = next);
     }
   }
 
   /// 进入另一张卡片时按可见顺序预览插入，允许跨列和跨行移动。
   /// 将当前拖动预览提交一次，写入失败自动恢复最后保存的布局。
-  void _acceptDrop(DragTargetDetails<String> details) {
+  /// 提交拖动结果；跨分组时先询问用户是否改变归属（方案 B）。
+  Future<void> _acceptDrop(DragTargetDetails<String> details) async {
     final preview = _dragLayout;
     if (preview == null) return;
+    final String id = details.data;
+    final String? fromSection = _layout.cardSection[id];
+    final String? toSection = preview.cardSection[id];
+    // 只在真正改变了归属且两个分组都存在时询问，普通组内排序不打扰用户。
+    final bool needsConfirm =
+        fromSection != toSection &&
+        toSection != null &&
+        _layout.sectionOf(toSection) != null;
+    if (needsConfirm) {
+      final DashboardSection? target = _layout.sectionOf(toSection);
+      final String? sourceTitle = fromSection == null
+          ? null
+          : _layout.sectionOf(fromSection)?.title;
+      final bool? move = await showDialog<bool>(
+        context: context,
+        builder: (BuildContext dialogContext) => AlertDialog(
+          title: const Text('移动到这个分组？'),
+          content: Text(
+            sourceTitle == null
+                ? '把这张卡片移动到「' + '${target?.title ?? ''}」？'
+                : '把这张卡片从「' +
+                      '${sourceTitle}」移动到「' +
+                      '${target?.title ?? ''}」？',
+          ),
+          actions: <Widget>[
+            TextButton(
+              key: const Key('dashboard-cross-section-cancel'),
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: const Text('取消'),
+            ),
+            FilledButton(
+              key: const Key('dashboard-cross-section-confirm'),
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: const Text('移动'),
+            ),
+          ],
+        ),
+      );
+      if (move != true) {
+        // 用户取消：放弃预览顺序，恢复原布局。
+        _stopDrag();
+        if (mounted) setState(() {});
+        return;
+      }
+    }
     final revision = ++_pendingDropRevision;
     _pendingDropLayout = preview;
-    final saved = _commit(
-      (layout) => DashboardLayout(order: preview.order, hidden: layout.hidden),
-    );
+    final saved = _commit((layout) {
+      final moved = DashboardLayout(
+        order: preview.order,
+        hidden: layout.hidden,
+        sections: layout.sections,
+        cardSection: layout.cardSection,
+      );
+      // 确认跨组后把归属写进新分组，否则保持原归属。
+      return needsConfirm ? moved.reassign(id, toSection) : moved;
+    });
     _stopDrag();
     saved.whenComplete(() {
       if (mounted && revision == _pendingDropRevision) {
@@ -531,10 +642,13 @@ class _EditableCardBoardState extends State<EditableCardBoard>
   Widget build(BuildContext context) {
     final generation = _generation;
     final displayLayout = _dragLayout ?? _pendingDropLayout ?? _layout;
+    // 保留分组信息：否则标题与归属会在每次重建时丢失。
     final visible = DashboardLayout(
       order: displayLayout.order,
       hidden: _layout.hidden.difference(_hiding),
-    ).visibleCards(_cards);
+      sections: displayLayout.sections,
+      cardSection: displayLayout.cardSection,
+    ).visibleCardsGrouped(_cards);
     final desktop = switch (defaultTargetPlatform) {
       TargetPlatform.windows ||
       TargetPlatform.linux ||
@@ -562,23 +676,34 @@ class _EditableCardBoardState extends State<EditableCardBoard>
               1.0,
               (constraints.maxWidth - widget.spacing * (columns - 1)) / columns,
             );
-            // 分组标题作为独立整行穿插在卡片之间，连续同组只在首张卡片上方出现一次。
+            // 分组是独立实体：先按分组顺序输出标题与卡片，未归属的排在最后。
             final children = <Widget>[];
-            String? previousSection;
+            String? previousSectionId;
             for (final card in visible) {
-              final section = card.sectionTitle;
+              final DashboardSection? section = displayLayout.sectionOfCard(
+                card.id,
+              );
+              // 停用或收起的分组不绘制标题。
               if (section != null &&
-                  section.isNotEmpty &&
-                  section != previousSection) {
+                  section.enabled &&
+                  section.id != previousSectionId) {
                 children.add(
                   SizedBox(
-                    key: ValueKey('dashboard-section-$section'),
+                    key: ValueKey('dashboard-section-${section.id}'),
                     width: constraints.maxWidth,
-                    child: _BoardSectionLabel(section),
+                    child: _BoardSectionLabel(
+                      section: section,
+                      editing: _editing,
+                      onRename: () => unawaited(_renameSection(section)),
+                      onToggleEnabled: () =>
+                          unawaited(_toggleSectionEnabled(section)),
+                      onToggleHidden: () =>
+                          unawaited(_toggleSectionHidden(section)),
+                    ),
                   ),
                 );
               }
-              previousSection = section;
+              previousSectionId = section?.id;
               children.add(
                 SizedBox(
                   key: ValueKey('dashboard-card-${card.id}'),
@@ -668,21 +793,77 @@ class _EditableCardBoardState extends State<EditableCardBoard>
 }
 
 /// 独立整行的分组标题，与上下卡片留出间距，不再骑在卡片内部或贴边。
+/// 编辑态下可改名、切换停用、整组收起。
 class _BoardSectionLabel extends StatelessWidget {
-  const _BoardSectionLabel(this.title);
+  const _BoardSectionLabel({
+    required this.section,
+    this.editing = false,
+    this.onRename,
+    this.onToggleEnabled,
+    this.onToggleHidden,
+  });
 
-  final String title;
+  final DashboardSection section;
+  final bool editing;
+  final VoidCallback? onRename;
+  final VoidCallback? onToggleEnabled;
+  final VoidCallback? onToggleHidden;
 
+  /// 构建标题行；非编辑态只显示文字，保持原有视觉。
   @override
   Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final Widget title = Text(
+      section.title,
+      style: theme.textTheme.labelSmall?.copyWith(
+        color: theme.colorScheme.onSurfaceVariant,
+        fontWeight: FontWeight.w600,
+      ),
+    );
+    if (!editing) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 8, bottom: 2),
+        child: title,
+      );
+    }
     return Padding(
       padding: const EdgeInsets.only(top: 8, bottom: 2),
-      child: Text(
-        title,
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-          color: Theme.of(context).colorScheme.onSurfaceVariant,
-          fontWeight: FontWeight.w600,
-        ),
+      child: Row(
+        children: <Widget>[
+          Expanded(
+            child: InkWell(
+              key: ValueKey('dashboard-section-rename-${section.id}'),
+              onTap: onRename,
+              borderRadius: BorderRadius.circular(6),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: title,
+              ),
+            ),
+          ),
+          IconButton(
+            key: ValueKey('dashboard-section-enabled-${section.id}'),
+            tooltip: section.enabled ? '隐藏小标题' : '显示小标题',
+            visualDensity: VisualDensity.compact,
+            iconSize: 16,
+            onPressed: onToggleEnabled,
+            icon: Icon(
+              section.enabled ? Icons.title_rounded : Icons.title_outlined,
+            ),
+          ),
+          IconButton(
+            key: ValueKey('dashboard-section-hidden-${section.id}'),
+            tooltip: section.hidden ? '展开分组' : '收起分组',
+            visualDensity: VisualDensity.compact,
+            iconSize: 16,
+            onPressed: onToggleHidden,
+            icon: Icon(
+              section.hidden
+                  ? Icons.visibility_off_outlined
+                  : Icons.visibility_outlined,
+            ),
+          ),
+        ],
       ),
     );
   }
