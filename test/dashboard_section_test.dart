@@ -76,19 +76,19 @@ void main() {
   test('隐藏分组后其卡片不再出现', () {
     final base = DashboardLayout(order: const <String>[]).reconcile(cards);
     final hidden = base.setSectionHidden('学习资产', true);
-    final visible = hidden.visibleCardsGrouped(cards).map((c) => c.id);
+    final visible = hidden.visibleCardsInOrder(cards).map((c) => c.id);
     expect(visible, isNot(contains('a')));
     expect(visible, isNot(contains('b')));
     expect(visible, contains('c'));
   });
 
-  test('整组移动把同组卡片聚到一起', () {
+  test('整组移动只改分组顺序，不重排卡片位置', () {
     final base = DashboardLayout(order: const <String>[]).reconcile(cards);
     final moved = base.moveSection('内容与系统', '学习资产');
-    // 分组顺序变化。
+    // 分组顺序变化，标题按新顺序出现。
     expect(moved.sections.map((s) => s.id).toList(), <String>['内容与系统', '学习资产']);
-    // c 现在排在 a、b 之前。
-    expect(moved.order.indexOf('c'), lessThan(moved.order.indexOf('a')));
+    // 卡片顺序保持原样：分组只影响标题位置，不搬动内容。
+    expect(moved.order, base.order);
   });
 
   test('重新归属卡片（跨组移动确认后）', () {

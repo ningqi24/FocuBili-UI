@@ -643,7 +643,7 @@ class _EditableCardBoardState extends State<EditableCardBoard>
       hidden: _layout.hidden.difference(_hiding),
       sections: displayLayout.sections,
       cardSection: displayLayout.cardSection,
-    ).visibleCardsGrouped(_cards);
+    ).visibleCardsInOrder(_cards);
     final desktop = switch (defaultTargetPlatform) {
       TargetPlatform.windows ||
       TargetPlatform.linux ||

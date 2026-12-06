@@ -226,30 +226,13 @@ class DashboardLayout {
     ];
   }
 
-  /// 把可见卡片按分组渲染顺序重排：先按分组顺序，再按 [order] 内的相对顺序。
-  List<DashboardCardDefinition> visibleCardsGrouped(
+  /// 按 [order] 输出可见卡片，分组只决定标题出现的位置。
+  ///
+  /// 不按分组重排：一张卡片插进别的分组后，仍然留在它原来的相对位置，
+  /// 标题在首次遇到该分组时出现一次。这样拖动只影响顺序，不会把整块内容挪走。
+  List<DashboardCardDefinition> visibleCardsInOrder(
     List<DashboardCardDefinition> cards,
-  ) {
-    final visible = visibleCards(cards);
-    final byId = <String, DashboardCardDefinition>{
-      for (final card in visible) card.id: card,
-    };
-    final grouped = <DashboardCardDefinition>[];
-    final emitted = <String>{};
-    for (final section in sections) {
-      if (section.hidden) continue;
-      for (final id in order) {
-        if (cardSection[id] != section.id) continue;
-        final card = byId[id];
-        if (card != null && emitted.add(id)) grouped.add(card);
-      }
-    }
-    // 未归属任何分组的卡片保留原有相对顺序，排在最后。
-    for (final card in visible) {
-      if (emitted.add(card.id)) grouped.add(card);
-    }
-    return grouped;
-  }
+  ) => visibleCards(cards);
 
   /// 设置可选卡片的隐藏状态，必需卡片始终保持显示。
   DashboardLayout setHidden(
@@ -361,18 +344,9 @@ class DashboardLayout {
     final section = sections.firstWhere((item) => item.id == id);
     final int anchor = next.indexWhere((item) => item.id == target);
     next.insert(anchor + (after ? 1 : 0), section);
-    // 卡片顺序同步调整，让同组卡片在扁平顺序里保持连续。
-    final reordered = <String>[];
-    for (final item in next) {
-      for (final cardId in order) {
-        if (cardSection[cardId] == item.id) reordered.add(cardId);
-      }
-    }
-    for (final cardId in order) {
-      if (!cardSection.containsKey(cardId)) reordered.add(cardId);
-    }
+    // 只调整分组顺序：卡片留在原相对位置，避免整块内容被搬走。
     return DashboardLayout(
-      order: reordered,
+      order: order,
       hidden: hidden,
       sections: next,
       cardSection: cardSection,
