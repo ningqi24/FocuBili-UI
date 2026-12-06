@@ -451,19 +451,14 @@ class _MainShellState extends State<MainShell>
         horizontalPadding: 16,
         verticalPadding: 12,
         barHeight: 58,
-        // standard 是轻量 2D 着色器：形状严格限制在胶囊内，不会像 premium 那样
-        // 把绘制区按 clipExpansion 外扩；显式指定时参数不做归一化，能完全生效。
-        quality: GlassQuality.standard,
-        // 轻量着色器的折射位移 = thickness × 0.5，且只在胶囊边缘生效；
-        // thickness 是这里唯一真正制造"折射感"的参数，所以推得比默认高很多。
-        // 模糊调低，避免折射出来的位移被糊掉；色散让边缘带一点棱镜感。
+        // 保持 minimal 档：形状严格限制在胶囊内，观感最克制。
+        quality: GlassQuality.minimal,
         settings: const LiquidGlassSettings(
-          blur: 6,
-          thickness: 60,
-          saturation: 1.9,
-          chromaticAberration: 0.12,
-          lightIntensity: 0.8,
-          glassColor: Color(0x14FFFFFF),
+          blur: 8,
+          thickness: 22,
+          saturation: 1.6,
+          chromaticAberration: 0.02,
+          lightIntensity: 0.55,
           shadowElevation: 0,
         ),
       ),

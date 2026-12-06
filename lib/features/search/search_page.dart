@@ -1520,12 +1520,14 @@ class _SearchPageState extends State<SearchPage> {
                   maxContentWidth: AdaptiveLayout.searchContentMaxWidth,
                   compact: 4,
                 );
+            // 底部不再留 12：外层 padding 会把整列内容连同上方的 Expanded
+            // 一起抬高，底栏下方就只剩 Scaffold 底色，玻璃采到的是纯色。
             return Padding(
               padding: EdgeInsets.fromLTRB(
                 horizontalPadding,
                 0,
                 horizontalPadding,
-                12,
+                0,
               ),
               child: SizedBox(
                 key: const Key('search-adaptive-content'),
@@ -1679,8 +1681,13 @@ class _SearchPageState extends State<SearchPage> {
           Positioned.fill(
             child: ColoredBox(
               color: Theme.of(context).scaffoldBackgroundColor,
+              // 建议/历史覆盖层是不透明底色，必须自己让出底栏高度，
+              // 否则玻璃在底栏位置采到的就是这片纯色。
               child: ListView(
-                padding: const EdgeInsets.only(top: 14, bottom: 24),
+                padding: EdgeInsets.only(
+                  top: 14,
+                  bottom: 24 + FloatingBottomBarInset.of(context),
+                ),
                 children: <Widget>[
                   if (showSuggestions) _buildSuggestions(),
                   if (showSuggestions && showHistory)
