@@ -203,7 +203,12 @@ class DashboardLayout {
     );
   }
 
+  /// 判断卡片所在分组是否被整组收起；不属于分组时永远可见。
+  bool _sectionHiddenFor(String cardId) =>
+      sectionOfCard(cardId)?.hidden ?? false;
+
   /// 根据登记表筛出可见卡片，条件不满足时只跳过绘制。
+  /// 被整组收起的分组里的卡片同样不参与渲染。
   List<DashboardCardDefinition> visibleCards(
     List<DashboardCardDefinition> cards,
   ) {
@@ -213,7 +218,10 @@ class DashboardLayout {
     }
     return [
       for (final id in order)
-        if (byId[id] != null && byId[id]!.available && !hidden.contains(id))
+        if (byId[id] != null &&
+            byId[id]!.available &&
+            !hidden.contains(id) &&
+            !_sectionHiddenFor(id))
           byId[id]!,
     ];
   }
