@@ -575,10 +575,8 @@ class _EditableCardBoardState extends State<EditableCardBoard>
           title: const Text('移动到这个分组？'),
           content: Text(
             sourceTitle == null
-                ? '把这张卡片移动到「' + '${target?.title ?? ''}」？'
-                : '把这张卡片从「' +
-                      '${sourceTitle}」移动到「' +
-                      '${target?.title ?? ''}」？',
+                ? '把这张卡片移动到「${target?.title ?? ''}」？'
+                : '把这张卡片从「$sourceTitle」移动到「${target?.title ?? ''}」？',
           ),
           actions: <Widget>[
             TextButton(
