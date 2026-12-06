@@ -452,12 +452,15 @@ class _MainShellState extends State<MainShell>
         verticalPadding: 12,
         barHeight: 58,
         // 真实折射需要足够厚度；半径过大反而变成模糊圆盘，这里保持克制的玻璃感。
+        // 关闭投影：浅色模式下默认的 elevation 阴影会在胶囊外留下一圈暗带，
+        // 悬浮在整屏内容上就像下面压了一层遮罩。
         settings: const LiquidGlassSettings(
           blur: 8,
           thickness: 22,
           saturation: 1.6,
           chromaticAberration: 0.02,
           lightIntensity: 0.55,
+          shadowElevation: 0,
         ),
       ),
     );
