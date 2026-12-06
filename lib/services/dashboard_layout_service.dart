@@ -33,12 +33,9 @@ class DashboardLayoutService {
       if (raw != null) {
         final decoded = jsonDecode(raw);
         if (decoded is Map) {
-          final order = decoded['order'];
-          final hidden = decoded['hidden'];
-          layout = DashboardLayout(
-            order: order is List ? order.whereType<String>() : const [],
-            hidden: hidden is List ? hidden.whereType<String>() : const [],
-          );
+          // v1 只有 order/hidden；v2 增加 sections 与 cardSection。
+          // 两种格式都交给 DashboardLayout.fromJson，缺分组字段时按旧格式还原。
+          layout = DashboardLayout.fromJson(decoded);
         }
       }
     } catch (_) {
@@ -58,11 +55,7 @@ class DashboardLayoutService {
       try {
         final saved = await preferences.setString(
           key,
-          jsonEncode({
-            'version': 1,
-            'order': layout.order,
-            'hidden': layout.hidden.toList(),
-          }),
+          jsonEncode({'version': 2, ...layout.toJson()}),
         );
         if (!saved) throw StateError('无法保存卡片布局');
         _failedWriteFallbacks.remove(storageId);
