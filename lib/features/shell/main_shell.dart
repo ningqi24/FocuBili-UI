@@ -451,22 +451,20 @@ class _MainShellState extends State<MainShell>
         horizontalPadding: 16,
         verticalPadding: 12,
         barHeight: 58,
-        // 真实折射需要足够厚度；半径过大反而变成模糊圆盘，这里保持克制的玻璃感。
-        // 关闭投影：浅色模式下默认的 elevation 阴影会在胶囊外留下一圈暗带，
-        // 悬浮在整屏内容上就像下面压了一层遮罩。
+        // standard 是轻量 2D 着色器：形状严格限制在胶囊内，不会像 premium 那样
+        // 把绘制区按 clipExpansion 外扩；显式指定时参数不做归一化，能完全生效。
+        quality: GlassQuality.standard,
+        // 在轻量路径里"玻璃感"来自模糊 + 饱和度 + 一层很淡的玻璃底色，
+        // 而不是 3D 厚度，所以这里把这三项调得比默认更明显一点。
         settings: const LiquidGlassSettings(
-          blur: 8,
+          blur: 14,
           thickness: 22,
-          saturation: 1.6,
+          saturation: 2.0,
           chromaticAberration: 0.02,
           lightIntensity: 0.55,
+          glassColor: Color(0x14FFFFFF),
           shadowElevation: 0,
         ),
-        // 关掉交互光晕：不传 interactionGlowRadius 时会走 native 光晕，
-        // 用固定的半透明白色沿胶囊形状向外扩散 16px，在深色页面上就是
-        // 胶囊外那一圈更大的圆角矩形。传 0 让光晕只落在胶囊内部。
-        interactionGlowRadius: 0,
-        interactionGlowColor: Colors.transparent,
       ),
     );
   }
