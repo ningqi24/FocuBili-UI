@@ -453,6 +453,9 @@ class _MainShellState extends State<MainShell>
         barHeight: 58,
         // 保持 minimal 档：形状严格限制在胶囊内，观感最克制。
         quality: GlassQuality.minimal,
+        // 必须显式给 glassColor：不给时 glassColor.a == 0，grouped 玻璃会
+        // 判定"调用方没设色调"从而改用祖先层的半透明白（kBottomBarGlassDefaults
+        // 的 0x3DFFFFFF），那层白就是胶囊外那整块矩形遮罩。
         settings: const LiquidGlassSettings(
           blur: 8,
           thickness: 22,
@@ -460,6 +463,7 @@ class _MainShellState extends State<MainShell>
           chromaticAberration: 0.02,
           lightIntensity: 0.55,
           shadowElevation: 0,
+          glassColor: Color(0x0DFFFFFF),
         ),
       ),
     );
