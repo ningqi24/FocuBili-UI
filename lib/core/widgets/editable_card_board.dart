@@ -647,7 +647,7 @@ class _EditableCardBoardState extends State<EditableCardBoard>
       hidden: _layout.hidden.difference(_hiding),
       sections: displayLayout.sections,
       cardSection: displayLayout.cardSection,
-    ).visibleCardsInOrder(_cards);
+    ).visibleCardsInOrder(_cards, includeFoldedSections: _editing);
     final desktop = switch (defaultTargetPlatform) {
       TargetPlatform.windows ||
       TargetPlatform.linux ||
@@ -704,6 +704,10 @@ class _EditableCardBoardState extends State<EditableCardBoard>
                     ),
                   ),
                 );
+              }
+              // 编辑态下被收起的分组只保留标题；非编辑态这些卡片已被过滤掉。
+              if (section != null && section.hidden && _editing) {
+                continue;
               }
               children.add(
                 SizedBox(

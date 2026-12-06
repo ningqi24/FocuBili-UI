@@ -1505,7 +1505,10 @@ class _SearchPageState extends State<SearchPage> {
     final bool keyboardVisible = MediaQuery.viewInsetsOf(context).bottom > 0;
     return Scaffold(
       resizeToAvoidBottomInset: true,
+      // 底部不额外留出安全区内边距：否则内容到不了底栏区域，
+      // 玻璃在那一块只能采到 Scaffold 底色，看起来就是一层遮罩。
       body: SafeArea(
+        bottom: false,
         child: LayoutBuilder(
           builder: (BuildContext context, BoxConstraints constraints) {
             if (AdaptiveLayout.usesWorkspace(MediaQuery.sizeOf(context))) {

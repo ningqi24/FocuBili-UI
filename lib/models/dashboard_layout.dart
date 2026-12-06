@@ -231,8 +231,27 @@ class DashboardLayout {
   /// 不按分组重排：一张卡片插进别的分组后，仍然留在它原来的相对位置，
   /// 标题在首次遇到该分组时出现一次。这样拖动只影响顺序，不会把整块内容挪走。
   List<DashboardCardDefinition> visibleCardsInOrder(
-    List<DashboardCardDefinition> cards,
-  ) => visibleCards(cards);
+    List<DashboardCardDefinition> cards, {
+    bool includeFoldedSections = false,
+  }) {
+    final visible = visibleCards(cards);
+    if (!includeFoldedSections) return visible;
+    // 编辑态需要让被收起的分组仍占一个标题位置，否则收起后再没有入口展开。
+    // 这里只把卡片重新纳入列表供渲染层跳过，标题由渲染层按 hidden 决定。
+    final shown = <String>{for (final card in visible) card.id};
+    final byId = <String, DashboardCardDefinition>{};
+    for (final card in cards) {
+      if (card.id.trim().isNotEmpty) byId.putIfAbsent(card.id, () => card);
+    }
+    return <DashboardCardDefinition>[
+      for (final id in order)
+        if (byId[id] != null &&
+            byId[id]!.available &&
+            !hidden.contains(id) &&
+            (shown.contains(id) || _sectionHiddenFor(id)))
+          byId[id]!,
+    ];
+  }
 
   /// 设置可选卡片的隐藏状态，必需卡片始终保持显示。
   DashboardLayout setHidden(

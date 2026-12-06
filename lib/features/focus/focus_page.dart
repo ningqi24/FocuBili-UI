@@ -38,8 +38,8 @@ class FocusPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // 悬浮玻璃底栏需要采样页面真实内容；不透明底色会在底栏下露出一层遮罩。
-      backgroundColor: Colors.transparent,
+      // 与“我的”页保持一致：使用主题底色。透明会让玻璃下方的采样区无内容可采，
+      // 反而在底栏下显出一层暗色遮罩。
       appBar: AppBar(
         title: const Text('专注'),
         actions: <Widget>[
