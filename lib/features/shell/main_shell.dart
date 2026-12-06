@@ -462,11 +462,11 @@ class _MainShellState extends State<MainShell>
           lightIntensity: 0.55,
           shadowElevation: 0,
         ),
-        // 必须用 minimal：standard/premium 都会包一层 LiquidGlassLayer，
-        // 该层按写死的 clipExpansion（水平 20 / 垂直 15）把绘制区扩到胶囊之外，
-        // 那圈矩形被着色后就是胶囊外的一整条暗带。minimal 是唯一跳过该层、
-        // 只保留胶囊形状内模糊的档位。
-        quality: GlassQuality.minimal,
+        // 关掉交互光晕：不传 interactionGlowRadius 时会走 native 光晕，
+        // 用固定的半透明白色沿胶囊形状向外扩散 16px，在深色页面上就是
+        // 胶囊外那一圈更大的圆角矩形。传 0 让光晕只落在胶囊内部。
+        interactionGlowRadius: 0,
+        interactionGlowColor: Colors.transparent,
       ),
     );
   }
