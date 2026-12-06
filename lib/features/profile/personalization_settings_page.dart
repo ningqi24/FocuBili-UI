@@ -1250,10 +1250,8 @@ class _PersonalizationSettingsPageState
           // 底栏风格开关立即生效；主框架监听共享偏好广播并重建底栏。
           onChanged: _savingBottomBarStyle ? null : _setLiquidGlassBottomBar,
           secondary: const Icon(Icons.blur_on_rounded),
-          title: const Text('液态玻璃底栏'),
-          subtitle: const Text(
-            '使用 iOS 26 液态玻璃风格底栏；关闭后恢复 B站 式五格底栏。横屏平板仍使用左侧导航。',
-          ),
+          title: const Text('悬浮 dock 栏'),
+          subtitle: const Text('底栏悬浮在页面内容之上并半透明；关闭后恢复 B站 式五格底栏。横屏平板仍使用左侧导航。'),
         ),
         ListTile(
           key: const Key('open-android-permissions'),

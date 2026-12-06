@@ -1509,69 +1509,74 @@ class _SearchPageState extends State<SearchPage> {
       // 玻璃在那一块只能采到 Scaffold 底色，看起来就是一层遮罩。
       // 只保留顶部状态栏内边距；底部交给各结果列表自己预留，让 body 铺满整屏，
       // 玻璃底栏才能采到真实内容而不是 Scaffold 底色。
-      body: Builder(
-        builder: (BuildContext context) => Padding(
-          padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top),
-          child: LayoutBuilder(
-            builder: (BuildContext context, BoxConstraints constraints) {
-              if (AdaptiveLayout.usesWorkspace(MediaQuery.sizeOf(context))) {
-                return _buildWorkspaceSearch(keyboardVisible);
-              }
-              final double horizontalPadding =
-                  AdaptiveLayout.centeredHorizontalPadding(
-                    width: constraints.maxWidth,
-                    maxContentWidth: AdaptiveLayout.searchContentMaxWidth,
-                    compact: 4,
-                  );
-              // 底部不再留 12：外层 padding 会把整列内容连同上方的 Expanded
-              // 一起抬高，底栏下方就只剩 Scaffold 底色，玻璃采到的是纯色。
-              return Padding(
-                padding: EdgeInsets.fromLTRB(
-                  horizontalPadding,
-                  0,
-                  horizontalPadding,
-                  0,
-                ),
-                child: SizedBox(
-                  key: const Key('search-adaptive-content'),
-                  width: double.infinity,
-                  child: Column(
-                    children: <Widget>[
-                      _buildSearchHeader(),
-                      const Divider(height: 1),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
-                        child: Center(
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 480),
-                            child: SizedBox(
-                              width: double.infinity,
-                              child: _buildModeSelector(),
+      // body 铺满整屏：玻璃底栏采样的是它下方已绘制的像素，body 若在底栏上方
+      // 就结束，那一块只剩 Scaffold 的纯色，看起来就是一条暗带。
+      body: ColoredBox(
+        color: Theme.of(context).scaffoldBackgroundColor,
+        child: Builder(
+          builder: (BuildContext context) => Padding(
+            padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top),
+            child: LayoutBuilder(
+              builder: (BuildContext context, BoxConstraints constraints) {
+                if (AdaptiveLayout.usesWorkspace(MediaQuery.sizeOf(context))) {
+                  return _buildWorkspaceSearch(keyboardVisible);
+                }
+                final double horizontalPadding =
+                    AdaptiveLayout.centeredHorizontalPadding(
+                      width: constraints.maxWidth,
+                      maxContentWidth: AdaptiveLayout.searchContentMaxWidth,
+                      compact: 4,
+                    );
+                // 底部不再留 12：外层 padding 会把整列内容连同上方的 Expanded
+                // 一起抬高，底栏下方就只剩 Scaffold 底色，玻璃采到的是纯色。
+                return Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    horizontalPadding,
+                    0,
+                    horizontalPadding,
+                    0,
+                  ),
+                  child: SizedBox(
+                    key: const Key('search-adaptive-content'),
+                    width: double.infinity,
+                    child: Column(
+                      children: <Widget>[
+                        _buildSearchHeader(),
+                        const Divider(height: 1),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+                          child: Center(
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 480),
+                              child: SizedBox(
+                                width: double.infinity,
+                                child: _buildModeSelector(),
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                      if (!keyboardVisible)
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(8, 6, 8, 0),
-                          child: _buildSortAndFilterBar(),
-                        ),
-                      Expanded(
-                        child: Padding(
-                          padding: EdgeInsets.fromLTRB(
-                            8,
-                            0,
-                            8,
-                            FloatingBottomBarInset.of(context),
+                        if (!keyboardVisible)
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(8, 6, 8, 0),
+                            child: _buildSortAndFilterBar(),
                           ),
-                          child: _buildResultOverlay(),
+                        Expanded(
+                          child: Padding(
+                            padding: EdgeInsets.fromLTRB(
+                              8,
+                              0,
+                              8,
+                              FloatingBottomBarInset.of(context),
+                            ),
+                            child: _buildResultOverlay(),
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-              );
-            },
+                );
+              },
+            ),
           ),
         ),
       ),
