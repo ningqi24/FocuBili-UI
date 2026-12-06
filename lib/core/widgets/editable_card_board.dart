@@ -677,7 +677,9 @@ class _EditableCardBoardState extends State<EditableCardBoard>
             );
             // 分组是独立实体：先按分组顺序输出标题与卡片，未归属的排在最后。
             final children = <Widget>[];
-            String? previousSectionId;
+            // 用集合记录已输出的分组：卡片顺序里同组不一定连续，
+            // 只比较上一张会让同一标题重复出现并触发 duplicate key。
+            final Set<String> emittedSections = <String>{};
             for (final card in visible) {
               final DashboardSection? section = displayLayout.sectionOfCard(
                 card.id,
@@ -685,7 +687,7 @@ class _EditableCardBoardState extends State<EditableCardBoard>
               // 编辑态始终画出标题，否则停用或收起后就没有入口能改回来。
               // 非编辑态只在分组启用且可见时显示标题。
               if (section != null &&
-                  section.id != previousSectionId &&
+                  emittedSections.add(section.id) &&
                   (_editing || (section.enabled && !section.hidden))) {
                 children.add(
                   SizedBox(
@@ -703,7 +705,6 @@ class _EditableCardBoardState extends State<EditableCardBoard>
                   ),
                 );
               }
-              previousSectionId = section?.id;
               children.add(
                 SizedBox(
                   key: ValueKey('dashboard-card-${card.id}'),
