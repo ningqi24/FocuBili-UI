@@ -597,16 +597,46 @@ void main() {
       const Key('open-appearance-application-settings'),
     );
     // 柔和系（我们原有的）
-    expect(find.byKey(const Key('theme-color-option-fb7299')), findsOneWidget);
-    expect(find.byKey(const Key('theme-color-option-2b57c4')), findsOneWidget);
-    expect(find.byKey(const Key('theme-color-option-3e6e63')), findsOneWidget);
-    expect(find.byKey(const Key('theme-color-option-8c5a45')), findsOneWidget);
+    expect(
+      find.byKey(const Key('theme-color-option-fffb7299')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const Key('theme-color-option-ff2b57c4')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const Key('theme-color-option-ff3e6e63')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const Key('theme-color-option-ff8c5a45')),
+      findsOneWidget,
+    );
     // 上游鲜艳系（本轮补齐）
-    expect(find.byKey(const Key('theme-color-option-1677ff')), findsOneWidget);
-    expect(find.byKey(const Key('theme-color-option-c2188b')), findsOneWidget);
-    expect(find.byKey(const Key('theme-color-option-ff7043')), findsOneWidget);
-    expect(find.byKey(const Key('theme-color-option-a870')), findsOneWidget);
-    expect(find.byKey(const Key('theme-color-option-b8d4')), findsOneWidget);
-    expect(find.byKey(const Key('theme-color-option-7c4dff')), findsOneWidget);
+    expect(
+      find.byKey(const Key('theme-color-option-ff1677ff')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const Key('theme-color-option-ffc2188b')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const Key('theme-color-option-ffff7043')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const Key('theme-color-option-ff00a870')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const Key('theme-color-option-ff00b8d4')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const Key('theme-color-option-ff7c4dff')),
+      findsOneWidget,
+    );
   });
 }
