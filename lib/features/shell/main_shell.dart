@@ -513,6 +513,12 @@ class _MainShellState extends State<MainShell>
   }
 
   /// 创建一个页面层；过渡期间目标页从相邻方向滑入，搜索页不会被绘制。
+  /// 垂直过渡需要的位移距离；取整屏高度，让专注页从屏幕下方完整滑入。
+  double _verticalTransitionSpan(BuildContext context) {
+    final MediaQueryData media = MediaQuery.of(context);
+    return media.size.height;
+  }
+
   Widget _buildPageLayer(Widget page, int index, double width) {
     final int? transitionFrom = _transitionFrom;
     final int? transitionTo = _transitionTo;
@@ -523,6 +529,11 @@ class _MainShellState extends State<MainShell>
     final double progress = Curves.easeOutCubic.transform(
       _navigationController.value,
     );
+    // 进入专注页时改为垂直方向的"下拉进入"观感：专注页从下方滑入，
+    // 首页同时向下退出，营造从首页下滑进入专注页的连续位移。
+    final bool vertical =
+        transitioning &&
+        (transitionTo == _focusPageIndex || transitionFrom == _focusPageIndex);
     final double direction = transitioning && transitionTo > transitionFrom
         ? 1
         : -1;
@@ -531,6 +542,21 @@ class _MainShellState extends State<MainShell>
         : index == transitionTo
         ? (1 - progress) * direction * width
         : -progress * direction * width;
+    // 垂直动画的位移量取整个高度；用页面尺寸在布局阶段无法取得，
+    // 这里用 width 的同量级近似会让下滑距离偏短，所以垂直方向单独按比例放大。
+    final double verticalSpan = _verticalTransitionSpan(context);
+    final Offset offset = !transitioning
+        ? Offset.zero
+        : vertical
+        ? Offset(
+            0,
+            index == transitionTo
+                // 目标页（专注页）从下方滑入到原位。
+                ? (1 - progress) * verticalSpan
+                // 退出的首页向下、轻微移动，形成"跟着手指往下走"的连续感。
+                : progress * verticalSpan * 0.35,
+          )
+        : Offset(translation, 0);
     return Positioned.fill(
       child: Offstage(
         offstage: !isVisible,
@@ -538,10 +564,7 @@ class _MainShellState extends State<MainShell>
           excluding: index != (_transitionTo ?? _currentIndex),
           child: TickerMode(
             enabled: isVisible,
-            child: Transform.translate(
-              offset: Offset(translation, 0),
-              child: page,
-            ),
+            child: Transform.translate(offset: offset, child: page),
           ),
         ),
       ),

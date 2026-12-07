@@ -37,76 +37,94 @@ extension _FocusDashboardHomeLayout on _FocusDashboardState {
               maxContentWidth: AdaptiveLayout.homeContentMaxWidth,
               compact: 24,
             );
-        return Padding(
-          key: const Key('focus-home-hero'),
-          padding: EdgeInsets.fromLTRB(
-            horizontalPadding,
-            16,
-            horizontalPadding,
-            12 + FloatingBottomBarInset.of(context),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              Row(
-                children: <Widget>[
-                  Expanded(
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      key: const Key('home-open-about'),
-                      onTap: () =>
-                          Navigator.of(context).pushNamed(AppRoutes.about),
-                      child: Text(
-                        'FocuBili-UI',
-                        style: theme.textTheme.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.w800,
-                          color: textColor,
+        // 首页整体套一层垂直拖动手势：向下拖动达到阈值即进入专注页。
+        // 用 onVerticalDragEnd 判定，避免与内部按钮的点击冲突。
+        return GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onVerticalDragEnd: (DragEndDetails details) {
+            final double velocity = details.primaryVelocity ?? 0;
+            final double dragged = _homeDragExtent;
+            _homeDragExtent = 0;
+            // 快速下滑或累计下拉足够距离都触发，和常见"下拉进入"手感一致。
+            if (velocity > 300 || dragged > 72) {
+              widget.onOpenFocus?.call();
+            }
+          },
+          onVerticalDragUpdate: (DragUpdateDetails details) {
+            _homeDragExtent += details.delta.dy;
+          },
+          onVerticalDragCancel: () => _homeDragExtent = 0,
+          child: Padding(
+            key: const Key('focus-home-hero'),
+            padding: EdgeInsets.fromLTRB(
+              horizontalPadding,
+              16,
+              horizontalPadding,
+              12 + FloatingBottomBarInset.of(context),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        key: const Key('home-open-about'),
+                        onTap: () =>
+                            Navigator.of(context).pushNamed(AppRoutes.about),
+                        child: Text(
+                          'FocuBili-UI',
+                          style: theme.textTheme.headlineSmall?.copyWith(
+                            fontWeight: FontWeight.w800,
+                            color: textColor,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  _buildSubscriptionButton(),
-                  IconButton(
-                    key: const Key('home-profile-button'),
-                    // 我的按钮函数切换到个人中心页面。
-                    onPressed: widget.onOpenProfile,
-                    tooltip: '我的',
-                    style: IconButton.styleFrom(
-                      backgroundColor: actionColor,
-                      foregroundColor: actionTextColor,
-                      fixedSize: const Size.square(46),
-                      padding: EdgeInsets.zero,
-                      shape: const CircleBorder(),
+                    _buildSubscriptionButton(),
+                    IconButton(
+                      key: const Key('home-profile-button'),
+                      // 我的按钮函数切换到个人中心页面。
+                      onPressed: widget.onOpenProfile,
+                      tooltip: '我的',
+                      style: IconButton.styleFrom(
+                        backgroundColor: actionColor,
+                        foregroundColor: actionTextColor,
+                        fixedSize: const Size.square(46),
+                        padding: EdgeInsets.zero,
+                        shape: const CircleBorder(),
+                      ),
+                      icon: _buildProfileIcon(actionTextColor),
                     ),
-                    icon: _buildProfileIcon(actionTextColor),
+                  ],
+                ),
+                const Spacer(),
+                Text(
+                  _homeGreeting(),
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: textColor,
                   ),
-                ],
-              ),
-              const Spacer(),
-              Text(
-                _homeGreeting(),
-                style: theme.textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: textColor,
                 ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                _homeTodayMeta(),
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
+                const SizedBox(height: 6),
+                Text(
+                  _homeTodayMeta(),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
                 ),
-              ),
-              // 订阅引导位于日期下方，首次使用提示不再占据标题区域。
-              Align(
-                alignment: Alignment.centerLeft,
-                child: _buildSubscriptionIntroduction(),
-              ),
-              const Spacer(),
-              _buildHomePrimaryActions(context),
-              // 保留旧入口文字节点，实际入口由上方动作行承担。
-              const SizedBox.shrink(child: Text('打开视频')),
-            ],
+                // 订阅引导位于日期下方，首次使用提示不再占据标题区域。
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: _buildSubscriptionIntroduction(),
+                ),
+                const Spacer(),
+                _buildHomePrimaryActions(context),
+                // 保留旧入口文字节点，实际入口由上方动作行承担。
+                const SizedBox.shrink(child: Text('打开视频')),
+              ],
+            ),
           ),
         );
       },

@@ -84,6 +84,9 @@ class _FocusDashboardState extends State<FocusDashboard> {
   final TextEditingController _goalController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
 
+  /// 首页下拉手势累计的向下位移，用于判断是否达到进入专注页的阈值。
+  double _homeDragExtent = 0;
+
   /// 专注任务卡片的定位键，供目标卡按钮一步滚动直达。
   final GlobalKey _focusSessionCardKey = GlobalKey(
     debugLabel: 'focus-session-card',
