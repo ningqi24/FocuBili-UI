@@ -363,9 +363,22 @@ class DashboardLayout {
     final section = sections.firstWhere((item) => item.id == id);
     final int anchor = next.indexWhere((item) => item.id == target);
     next.insert(anchor + (after ? 1 : 0), section);
-    // 只调整分组顺序：卡片留在原相对位置，避免整块内容被搬走。
+    // 渲染顺序由 order 决定，必须同时重排：把该分组的卡片聚成连续块，
+    // 按 sections 的新顺序拼接，未归属分组的卡片附在最后。
+    final moved = <String>[];
+    final placed = <String>{};
+    for (final item in next) {
+      for (final cardId in order) {
+        if (cardSection[cardId] == item.id && placed.add(cardId)) {
+          moved.add(cardId);
+        }
+      }
+    }
+    for (final cardId in order) {
+      if (!placed.contains(cardId)) moved.add(cardId);
+    }
     return DashboardLayout(
-      order: order,
+      order: moved,
       hidden: hidden,
       sections: next,
       cardSection: cardSection,

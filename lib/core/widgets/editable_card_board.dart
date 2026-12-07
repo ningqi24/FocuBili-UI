@@ -334,6 +334,25 @@ class _EditableCardBoardState extends State<EditableCardBoard>
     );
   }
 
+  /// 当前分组在布局里的序号；不存在时返回 -1。
+  int _sectionIndex(DashboardSection section) {
+    final ids = <String>[for (final item in _layout.sections) item.id];
+    return ids.indexOf(section.id);
+  }
+
+  /// 把分组上移或下移一位；到边界时不动。
+  Future<void> _moveSectionStep(DashboardSection section, int step) async {
+    await _commit((layout) {
+      final ids = <String>[for (final s in layout.sections) s.id];
+      final int index = ids.indexOf(section.id);
+      final int targetIndex = index + step;
+      if (index < 0 || targetIndex < 0 || targetIndex >= ids.length) {
+        return layout;
+      }
+      return layout.moveSection(section.id, ids[targetIndex], after: step > 0);
+    });
+  }
+
   /// 点击即排入隐藏写入，成功保存后仍保留散片动画的原始占位。
   Future<bool> _hide(String id) {
     final cards = _cards;
@@ -701,6 +720,16 @@ class _EditableCardBoardState extends State<EditableCardBoard>
                           unawaited(_toggleSectionEnabled(section)),
                       onToggleHidden: () =>
                           unawaited(_toggleSectionHidden(section)),
+                      // 首位不能再上移，末位不能再下移。
+                      onMoveUp: _sectionIndex(section) > 0
+                          ? () => unawaited(_moveSectionStep(section, -1))
+                          : null,
+                      onMoveDown:
+                          _sectionIndex(section) >= 0 &&
+                              _sectionIndex(section) <
+                                  displayLayout.sections.length - 1
+                          ? () => unawaited(_moveSectionStep(section, 1))
+                          : null,
                     ),
                   ),
                 );
@@ -806,6 +835,8 @@ class _BoardSectionLabel extends StatelessWidget {
     this.onRename,
     this.onToggleEnabled,
     this.onToggleHidden,
+    this.onMoveUp,
+    this.onMoveDown,
   });
 
   final DashboardSection section;
@@ -813,6 +844,10 @@ class _BoardSectionLabel extends StatelessWidget {
   final VoidCallback? onRename;
   final VoidCallback? onToggleEnabled;
   final VoidCallback? onToggleHidden;
+
+  /// 把整个分组上移/下移一位；为空表示已到边界或不可移动。
+  final VoidCallback? onMoveUp;
+  final VoidCallback? onMoveDown;
 
   /// 构建标题行；非编辑态只显示文字，保持原有视觉。
   @override
@@ -850,6 +885,22 @@ class _BoardSectionLabel extends StatelessWidget {
                 child: title,
               ),
             ),
+          ),
+          IconButton(
+            key: ValueKey('dashboard-section-up-${section.id}'),
+            tooltip: '上移分组',
+            visualDensity: VisualDensity.compact,
+            iconSize: 16,
+            onPressed: onMoveUp,
+            icon: const Icon(Icons.keyboard_arrow_up_rounded),
+          ),
+          IconButton(
+            key: ValueKey('dashboard-section-down-${section.id}'),
+            tooltip: '下移分组',
+            visualDensity: VisualDensity.compact,
+            iconSize: 16,
+            onPressed: onMoveDown,
+            icon: const Icon(Icons.keyboard_arrow_down_rounded),
           ),
           IconButton(
             key: ValueKey('dashboard-section-enabled-${section.id}'),

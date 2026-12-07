@@ -82,15 +82,6 @@ void main() {
     expect(visible, contains('c'));
   });
 
-  test('整组移动只改分组顺序，不重排卡片位置', () {
-    final base = DashboardLayout(order: const <String>[]).reconcile(cards);
-    final moved = base.moveSection('内容与系统', '学习资产');
-    // 分组顺序变化，标题按新顺序出现。
-    expect(moved.sections.map((s) => s.id).toList(), <String>['内容与系统', '学习资产']);
-    // 卡片顺序保持原样：分组只影响标题位置，不搬动内容。
-    expect(moved.order, base.order);
-  });
-
   test('重新归属卡片（跨组移动确认后）', () {
     final base = DashboardLayout(order: const <String>[]).reconcile(cards);
     final reassigned = base.reassign('a', '内容与系统');
@@ -145,5 +136,21 @@ void main() {
     );
     final unfolded = folded.setSectionHidden('学习资产', false);
     expect(unfolded.visibleCardsInOrder(cards).map((c) => c.id), contains('a'));
+  });
+
+  test('整组移动同时重排卡片顺序', () {
+    final base = DashboardLayout(order: const <String>[]).reconcile(cards);
+    // 初始：a,b(学习资产) 然后 c(内容与系统) 然后 d
+    final ids = base.order;
+    expect(ids.indexOf('a'), lessThan(ids.indexOf('c')));
+    final moved = base.moveSection('内容与系统', '学习资产');
+    // 分组顺序反转
+    expect(moved.sections.map((s) => s.id).toList(), <String>['内容与系统', '学习资产']);
+    // 卡片顺序也跟着变：c 现在排在 a 之前
+    expect(moved.order.indexOf('c'), lessThan(moved.order.indexOf('a')));
+    // 同组卡片仍然连续
+    expect(moved.order.indexOf('b'), moved.order.indexOf('a') + 1);
+    // 未归属分组的 d 仍在最后
+    expect(moved.order.last, 'd');
   });
 }
