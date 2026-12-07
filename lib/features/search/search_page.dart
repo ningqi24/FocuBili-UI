@@ -1565,13 +1565,11 @@ class _SearchPageState extends State<SearchPage> {
                             child: _buildSortAndFilterBar(),
                           ),
                         Expanded(
+                          // 底部留白交给各结果列表自己在滚动容器内部预留。
+                          // 这里若再包一层 inset，结果区整体上移一个 dock 高度，
+                          // 玻璃在那一块只能采到纯色，正好形成等高的暗带。
                           child: Padding(
-                            padding: EdgeInsets.fromLTRB(
-                              8,
-                              0,
-                              8,
-                              FloatingBottomBarInset.of(context),
-                            ),
+                            padding: const EdgeInsets.fromLTRB(8, 0, 8, 0),
                             child: _buildResultOverlay(),
                           ),
                         ),
