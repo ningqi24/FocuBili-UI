@@ -576,4 +576,37 @@ void main() {
     );
     expect(find.text('没有匹配的设置项目'), findsOneWidget);
   });
+
+  /// 合并后两套配色都要能选：柔和系保留，上游鲜艳系补齐。
+  testWidgets('主题颜色同时提供柔和系与上游鲜艳系', (WidgetTester tester) async {
+    final SharedPreferences preferences = await SharedPreferences.getInstance();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: PersonalizationSettingsPage(
+          appPlatform: AppPlatform.android,
+          focusPreferencesService: FocusPreferencesService(
+            preferencesLoader: () async => preferences,
+          ),
+          focusNotificationService: FocusNotificationService(channel: channel),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await _openSettingsLevel(
+      tester,
+      const Key('open-appearance-application-settings'),
+    );
+    // 柔和系（我们原有的）
+    expect(find.byKey(const Key('theme-color-option-fb7299')), findsOneWidget);
+    expect(find.byKey(const Key('theme-color-option-2b57c4')), findsOneWidget);
+    expect(find.byKey(const Key('theme-color-option-3e6e63')), findsOneWidget);
+    expect(find.byKey(const Key('theme-color-option-8c5a45')), findsOneWidget);
+    // 上游鲜艳系（本轮补齐）
+    expect(find.byKey(const Key('theme-color-option-1677ff')), findsOneWidget);
+    expect(find.byKey(const Key('theme-color-option-c2188b')), findsOneWidget);
+    expect(find.byKey(const Key('theme-color-option-ff7043')), findsOneWidget);
+    expect(find.byKey(const Key('theme-color-option-a870')), findsOneWidget);
+    expect(find.byKey(const Key('theme-color-option-b8d4')), findsOneWidget);
+    expect(find.byKey(const Key('theme-color-option-7c4dff')), findsOneWidget);
+  });
 }

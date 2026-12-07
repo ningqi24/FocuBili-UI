@@ -28,6 +28,7 @@ import 'video_tag_setting.dart';
 
 /// 可选择的主题强调色预设，供设置页以色块形式展示。
 const List<(String, int)> _themeColorOptions = <(String, int)>[
+  // 我们原有的柔和配色。
   ('B站粉', defaultThemeSeedColorValue),
   ('静谧蓝', 0xFF2B57C4),
   ('松绿', 0xFF3E6E63),
@@ -35,6 +36,13 @@ const List<(String, int)> _themeColorOptions = <(String, int)>[
   ('暮紫', 0xFF6A5E96),
   ('石墨', 0xFF47474E),
   ('国庆红', AppTheme.nationalDayRedValue),
+  // 补齐上游提供、我们缺的鲜艳配色。
+  ('焦点蓝', 0xFF1677FF),
+  ('玫红', 0xFFC2188B),
+  ('珊瑚橙', 0xFFFF7043),
+  ('翠绿', 0xFF00A870),
+  ('湖蓝', 0xFF00B8D4),
+  ('薰衣草紫', 0xFF7C4DFF),
 ];
 
 /// 标识个性化设置当前显示首页还是某个二级分类页面。
