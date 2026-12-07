@@ -1505,6 +1505,10 @@ class _SearchPageState extends State<SearchPage> {
     final bool keyboardVisible = MediaQuery.viewInsetsOf(context).bottom > 0;
     return Scaffold(
       resizeToAvoidBottomInset: true,
+      // 搜索页没有 AppBar，Scaffold 的 body 边界与其它页不同，自己再铺一层
+      // 不透明底色时，底栏下方会和 body 内的内容产生色差。让背景透明，
+      // 整块底色统一由下面的 ColoredBox 负责，边界就消失了。
+      backgroundColor: Colors.transparent,
       // 底部不额外留出安全区内边距：否则内容到不了底栏区域，
       // 玻璃在那一块只能采到 Scaffold 底色，看起来就是一层遮罩。
       // 只保留顶部状态栏内边距；底部交给各结果列表自己预留，让 body 铺满整屏，

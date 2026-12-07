@@ -449,7 +449,10 @@ class _MainShellState extends State<MainShell>
         unselectedLabelColor: colors.onSurfaceVariant,
         indicatorColor: colors.primary.withValues(alpha: 0.16),
         horizontalPadding: 16,
-        verticalPadding: 12,
+        // 内边距设为 0：这个 padding 会把玻璃盒撑到胶囊之外，而 minimal 档的
+        // BackdropFilter 在 Android 上按整个盒子采样，多出来的那圈就是遮罩。
+        // 视觉上的四周留白改由外层 Positioned 控制。
+        verticalPadding: 0,
         barHeight: 58,
         // 保持 minimal 档：形状严格限制在胶囊内，观感最克制。
         quality: GlassQuality.minimal,
@@ -581,8 +584,9 @@ class _MainShellState extends State<MainShell>
               if (_liquidGlassBottomBar) {
                 // 页面铺满整屏，玻璃底栏才能真正悬浮在内容之上并折射内容；
                 // 各页面通过作用域预留底栏高度，避免最后一项被遮挡。
+                // 玻璃盒现在只有胶囊本身（58）加底部 12 的留白。
                 final double barInset =
-                    58 + 12 * 2 + MediaQuery.paddingOf(context).bottom;
+                    58 + 12 + MediaQuery.paddingOf(context).bottom;
                 return Stack(
                   children: <Widget>[
                     Positioned.fill(
@@ -595,7 +599,12 @@ class _MainShellState extends State<MainShell>
                       left: 0,
                       right: 0,
                       bottom: 0,
-                      child: _buildLiquidGlassBar(),
+                      // 四周留白放在玻璃外面：玻璃盒与胶囊严格同尺寸，
+                      // BackdropFilter 才不会把多出来的区域也一起采样。
+                      child: Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: _buildLiquidGlassBar(),
+                      ),
                     ),
                   ],
                 );
