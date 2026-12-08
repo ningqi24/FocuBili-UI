@@ -37,21 +37,23 @@ extension _FocusDashboardHomeLayout on _FocusDashboardState {
               maxContentWidth: AdaptiveLayout.homeContentMaxWidth,
               compact: 24,
             );
-        // 首页整体套一层垂直拖动手势：向下拖动达到阈值即进入专注页。
+        // 首页整体套一层垂直拖动手势：向上拖动达到阈值即进入专注页。
         // 用 onVerticalDragEnd 判定，避免与内部按钮的点击冲突。
         return GestureDetector(
           behavior: HitTestBehavior.opaque,
           onVerticalDragEnd: (DragEndDetails details) {
+            // primaryVelocity 为负表示手指向上滑。
             final double velocity = details.primaryVelocity ?? 0;
             final double dragged = _homeDragExtent;
             _homeDragExtent = 0;
-            // 快速下滑或累计下拉足够距离都触发，和常见"下拉进入"手感一致。
-            if (velocity > 300 || dragged > 72) {
+            // 上滑进入专注页：专注页从屏幕底部升上来，和手指方向一致。
+            if (velocity < -300 || dragged > 72) {
               widget.onOpenFocus?.call();
             }
           },
           onVerticalDragUpdate: (DragUpdateDetails details) {
-            _homeDragExtent += details.delta.dy;
+            // 向上拖动 delta.dy 为负，取反后累计"上拉距离"。
+            _homeDragExtent += -details.delta.dy;
           },
           onVerticalDragCancel: () => _homeDragExtent = 0,
           child: Padding(

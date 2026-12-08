@@ -526,11 +526,13 @@ class _MainShellState extends State<MainShell>
     final bool isVisible = transitioning
         ? index == transitionFrom || index == transitionTo
         : index == _currentIndex;
-    // 进入专注页时改为垂直方向的"下拉进入"观感：专注页从下方滑入，
-    // 首页同时向下退出，营造从首页下滑进入专注页的连续位移。
+    // 只有「首页 <-> 专注」这一对使用垂直抽屉动画，专注页从屏幕底部进出。
+    // 其它页面之间（含清单页 -> 专注页）保持原有水平切换：否则非首页的页面
+    // 会被套用只上移 18% 的垂直位移，中途就被隐藏，看起来像卡一下再消失。
     final bool vertical =
         transitioning &&
-        (transitionTo == _focusPageIndex || transitionFrom == _focusPageIndex);
+        ((transitionFrom == 0 && transitionTo == _focusPageIndex) ||
+            (transitionFrom == _focusPageIndex && transitionTo == 0));
     // 垂直抽屉动画用缓入缓出：easeOutCubic 会在头 100ms 走完 85% 位移，
     // 剩下的时间只是在挪最后一点，视觉上就像"卡一下再消失"。
     final double progress =
