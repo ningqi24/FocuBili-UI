@@ -239,7 +239,8 @@ void main() {
     ).colorScheme.primary;
     expect(highlightedSpan.text, '星球');
     expect(highlightedSpan.style?.color, primaryColor);
-    expect(highlightedSpan.style?.fontWeight, FontWeight.w700);
+    // 关键词高亮跟随全站正文层级，与普通文字拉开一档即可。
+    expect(highlightedSpan.style?.fontWeight, FontWeight.w600);
 
     final Finder firstHistoryChip = find.byKey(
       const ValueKey<String>('search-history-$firstHistory'),
