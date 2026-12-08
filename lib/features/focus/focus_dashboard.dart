@@ -689,7 +689,7 @@ class _FocusDashboardState extends State<FocusDashboard> {
               padding: EdgeInsets.fromLTRB(18, 10, 18, 8),
               child: Text(
                 '最近记录',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
               ),
             ),
             if (recent.isEmpty)

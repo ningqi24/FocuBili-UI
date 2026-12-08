@@ -179,7 +179,7 @@ class _CacheManagementPageState extends State<CacheManagementPage> {
               status.storageKind == MediaCacheStorageKind.windowsPlaybackBuffer
                   ? formatMediaCacheBytes(status.usedBytes)
                   : '${formatMediaCacheBytes(status.usedBytes)} / ${formatMediaCacheBytes(status.capacityBytes)}',
-              style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w700),
+              style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 8),
             Text(
@@ -265,7 +265,7 @@ class _CacheManagementPageState extends State<CacheManagementPage> {
           children: <Widget>[
             const Text(
               '缓存与缓冲说明',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
             ),
             if (status?.bufferMessage != null)
               Text(

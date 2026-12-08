@@ -1757,7 +1757,7 @@ class _SearchPageState extends State<SearchPage> {
               text: suggestion.substring(0, highlightedLength),
               style: baseStyle.copyWith(
                 color: Theme.of(context).colorScheme.primary,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
               ),
             ),
           TextSpan(
@@ -1890,7 +1890,7 @@ class _SearchPageState extends State<SearchPage> {
                 '搜索历史',
                 style: Theme.of(
                   context,
-                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
               ),
               const Spacer(),
               TextButton.icon(
@@ -2064,7 +2064,7 @@ class _SearchPageState extends State<SearchPage> {
                 result.name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontWeight: FontWeight.w700),
+                style: const TextStyle(fontWeight: FontWeight.w600),
               ),
             ),
             const SizedBox(width: 6),

@@ -127,7 +127,7 @@ class _SourceButton extends StatelessWidget {
         foregroundColor: colors.onSurface,
         backgroundColor: colors.surfaceContainerHighest,
         side: BorderSide.none,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
       ),
       onPressed: onPressed,
       child: Row(

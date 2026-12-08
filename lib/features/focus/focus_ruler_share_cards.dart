@@ -78,7 +78,7 @@ class _RulerCanvas extends StatelessWidget {
                       '专注刻度',
                       style: TextStyle(
                         fontSize: 11,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ],
@@ -687,7 +687,7 @@ class _DailyBars extends CustomPainter {
           color: color,
           fontSize: bold ? 8.4 : 7.5,
           fontFamily: fontFamily,
-          fontWeight: bold ? FontWeight.w700 : FontWeight.w400,
+          fontWeight: bold ? FontWeight.w600 : FontWeight.w400,
           fontFeatures: const [FontFeature.tabularFigures()],
         ),
       ),

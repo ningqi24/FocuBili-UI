@@ -351,7 +351,7 @@ class _VideoNoteDetailPageState extends State<VideoNoteDetailPage> {
     return Material(
       key: const Key('note-video-source-card'),
       color: colors.surfaceContainerHighest.withValues(alpha: 0.7),
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(22),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         // 视频来源卡点击函数打开对应视频、分P和笔记时间点。
@@ -378,7 +378,7 @@ class _VideoNoteDetailPageState extends State<VideoNoteDetailPage> {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                     const SizedBox(height: 5),

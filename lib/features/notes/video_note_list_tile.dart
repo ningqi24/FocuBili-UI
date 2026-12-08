@@ -62,7 +62,7 @@ class VideoNoteListTile extends StatelessWidget {
           TextSpan(
             text: body.substring(match.start, match.end),
             style: TextStyle(
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
               color: colors.primary,
             ),
           ),
@@ -116,7 +116,7 @@ class VideoNoteListTile extends StatelessWidget {
                     semanticsLabel: '视频时间点 $time',
                     style: theme.textTheme.labelLarge?.copyWith(
                       color: colors.primary,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
@@ -146,7 +146,7 @@ class VideoNoteListTile extends StatelessWidget {
       margin: EdgeInsets.zero,
       color: selectedHere ? colors.secondaryContainer : null,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(22),
         side: selectedHere
             ? BorderSide(color: colors.primary, width: 1.5)
             : BorderSide.none,
@@ -168,7 +168,7 @@ class VideoNoteListTile extends StatelessWidget {
                       child: Text(
                         note.title,
                         style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         ),
                         maxLines: 3,
                         overflow: TextOverflow.ellipsis,

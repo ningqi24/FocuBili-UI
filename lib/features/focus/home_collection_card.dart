@@ -1375,7 +1375,7 @@ class _HomeChoiceEditorState extends State<_HomeChoiceEditor> {
               : colors.surfaceContainerHigh,
           foregroundColor: foreground,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(22),
           ),
         ),
         onPressed: custom

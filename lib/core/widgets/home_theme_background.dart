@@ -23,6 +23,25 @@ class HomeThemeBackground extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: <Widget>[
+        // 极淡的竖向渐变：纯色背景会让卡片显得"贴"在平面上，
+        // 一点明度差就能让页面有前后关系。幅度刻意压到几乎察觉不到。
+        Positioned.fill(
+          child: ExcludeSemantics(
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: dark
+                        ? const <Color>[Color(0xFF16161B), Color(0xFF121216)]
+                        : const <Color>[Color(0xFFFCFCFA), Color(0xFFF4F4F0)],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
         if (decorated)
           Positioned.fill(
             child: ExcludeSemantics(

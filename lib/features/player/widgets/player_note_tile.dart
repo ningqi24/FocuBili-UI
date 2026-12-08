@@ -81,11 +81,11 @@ class PlayerNoteTile extends StatelessWidget {
   static const TextStyle stripTitleStyle = TextStyle(
     fontSize: 12,
     height: 1.25,
-    fontWeight: FontWeight.w700,
+    fontWeight: FontWeight.w600,
   );
   static const TextStyle listTitleStyle = TextStyle(
     fontSize: 12,
-    fontWeight: FontWeight.w700,
+    fontWeight: FontWeight.w600,
   );
 
   final String title;

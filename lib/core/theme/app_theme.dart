@@ -28,6 +28,31 @@ abstract final class AppTheme {
   static const Color _mutedDark = Color(0xFF9B9BA5);
   static const Color _inkDark = Color(0xFFEDEDF2);
 
+  /// 圆角令牌：卡片与面板统一使用大圆角，是当前视觉语言的主要识别点。
+  static const double radiusCard = 22;
+  static const double radiusPanel = 24;
+  static const double radiusControl = 14;
+
+  /// 卡片柔和双层投影：近层收边、远层散开，让卡片从背景上"浮"起来。
+  ///
+  /// 单层阴影在小圆角上容易显脏，双层叠加后边缘更自然；elevation 保持 0，
+  /// 层次全部由这里的模糊半径控制。
+  static List<BoxShadow> cardShadow(Brightness brightness) {
+    final bool isLight = brightness == Brightness.light;
+    return <BoxShadow>[
+      BoxShadow(
+        color: const Color(0xFF1A1A20).withValues(alpha: isLight ? 0.04 : 0.28),
+        blurRadius: 2,
+        offset: const Offset(0, 1),
+      ),
+      BoxShadow(
+        color: const Color(0xFF1A1A20).withValues(alpha: isLight ? 0.06 : 0.36),
+        blurRadius: 16,
+        offset: const Offset(0, 6),
+      ),
+    ];
+  }
+
   /// 低饱和语义色，只用于成功/警告/错误反馈，不参与装饰。
   static const Color successColor = Color(0xFF4F7A5F);
   static const Color warningColor = Color(0xFF8A6A33);
@@ -165,11 +190,13 @@ abstract final class AppTheme {
         }),
       ),
       cardTheme: CardThemeData(
-        elevation: 0,
+        // 用柔和投影代替 1px 描边：描边让卡片和背景贴在同一层，投影才有厚度。
+        // elevation 必须大于 0，Material 才会真正绘制 shadowColor。
+        elevation: 3,
         color: surface,
+        shadowColor: const Color(0xFF1A1A20).withValues(alpha: 0.16),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: BorderSide(color: rule),
+          borderRadius: BorderRadius.circular(radiusCard),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
@@ -181,23 +208,23 @@ abstract final class AppTheme {
           vertical: 12,
         ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(radiusControl),
           borderSide: BorderSide.none,
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(radiusControl),
           borderSide: BorderSide.none,
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(radiusControl),
           borderSide: BorderSide(color: colors.primary, width: 2),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(radiusControl),
           borderSide: BorderSide(color: colors.error),
         ),
         focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(radiusControl),
           borderSide: BorderSide(color: colors.error, width: 2),
         ),
       ),
@@ -207,7 +234,7 @@ abstract final class AppTheme {
           elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 20),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(radiusControl),
           ),
           textStyle: const TextStyle(
             fontSize: 14,
@@ -222,7 +249,7 @@ abstract final class AppTheme {
           elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 20),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(radiusControl),
           ),
           textStyle: const TextStyle(
             fontSize: 14,
@@ -237,7 +264,7 @@ abstract final class AppTheme {
           padding: const EdgeInsets.symmetric(horizontal: 20),
           side: BorderSide(color: rule),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(radiusControl),
           ),
           textStyle: const TextStyle(
             fontSize: 14,
@@ -251,7 +278,7 @@ abstract final class AppTheme {
           minimumSize: const Size(0, 44),
           padding: const EdgeInsets.symmetric(horizontal: 16),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(radiusControl),
           ),
           textStyle: const TextStyle(
             fontSize: 14,
@@ -266,13 +293,15 @@ abstract final class AppTheme {
         backgroundColor: sunken,
         selectedColor: colors.primaryContainer,
         side: BorderSide(color: rule),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         labelStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
       ),
       dialogTheme: DialogThemeData(
         elevation: 0,
         backgroundColor: surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(radiusPanel),
+        ),
       ),
       bottomSheetTheme: BottomSheetThemeData(
         elevation: 0,

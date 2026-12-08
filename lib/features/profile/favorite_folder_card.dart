@@ -43,7 +43,7 @@ class FavoriteFolderCard extends StatelessWidget {
       final width = ((constraints.maxWidth - 24) * .30).clamp(72.0, 112.0);
       final largeText = MediaQuery.textScalerOf(context).scale(14) > 18;
       return Card(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: available ? onTap : null,
@@ -94,7 +94,7 @@ class FavoriteFolderCard extends StatelessWidget {
                           title,
                           maxLines: largeText ? 3 : 2,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontWeight: FontWeight.w700),
+                          style: const TextStyle(fontWeight: FontWeight.w600),
                         ),
                       ),
                       const SizedBox(height: 6),

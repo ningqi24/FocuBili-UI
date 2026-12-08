@@ -248,7 +248,7 @@ extension _PlayerDetailsView on _PlayerPageState {
                 '选择投币数量',
                 style: Theme.of(
                   sheetContext,
-                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 8),
               ListTile(
@@ -343,7 +343,7 @@ extension _PlayerDetailsView on _PlayerPageState {
                           child: Text(
                             '选择收藏夹',
                             style: Theme.of(sheetContext).textTheme.titleMedium
-                                ?.copyWith(fontWeight: FontWeight.w700),
+                                ?.copyWith(fontWeight: FontWeight.w600),
                           ),
                         ),
                         TextButton.icon(

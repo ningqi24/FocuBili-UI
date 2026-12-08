@@ -420,7 +420,7 @@ class _UserProfilePageState extends State<UserProfilePage>
                 '共${_totalCount > 0 ? _totalCount : _items.length}投稿',
                 style: Theme.of(
                   context,
-                ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
               ),
               const Spacer(),
               PopupMenuButton<CreatorVideoOrder>(
@@ -482,7 +482,7 @@ class _UserProfilePageState extends State<UserProfilePage>
                   ),
                   isDense: true,
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(22),
                   ),
                 ),
               ),
@@ -772,7 +772,7 @@ class _UserProfilePageState extends State<UserProfilePage>
       children: <Widget>[
         Text(
           value,
-          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
         ),
         const SizedBox(height: 2),
         Text(label, style: Theme.of(context).textTheme.bodySmall),
@@ -1357,7 +1357,7 @@ class _UserProfilePageState extends State<UserProfilePage>
                     item.title,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontWeight: FontWeight.w700),
+                    style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
                   if (item.summary.isNotEmpty) ...<Widget>[
                     const SizedBox(height: 6),
@@ -1434,7 +1434,7 @@ class _UserProfilePageState extends State<UserProfilePage>
                 item.title,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontWeight: FontWeight.w700),
+                style: const TextStyle(fontWeight: FontWeight.w600),
               ),
             ),
           ],

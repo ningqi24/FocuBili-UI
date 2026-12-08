@@ -736,7 +736,7 @@ class _OfflineVideosPageState extends State<OfflineVideosPage> {
                       download.title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontWeight: FontWeight.w700),
+                      style: const TextStyle(fontWeight: FontWeight.w600),
                     ),
                     const SizedBox(height: 6),
                     Text(

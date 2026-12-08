@@ -151,7 +151,7 @@ class InteractiveVideoChoiceOverlay extends StatelessWidget {
                   color: Colors.white,
                   fontSize: 16,
                   height: 1.2,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),

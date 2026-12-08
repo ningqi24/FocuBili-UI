@@ -358,7 +358,7 @@ extension _PlayerCollectionView on _PlayerPageState {
                           '合集 · ${collection.title}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontWeight: FontWeight.w700),
+                          style: const TextStyle(fontWeight: FontWeight.w600),
                         ),
                       ),
                       Text(
@@ -467,7 +467,7 @@ extension _PlayerCollectionView on _PlayerPageState {
               ),
               title: Text(
                 author.name,
-                style: const TextStyle(fontWeight: FontWeight.w700),
+                style: const TextStyle(fontWeight: FontWeight.w600),
               ),
               subtitle: Text(
                 author.role.isNotEmpty

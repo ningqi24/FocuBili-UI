@@ -229,7 +229,7 @@ class _AppFavoriteDetailPageState extends State<AppFavoriteDetailPage> {
                         ),
                   isDense: true,
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(22),
                   ),
                 ),
               ),

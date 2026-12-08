@@ -384,7 +384,7 @@ class _MainShellState extends State<MainShell>
         color: colors.primary,
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(22),
           // 选中时用一圈内描边提示当前就在专注页，不新增颜色。
           side: selected
               ? BorderSide(color: colors.onPrimary, width: 2)
@@ -392,7 +392,7 @@ class _MainShellState extends State<MainShell>
         ),
         child: InkWell(
           key: const Key('bottom-bar-focus'),
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(22),
           onTap: _openFocus,
           child: SizedBox(
             width: 52,

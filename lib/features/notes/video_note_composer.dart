@@ -323,7 +323,7 @@ class VideoNoteComposer extends StatelessWidget {
                   formatVideoNotePosition(position),
                   key: const Key('note-position-label'),
                   style: textTheme.labelSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),

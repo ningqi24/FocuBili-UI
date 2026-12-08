@@ -348,7 +348,7 @@ class _WatchHistoryPageState extends State<WatchHistoryPage> {
           hintText: '搜索标题、UP 主、分P或 BV 号',
           prefixIcon: const Icon(Icons.search_rounded),
           isDense: true,
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(22)),
         ),
       ),
     );
@@ -490,7 +490,7 @@ class _WatchHistoryPageState extends State<WatchHistoryPage> {
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
-                                fontWeight: FontWeight.w700,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                             const SizedBox(height: 6),

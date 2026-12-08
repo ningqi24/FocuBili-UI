@@ -320,7 +320,7 @@ class AppFavoriteReorderState extends State<AppFavoriteReorder> {
                       decoration: BoxDecoration(
                         color: scheme.primary.withValues(alpha: .08),
                         border: Border.all(color: scheme.primary, width: 2),
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(22),
                       ),
                     ),
                   ),

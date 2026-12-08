@@ -118,7 +118,7 @@ class _AboutPageState extends State<AboutPage> {
           '本次更新',
           style: Theme.of(
             context,
-          ).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
+          ).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600),
         ),
         const SizedBox(height: 6),
         ...result.releaseHighlights.map(
@@ -279,7 +279,7 @@ class _AboutPageState extends State<AboutPage> {
                           child: Text(
                             '检查更新',
                             style: Theme.of(context).textTheme.titleMedium
-                                ?.copyWith(fontWeight: FontWeight.w700),
+                                ?.copyWith(fontWeight: FontWeight.w600),
                           ),
                         ),
                         if (update != null)

@@ -143,7 +143,7 @@ class _VideoNoteSharePreviewDialogState
                         '笔记分享预览',
                         style: theme.textTheme.titleLarge?.copyWith(
                           fontSize: 20,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
@@ -390,7 +390,7 @@ class VideoNoteShareCard extends StatelessWidget {
                   padding: const EdgeInsets.all(15),
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.09),
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(22),
                     border: Border.all(color: Colors.white12),
                   ),
                   child: Column(
@@ -407,7 +407,7 @@ class VideoNoteShareCard extends StatelessWidget {
                           color: Colors.white,
                           fontSize: 16,
                           height: 1.35,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                       if (note.partTitle.isNotEmpty) ...<Widget>[
@@ -531,7 +531,7 @@ class _PaperNoteShareCard extends StatelessWidget {
                       style: const TextStyle(
                         color: blue,
                         fontSize: 20,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                         letterSpacing: -.65,
                       ),
                     ),
@@ -799,7 +799,7 @@ class _NoteShareBrand extends StatelessWidget {
           style: TextStyle(
             color: Colors.white54,
             fontSize: 10,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w600,
             letterSpacing: 1,
           ),
         ),

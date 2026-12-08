@@ -352,7 +352,7 @@ class FocusStatisticsShareCard extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.08),
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(22),
               border: Border.all(color: Colors.white12),
             ),
             child: Column(
@@ -364,7 +364,7 @@ class FocusStatisticsShareCard extends StatelessWidget {
                       : '专注趋势',
                   style: const TextStyle(
                     color: Colors.white70,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -479,7 +479,7 @@ class _ShareBrandHeader extends StatelessWidget {
           style: const TextStyle(
             color: Colors.white54,
             fontSize: 9,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w600,
             letterSpacing: 1.1,
           ),
         ),

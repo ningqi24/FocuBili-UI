@@ -361,7 +361,7 @@ class _OfflinePartPickerState extends State<_OfflinePartPicker> {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: theme.textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),

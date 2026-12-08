@@ -164,7 +164,7 @@ class VideoChapterStrip extends StatelessWidget {
                             fontSize: labelSize,
                             height: 1.2,
                             fontWeight: index == activeIndex
-                                ? FontWeight.w700
+                                ? FontWeight.w600
                                 : FontWeight.w500,
                           ),
                         ),

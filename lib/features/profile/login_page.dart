@@ -584,7 +584,7 @@ class _OfficialQrLoginPageState extends State<_OfficialQrLoginPage> {
                       child: DecoratedBox(
                         decoration: BoxDecoration(
                           color: Colors.white,
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(22),
                         ),
                         child: Padding(
                           padding: const EdgeInsets.all(12),

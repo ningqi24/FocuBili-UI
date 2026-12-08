@@ -57,7 +57,7 @@ class PlaybackCompletionOverlay extends StatelessWidget {
         color: Colors.black.withValues(alpha: 0.84),
         shadowColor: Colors.black54,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(22),
           side: const BorderSide(color: Colors.white12),
         ),
         clipBehavior: Clip.antiAlias,

@@ -418,7 +418,7 @@ class _FavoriteVideosPageState extends State<FavoriteVideosPage> {
           hintText: '搜索视频标题、UP 主或 BV 号',
           prefixIcon: const Icon(Icons.search_rounded),
           isDense: true,
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(22)),
         ),
       ),
     );
@@ -469,7 +469,7 @@ class _FavoriteVideosPageState extends State<FavoriteVideosPage> {
                             video.title,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontWeight: FontWeight.w700),
+                            style: const TextStyle(fontWeight: FontWeight.w600),
                           ),
                           const SizedBox(height: 6),
                           Text(

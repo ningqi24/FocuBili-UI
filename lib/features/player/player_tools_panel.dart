@@ -383,7 +383,7 @@ class _PlayerToolsPanelState extends State<_PlayerToolsPanel> {
           surfaceTintColor: Colors.transparent,
           elevation: 8,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(22),
           ),
           clipBehavior: Clip.antiAlias,
           child: FocusTraversalGroup(
@@ -407,7 +407,7 @@ class _PlayerToolsPanelState extends State<_PlayerToolsPanel> {
                           child: Text(
                             '播放器功能',
                             style: theme.textTheme.titleLarge?.copyWith(
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),
@@ -484,7 +484,7 @@ class _PlayerToolsPanelState extends State<_PlayerToolsPanel> {
                           child: Text(
                             group.label,
                             style: theme.textTheme.labelLarge?.copyWith(
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                               color: colors.onSurfaceVariant,
                             ),
                           ),
@@ -533,7 +533,7 @@ class _PlayerToolRow extends StatelessWidget {
       item.title,
       style: theme.textTheme.bodyMedium?.copyWith(
         color: foreground,
-        fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+        fontWeight: active ? FontWeight.w600 : FontWeight.w500,
       ),
     );
     final status = detail == null

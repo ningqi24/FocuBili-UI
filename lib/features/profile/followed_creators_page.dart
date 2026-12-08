@@ -222,7 +222,7 @@ class _FollowedCreatorsPageState extends State<FollowedCreatorsPage> {
           hintText: '搜索昵称、UID、认证或签名',
           prefixIcon: const Icon(Icons.search_rounded),
           isDense: true,
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(22)),
         ),
       ),
     );
@@ -256,7 +256,7 @@ class _FollowedCreatorsPageState extends State<FollowedCreatorsPage> {
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               fontSize: 16,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),

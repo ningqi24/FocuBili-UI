@@ -278,7 +278,7 @@ class _FocusStatisticsPageState extends State<FocusStatisticsPage> {
           children: <Widget>[
             const Text(
               '完成情况',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 12),
             LinearProgressIndicator(
@@ -435,7 +435,7 @@ class _FocusStatisticsPageState extends State<FocusStatisticsPage> {
                       session.goal,
                       style: const TextStyle(
                         fontSize: 16,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -784,7 +784,7 @@ class _FocusTrendCard extends StatelessWidget {
           children: <Widget>[
             Text(
               sevenDay ? '近 7 天趋势' : '近 30 天趋势',
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 4),
             Text(

@@ -1004,7 +1004,7 @@ class _LearningListPageState extends State<LearningListPage> {
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(
                     context,
-                  ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                  ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 6),
                 Row(
@@ -1221,7 +1221,7 @@ class _LearningListPageState extends State<LearningListPage> {
                 Text(
                   '${(percent * 100).round()}%',
                   style: textTheme.headlineMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ],
@@ -1267,7 +1267,7 @@ class _LearningListPageState extends State<LearningListPage> {
             const Expanded(
               child: Text(
                 '学科分组',
-                style: TextStyle(fontWeight: FontWeight.w700),
+                style: TextStyle(fontWeight: FontWeight.w600),
               ),
             ),
             IconButton(

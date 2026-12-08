@@ -327,7 +327,7 @@ class _PermissionCard extends StatelessWidget {
                         color: granted
                             ? colors.onPrimaryContainer
                             : colors.onErrorContainer,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),

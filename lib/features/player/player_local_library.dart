@@ -256,7 +256,7 @@ extension _PlayerLocalLibrary on _PlayerPageState {
                           child: Text(
                             '收藏到软件收藏夹',
                             style: Theme.of(sheetContext).textTheme.titleMedium
-                                ?.copyWith(fontWeight: FontWeight.w700),
+                                ?.copyWith(fontWeight: FontWeight.w600),
                           ),
                         ),
                         TextButton.icon(

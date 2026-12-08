@@ -228,7 +228,7 @@ class _FavoriteFoldersPageState extends State<FavoriteFoldersPage> {
           hintText: '搜索收藏夹',
           prefixIcon: const Icon(Icons.search_rounded),
           isDense: true,
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(22)),
         ),
       ),
     );

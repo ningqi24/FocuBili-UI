@@ -437,7 +437,7 @@ class _AppFavoriteFoldersPageState extends State<AppFavoriteFoldersPage> {
                         ),
                   isDense: true,
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(22),
                   ),
                 ),
               ),

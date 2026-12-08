@@ -105,7 +105,7 @@ extension _FocusDashboardHomeLayout on _FocusDashboardState {
                 Text(
                   _homeGreeting(),
                   style: theme.textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                     color: textColor,
                   ),
                 ),
@@ -236,7 +236,7 @@ extension _FocusDashboardHomeLayout on _FocusDashboardState {
                   '$percent%',
                   style: theme.textTheme.labelLarge?.copyWith(
                     color: theme.colorScheme.primary,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                     fontFeatures: const <FontFeature>[
                       FontFeature.tabularFigures(),
                     ],

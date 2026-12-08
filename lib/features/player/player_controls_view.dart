@@ -103,7 +103,7 @@ extension _PlayerControlsView on _PlayerPageState {
                 '选集 · 共 ${parts.length} 集',
                 style: Theme.of(
                   context,
-                ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
               ),
             ),
             TextButton.icon(
@@ -153,7 +153,7 @@ extension _PlayerControlsView on _PlayerPageState {
         children: <Widget>[
           Text(
             'P${part.pageNumber}',
-            style: labelStyle.copyWith(fontWeight: FontWeight.w700),
+            style: labelStyle.copyWith(fontWeight: FontWeight.w600),
           ),
           const SizedBox(width: 4),
           ConstrainedBox(
@@ -260,7 +260,7 @@ extension _PlayerControlsView on _PlayerPageState {
                 'P${part.pageNumber}',
                 style: TextStyle(
                   color: selected ? colors.onPrimaryContainer : null,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                   fontSize: 13,
                 ),
               ),
