@@ -377,4 +377,29 @@ void main() {
     expect(session.status, BilibiliSessionStatus.networkError);
     expect(store.replaceCalls, 0);
   });
+
+  // 从 Chrome DevTools 复制 SESSDATA 默认只拿到值，没有键名，必须也能登录。
+  test('纯 SESSDATA 值会自动补上键名后登录', () async {
+    final store = _RecordingCookieStore();
+    final service = BilibiliAuthService(
+      cookieStore: store,
+      api: _CallbackAuthApi((String _) async => _activeResponse()),
+    );
+    final account = await service.loginWithCookie(
+      '  4b1a-value-without-key%2C18112  ',
+    );
+    expect(account.mid, 42);
+    // 保存到本机的必须是补全后的标准 Cookie 头。
+    expect(store.cookies, 'SESSDATA=4b1a-value-without-key%2C18112');
+  });
+
+  test('带键名或分号的 Cookie 原样保留', () async {
+    final store = _RecordingCookieStore();
+    final service = BilibiliAuthService(
+      cookieStore: store,
+      api: _CallbackAuthApi((String _) async => _activeResponse()),
+    );
+    await service.loginWithCookie('SESSDATA=full-header; bili_jct=tok');
+    expect(store.cookies, 'SESSDATA=full-header; bili_jct=tok');
+  });
 }

@@ -260,7 +260,8 @@ class BilibiliAuthService {
 
   /// 先用官方接口验证用户粘贴的 Cookie，成功后才替换本机 B 站 Cookie。
   Future<BilibiliAccount> loginWithCookie(String rawCookie) async {
-    final String cookie = rawCookie.trim();
+    // 允许直接粘贴 SESSDATA 的值（DevTools 默认复制内容）。
+    final String cookie = normalizeCookieHeader(rawCookie);
     if (!_containsSessionCookie(cookie)) {
       throw const BilibiliAuthException('Cookie 中没有找到有效的 SESSDATA，无法建立登录状态。');
     }
@@ -431,6 +432,20 @@ class BilibiliAuthService {
   /// 判断 Cookie 请求头中是否包含非空的登录会话标识，不读取或输出具体值。
   bool _containsSessionCookie(String cookie) {
     return _sessionCookieValue(cookie).isNotEmpty;
+  }
+
+  /// 把用户粘贴的内容规范成标准 Cookie 头。
+  ///
+  /// 从 Chrome DevTools 的 Cookie 表格复制时，默认只拿到 SESSDATA 的**值**，
+  /// 不带 `SESSDATA=` 前缀。纯值（既没有 = 也没有 ;）会在这里补上键名，
+  /// 否则后面的正则匹配不到键名，会让有效 Cookie 被误判为无效。
+  String normalizeCookieHeader(String rawCookie) {
+    final String cookie = rawCookie.trim();
+    if (cookie.isEmpty) return '';
+    final bool looksLikePair = cookie.contains('=') || cookie.contains(';');
+    if (looksLikePair) return cookie;
+    // 纯值：整段视为 SESSDATA 的值。
+    return 'SESSDATA=$cookie';
   }
 
   /// 仅在内存中比较会话标识，避免网页登录轮询反复请求相同的过期会话。
