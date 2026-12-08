@@ -42,7 +42,11 @@ class FocusDashboard extends StatefulWidget {
     this.onOpenSubscriptions,
     this.layoutService,
     this.subscriptionService,
+    this.onPullDownToDismiss,
   });
+
+  /// 列表已在顶部时继续下拉触发的回调；为空表示不支持该手势。
+  final VoidCallback? onPullDownToDismiss;
 
   final FocusTimerController controller;
   final VoidCallback onOpenVideo;
@@ -86,6 +90,12 @@ class _FocusDashboardState extends State<FocusDashboard> {
 
   /// 首页下拉手势累计的向下位移，用于判断是否达到进入专注页的阈值。
   double _homeDragExtent = 0;
+
+  /// 专注页在列表顶部继续下拉的累计位移，用于判断是否返回首页。
+  double _pullDownExtent = 0;
+
+  /// 记录本次拖动开始时列表是否已在顶部，只在顶部起手才允许下拉返回。
+  bool _pullDownArmed = false;
 
   /// 专注任务卡片的定位键，供目标卡按钮一步滚动直达。
   final GlobalKey _focusSessionCardKey = GlobalKey(
@@ -728,14 +738,25 @@ class _FocusDashboardState extends State<FocusDashboard> {
         final double floatingBarInset = FloatingBottomBarInset.of(context);
         // 独立专注页的 AppBar 由外层 FocusPage 提供，与“我的”页保持一致；
         // 这里只负责页面内容，避免重复的页头骨架。
-        final Widget content = CustomScrollView(
+        final Widget scrollView = CustomScrollView(
           controller: _scrollController,
+          // 顶部下拉到极限后继续下拉要能手势返回首页；滚动视图会赢下手势竞争，
+          // 所以不能用外层 GestureDetector，改在这里监听 overscroll。
+          physics: widget.onPullDownToDismiss == null
+              ? null
+              : const AlwaysScrollableScrollPhysics(),
           slivers: <Widget>[
             _buildCardsSliver(context, activeSession, finishedSession),
             if (floatingBarInset > 0)
               SliverPadding(padding: EdgeInsets.only(bottom: floatingBarInset)),
           ],
         );
+        final Widget content = widget.onPullDownToDismiss == null
+            ? scrollView
+            : NotificationListener<ScrollNotification>(
+                onNotification: _handlePullDownNotification,
+                child: scrollView,
+              );
         if (floatingBarInset <= 0) {
           return content;
         }
@@ -745,6 +766,31 @@ class _FocusDashboardState extends State<FocusDashboard> {
         return content;
       },
     );
+  }
+
+  /// 监听列表在顶部的继续下拉；累计超过阈值即返回首页。
+  ///
+  /// 只在"起手时已在顶部"的情况下累计位移，避免用户从中间往下滚时误触发。
+  bool _handlePullDownNotification(ScrollNotification notification) {
+    if (widget.onPullDownToDismiss == null) return false;
+    if (notification is ScrollStartNotification) {
+      final metrics = notification.metrics;
+      _pullDownArmed = metrics.pixels <= metrics.minScrollExtent + 0.5;
+      _pullDownExtent = 0;
+    } else if (notification is OverscrollNotification) {
+      if (_pullDownArmed && notification.overscroll < 0) {
+        _pullDownExtent += -notification.overscroll;
+        if (_pullDownExtent > 96) {
+          _pullDownExtent = 0;
+          _pullDownArmed = false;
+          widget.onPullDownToDismiss!.call();
+        }
+      }
+    } else if (notification is ScrollEndNotification) {
+      _pullDownArmed = false;
+      _pullDownExtent = 0;
+    }
+    return false;
   }
 
   /// 释放目标输入控制器，离开应用后不再保留文本监听。

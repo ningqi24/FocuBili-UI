@@ -45,9 +45,6 @@ class FocusPage extends StatefulWidget {
 
 /// 专注页状态：记录下滑手势的累计位移，判断是否返回首页。
 class _FocusPageState extends State<FocusPage> {
-  /// 下滑手势累计的向下位移。
-  double _dragExtent = 0;
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -81,33 +78,19 @@ class _FocusPageState extends State<FocusPage> {
           ),
         ],
       ),
-      // 下滑手势返回首页；与首页上滑进入专注互为反向动作。
-      body: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onVerticalDragUpdate: (DragUpdateDetails details) {
-          _dragExtent += details.delta.dy;
-        },
-        onVerticalDragCancel: () => _dragExtent = 0,
-        onVerticalDragEnd: (DragEndDetails details) {
-          final double velocity = details.primaryVelocity ?? 0;
-          final double dragged = _dragExtent;
-          _dragExtent = 0;
-          // 快速下滑或累计下拉足够距离才返回，避免和内部滚动冲突。
-          if (velocity > 300 || dragged > 96) {
-            widget.onBackToHome?.call();
-          }
-        },
-        child: HomeThemeBackground(
-          child: FocusDashboard(
-            key: const Key('focus-primary-page'),
-            controller: FocusTimerScope.of(context),
-            onOpenVideo: widget.onOpenVideo,
-            onOpenStatistics: widget.onOpenStatistics,
-            onOpenSubscriptions: widget.onOpenSubscriptions,
-            onOpenLearningList: widget.onOpenLearningList,
-            onOpenLinkedVideo: (FocusSession session) =>
-                unawaited(FocusVideoLauncher.open(context, session)),
-          ),
+      // 下滑返回首页交给 FocusDashboard 的滚动视图处理：页面本身是滚动视图，
+      // 外层 GestureDetector 会在手势竞争里输给滚动，收不到垂直拖动。
+      body: HomeThemeBackground(
+        child: FocusDashboard(
+          key: const Key('focus-primary-page'),
+          controller: FocusTimerScope.of(context),
+          onOpenVideo: widget.onOpenVideo,
+          onOpenStatistics: widget.onOpenStatistics,
+          onOpenSubscriptions: widget.onOpenSubscriptions,
+          onOpenLearningList: widget.onOpenLearningList,
+          onPullDownToDismiss: widget.onBackToHome,
+          onOpenLinkedVideo: (FocusSession session) =>
+              unawaited(FocusVideoLauncher.open(context, session)),
         ),
       ),
     );
