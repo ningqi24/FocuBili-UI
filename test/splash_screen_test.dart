@@ -71,12 +71,15 @@ void main() {
     expect(find.byType(SplashScreen), findsOneWidget);
     expect(find.text('主界面'), findsNothing);
 
-    // 预热很快完成，但最短展示未结束前仍停留在启动页。
+    // 预热很快完成，但最短展示（0.5 秒）未结束前仍停留在启动页。
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.byType(SplashScreen), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.byType(SplashScreen), findsOneWidget);
 
-    await tester.pump(const Duration(milliseconds: 400));
-    await tester.pump(const Duration(milliseconds: 200));
+    // 走满 0.5 秒后进入主界面（再留出一帧渲染与交叉淡出时间）。
+    await tester.pump(const Duration(milliseconds: 150));
+    await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('主界面'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -137,7 +140,7 @@ void main() {
     );
 
     await tester.pump(const Duration(milliseconds: 500));
-    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('主界面'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
