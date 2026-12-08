@@ -13,6 +13,7 @@ import 'bilibili_cookie_store.dart';
 import 'offline_media_plan.dart';
 import 'download_control.dart';
 import 'resumable_media_download.dart';
+import 'http_user_agent_preferences.dart';
 
 /// Supplies isolated preferences for storage tests.
 typedef OfflineVideoPreferencesLoader = Future<SharedPreferences> Function();
@@ -226,8 +227,10 @@ class OfflineVideoService {
       'fnval': '16',
       'fourk': '1',
     });
+    final String? customUserAgent = await const HttpUserAgentPreferences()
+        .forRequest();
     final headers = <String, String>{
-      'User-Agent': _userAgent,
+      'User-Agent': customUserAgent ?? _userAgent,
       'Referer': 'https://www.bilibili.com/video/${video.bvid}',
       if (cookie.isNotEmpty) 'Cookie': cookie,
     };
@@ -290,13 +293,15 @@ class OfflineVideoService {
       final cookieRequest = _cookieStore.readCookies();
       final cookie = await (control?.guard(cookieRequest) ?? cookieRequest);
       final referer = 'https://www.bilibili.com/video/$bvid';
+      final String? customUserAgent = await const HttpUserAgentPreferences()
+          .forRequest();
       final apiHeaders = <String, String>{
-        'User-Agent': _userAgent,
+        'User-Agent': customUserAgent ?? _userAgent,
         'Referer': referer,
         if (cookie.isNotEmpty) 'Cookie': cookie,
       };
       final mediaHeaders = <String, String>{
-        'User-Agent': _userAgent,
+        'User-Agent': customUserAgent ?? _userAgent,
         'Referer': referer,
         'Origin': 'https://www.bilibili.com',
         'Accept-Encoding': 'identity',

@@ -227,6 +227,12 @@ class _PlayerPageState extends State<PlayerPage>
   final FocusNode _playerToolsTriggerFocus = FocusNode(
     debugLabel: 'player-tools-trigger',
   );
+
+  /// 播放器主键盘焦点；工具面板关闭后把焦点交回这里，
+  /// 否则焦点会停在工具按钮上，空格键被按钮吞掉（桌面端无法用空格暂停）。
+  final FocusNode playerKeyboardFocus = FocusNode(
+    debugLabel: 'player-keyboard',
+  );
   bool get _playerToolsOpen => _playerToolsSession != null;
 
   @override
@@ -708,6 +714,7 @@ class _PlayerPageState extends State<PlayerPage>
     _disposePlaylist();
     _playerToolsSession?.closeAfterOwnerDisposed();
     _playerToolsTriggerFocus.dispose();
+    playerKeyboardFocus.dispose();
     _collectionSubscription.dispose();
     _collectionLearningMembership.dispose();
     _disposeDesktopPointer();

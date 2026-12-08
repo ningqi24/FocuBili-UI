@@ -194,7 +194,11 @@ extension _PlayerToolsView on _PlayerPageState {
     }
     if (!mounted || playerRoute?.isCurrent != true) return;
     _showPlayerControls();
-    if (_playerToolsTriggerFocus.context != null) {
+    // 焦点交回播放器主节点，而不是停在工具按钮上：按钮持有焦点时空格键
+    // 会去"按"按钮，桌面端就无法再用空格暂停/恢复。
+    if (playerKeyboardFocus.context != null) {
+      playerKeyboardFocus.requestFocus();
+    } else if (_playerToolsTriggerFocus.context != null) {
       _playerToolsTriggerFocus.requestFocus();
     }
     _applyPlayerToolsAction(session, action, opensPanel: true);

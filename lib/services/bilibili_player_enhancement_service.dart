@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import '../models/player_enhancement.dart';
+import 'http_user_agent_preferences.dart';
 
 /// 定义可替换的播放器增强 JSON 请求函数，组件测试不需要访问真实网络。
 typedef PlayerEnhancementJsonRequest = Future<String> Function(Uri uri);
@@ -247,7 +248,12 @@ class BilibiliPublicPlayerEnhancementService
     final HttpClient client = HttpClient();
     try {
       final HttpClientRequest request = await client.getUrl(uri);
-      request.headers.set(HttpHeaders.userAgentHeader, _desktopUserAgent);
+      final String? customUserAgent = await const HttpUserAgentPreferences()
+          .forRequest();
+      request.headers.set(
+        HttpHeaders.userAgentHeader,
+        customUserAgent ?? _desktopUserAgent,
+      );
       request.headers.set(
         HttpHeaders.refererHeader,
         'https://www.bilibili.com/',

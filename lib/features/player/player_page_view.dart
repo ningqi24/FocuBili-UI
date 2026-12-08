@@ -667,6 +667,7 @@ extension _PlayerPageView on _PlayerPageState {
       // 系统返回函数保证先退出全屏或返回上一支合集视频，再离开页面。
       onPopInvokedWithResult: _handlePopInvoked,
       child: Focus(
+        focusNode: playerKeyboardFocus,
         autofocus: true,
         onKeyEvent: _handlePlayerKeyEvent,
         // 桌面下由指针层接管控制栏显示/固定，非桌面原样返回。

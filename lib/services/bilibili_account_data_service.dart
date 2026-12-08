@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import '../models/account_collection.dart';
 import '../models/following_group.dart';
 import 'bilibili_auth_service.dart';
+import 'http_user_agent_preferences.dart';
 
 /// 保存一次账号数据 HTTP 请求的状态码和正文，方便网络层与解析层独立测试。
 class BilibiliAccountDataResponse {
@@ -55,7 +56,13 @@ class BilibiliHttpAccountDataApi implements BilibiliAccountDataApi {
           .timeout(const Duration(seconds: 15));
       request.headers.set(HttpHeaders.acceptHeader, 'application/json');
       request.headers.set(HttpHeaders.cookieHeader, cookieHeader);
-      request.headers.set(HttpHeaders.userAgentHeader, _desktopUserAgent);
+      // 允许本机自定义 UA；读取失败或未设置时回退内置标识。
+      final String? customUserAgent = await const HttpUserAgentPreferences()
+          .forRequest();
+      request.headers.set(
+        HttpHeaders.userAgentHeader,
+        customUserAgent ?? _desktopUserAgent,
+      );
       request.headers.set(
         HttpHeaders.refererHeader,
         'https://www.bilibili.com/',

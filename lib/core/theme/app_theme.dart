@@ -137,6 +137,16 @@ abstract final class AppTheme {
     return ThemeData(
       useMaterial3: true,
       colorScheme: colors,
+      // 华为等部分设备缺少某些字形时标题会整段空白。给全局文字准备一组
+      // 回退字体，选中字体缺字时依次落到系统无衬线、思源黑体、Noto 上。
+      fontFamilyFallback: const <String>[
+        'HarmonyOS Sans SC',
+        'Source Han Sans SC',
+        'Noto Sans CJK SC',
+        'Noto Sans SC',
+        'Droid Sans Fallback',
+        'sans-serif',
+      ],
       extensions: <ThemeExtension<dynamic>>[
         AppThemeAccent(seedColor: seedColor),
       ],

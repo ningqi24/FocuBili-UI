@@ -11,6 +11,7 @@ import 'bilibili_auth_service.dart';
 import 'bilibili_service.dart';
 import 'bilibili_wbi_signing_service.dart';
 import 'subscription_request_scope.dart';
+import 'http_user_agent_preferences.dart';
 
 /// 定义可注入的公开 JSON 请求函数，测试时无需连接真实网络。
 typedef PublicContentJsonRequest = Future<String> Function(Uri endpoint);
@@ -840,7 +841,12 @@ class BilibiliHttpPublicContentService
     try {
       final HttpClientRequest request = await client.getUrl(endpoint);
       request.headers.set(HttpHeaders.acceptHeader, 'application/json');
-      request.headers.set(HttpHeaders.userAgentHeader, _desktopUserAgent);
+      final String? customUserAgent = await const HttpUserAgentPreferences()
+          .forRequest();
+      request.headers.set(
+        HttpHeaders.userAgentHeader,
+        customUserAgent ?? _desktopUserAgent,
+      );
       request.headers.set(HttpHeaders.refererHeader, referer);
       final Uri? refererUri = Uri.tryParse(referer);
       if (refererUri?.host == 'space.bilibili.com') {
