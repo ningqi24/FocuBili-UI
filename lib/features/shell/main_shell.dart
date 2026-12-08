@@ -526,14 +526,17 @@ class _MainShellState extends State<MainShell>
     final bool isVisible = transitioning
         ? index == transitionFrom || index == transitionTo
         : index == _currentIndex;
-    final double progress = Curves.easeOutCubic.transform(
-      _navigationController.value,
-    );
     // 进入专注页时改为垂直方向的"下拉进入"观感：专注页从下方滑入，
     // 首页同时向下退出，营造从首页下滑进入专注页的连续位移。
     final bool vertical =
         transitioning &&
         (transitionTo == _focusPageIndex || transitionFrom == _focusPageIndex);
+    // 垂直抽屉动画用缓入缓出：easeOutCubic 会在头 100ms 走完 85% 位移，
+    // 剩下的时间只是在挪最后一点，视觉上就像"卡一下再消失"。
+    final double progress =
+        (vertical ? Curves.easeInOutCubic : Curves.easeOutCubic).transform(
+          _navigationController.value,
+        );
     final double direction = transitioning && transitionTo > transitionFrom
         ? 1
         : -1;
@@ -542,21 +545,32 @@ class _MainShellState extends State<MainShell>
         : index == transitionTo
         ? (1 - progress) * direction * width
         : -progress * direction * width;
-    // 垂直动画的位移量取整个高度；用页面尺寸在布局阶段无法取得，
-    // 这里用 width 的同量级近似会让下滑距离偏短，所以垂直方向单独按比例放大。
+    // 垂直动画的位移量取整个高度，专注页像抽屉一样从屏幕底部进出。
     final double verticalSpan = _verticalTransitionSpan(context);
-    final Offset offset = !transitioning
-        ? Offset.zero
-        : vertical
-        ? Offset(
-            0,
-            index == transitionTo
-                // 目标页（专注页）从下方滑入到原位。
-                ? (1 - progress) * verticalSpan
-                // 退出的首页向下、轻微移动，形成"跟着手指往下走"的连续感。
-                : progress * verticalSpan * 0.35,
-          )
-        : Offset(translation, 0);
+    final Offset offset;
+    if (!transitioning) {
+      offset = Offset.zero;
+    } else if (vertical) {
+      // 进入（首页→专注）和返回（专注→首页）必须分开算：
+      // 进入时专注页从底部升上来；返回时专注页要完整滑回底部再消失，
+      // 否则位移只走一小段就被隐藏，看起来就是"卡一下然后消失"。
+      final bool entering = transitionTo == _focusPageIndex;
+      if (entering) {
+        offset = index == transitionTo
+            // 专注页自底部升入。
+            ? Offset(0, (1 - progress) * verticalSpan)
+            // 首页略微上移，产生被"顶上去"的层次感。
+            : Offset(0, -progress * verticalSpan * 0.18);
+      } else {
+        offset = index == transitionFrom
+            // 专注页完整滑出到屏幕底部。
+            ? Offset(0, progress * verticalSpan)
+            // 首页从上方回落归位。
+            : Offset(0, -(1 - progress) * verticalSpan * 0.18);
+      }
+    } else {
+      offset = Offset(translation, 0);
+    }
     return Positioned.fill(
       child: Offstage(
         offstage: !isVisible,
