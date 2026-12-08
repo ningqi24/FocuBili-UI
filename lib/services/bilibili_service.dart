@@ -1057,7 +1057,13 @@ class BilibiliVideoInfoService
       final String responseText = await response.transform(utf8.decoder).join();
       if (response.statusCode != HttpStatus.ok) {
         throw BilibiliLookupException(
-          '视频详情接口暂时不可用（HTTP ${response.statusCode}）。',
+          // 412 是平台风控，与网络无关；这里直接给出可操作的自救路径。
+          response.statusCode == 412
+              ? '视频详情被平台暂时拒绝（HTTP 412）。这通常是平台风控：'
+                    '若正在使用代理或 VPN，可尝试让 bilibili.com 直连；'
+                    '也可在「设置 → HTTP User-Agent」填写 FocuBili/1.9.1 '
+                    '这类非浏览器标识后重试。'
+              : '视频详情接口暂时不可用（HTTP ${response.statusCode}）。',
         );
       }
       return responseText;
