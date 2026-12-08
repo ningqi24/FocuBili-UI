@@ -209,6 +209,14 @@ void _recordStartupFailure(String operation, Object error) {
 
 /// 启动动画期间并行加载资源、预热缓存与订阅；全部完成后才显示主界面。
 Future<void> _warmUpStartup() async {
+  // 着色器与布局读取从 runApp 前挪到这里：启动图已经在屏幕上，
+  // 这段时间不再表现为系统启动页的白屏。两者互不依赖，并行执行。
+  await Future.wait<void>(<Future<void>>[
+    _ignoreStartupFailure(
+      LiquidGlassWidgets.initialize(enablePerformanceMonitor: false),
+    ),
+    _ignoreStartupFailure(const AppLayoutPreferencesService().initialize()),
+  ]);
   // 提前读取底栏风格，主框架首帧直接渲染目标样式，避免先闪一下经典五格底栏。
   try {
     await AppBehaviorPreferencesService().loadLiquidGlassBottomBar();
@@ -255,18 +263,10 @@ Future<void> main(List<String> args) async {
     return;
   }
   _installProblemDiagnostics();
-  // 首帧前的三项初始化互不依赖，并行执行可以把系统启动页的停留时间压到最短。
-  // 液态玻璃底栏先载入着色器，避免首帧出现空白或闪烁；失败时继续启动。
-  final Future<void> glassReady = _ignoreStartupFailure(
-    LiquidGlassWidgets.initialize(enablePerformanceMonitor: false),
-  );
-  // 布局只在启动时载入；设置页明确提示重启，避免播放中强制旋转。
-  final Future<void> layoutReady = _ignoreStartupFailure(
-    const AppLayoutPreferencesService().initialize(),
-  );
-  // 启动图提前解码进图片缓存，Flutter 首帧就能直接绘制启动图而不是白屏。
-  final Future<void> splashReady = _precacheAssetImage(SplashScreen.imageAsset);
-  await Future.wait<void>(<Future<void>>[glassReady, layoutReady, splashReady]);
+  // 首帧前只解码启动图：它决定第一帧能否直接画出品牌图，必须等。
+  // 着色器与布局读取都放到启动页展示期间并行进行——Android 12+ 的系统
+  // 启动页是纯白且不带图标的，runApp 越早，那段白屏就越短。
+  await _precacheAssetImage(SplashScreen.imageAsset);
   if (AppPlatformDetector.current == AppPlatform.ios) {
     final views = WidgetsBinding.instance.platformDispatcher.views;
     if (views.isNotEmpty) {
