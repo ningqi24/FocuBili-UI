@@ -213,6 +213,8 @@ class _MainShellState extends State<MainShell>
         onOpenStatistics: _openFocusStatistics,
         onOpenSubscriptions: _openSubscriptions,
         onOpenLearningList: _openLearningList,
+        // 专注页下滑回到首页；workspace 布局用左侧导航，不需要手势。
+        onBackToHome: workspace ? null : _openHome,
       ),
       const LearningListPage(),
       ProfilePage(onBackRequested: workspace ? null : _openHome),

@@ -13,7 +13,7 @@ import 'focus_video_launcher.dart';
 ///
 /// 该页与“我的”页对等：由本页持有 [Scaffold] + [AppBar] 的页面骨架，
 /// 内部 [FocusDashboard] 只负责专注内容，不再自带一份页头。
-class FocusPage extends StatelessWidget {
+class FocusPage extends StatefulWidget {
   /// 创建专注页，并接收主框架的一级页面切换回调。
   const FocusPage({
     super.key,
@@ -21,7 +21,11 @@ class FocusPage extends StatelessWidget {
     required this.onOpenStatistics,
     required this.onOpenSubscriptions,
     required this.onOpenLearningList,
+    this.onBackToHome,
   });
+
+  /// 下滑手势回到首页；为空时禁用该手势。
+  final VoidCallback? onBackToHome;
 
   /// 切换到搜索一级页。
   final VoidCallback onOpenVideo;
@@ -36,6 +40,15 @@ class FocusPage extends StatelessWidget {
   final VoidCallback onOpenLearningList;
 
   @override
+  State<FocusPage> createState() => _FocusPageState();
+}
+
+/// 专注页状态：记录下滑手势的累计位移，判断是否返回首页。
+class _FocusPageState extends State<FocusPage> {
+  /// 下滑手势累计的向下位移。
+  double _dragExtent = 0;
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       // 与“我的”页保持一致：使用主题底色。透明会让玻璃下方的采样区无内容可采，
@@ -43,39 +56,58 @@ class FocusPage extends StatelessWidget {
       appBar: AppBar(
         title: const Text('专注'),
         actions: <Widget>[
-          _FocusSubscriptionButton(onOpenSubscriptions: onOpenSubscriptions),
+          _FocusSubscriptionButton(
+            onOpenSubscriptions: widget.onOpenSubscriptions,
+          ),
           IconButton(
             key: const Key('open-learning-list'),
             // 学习清单按钮切换到“清单”一级页。
-            onPressed: onOpenLearningList,
+            onPressed: widget.onOpenLearningList,
             icon: const Icon(Icons.menu_book_rounded),
             tooltip: '学习清单',
           ),
           IconButton(
             key: const Key('open-focus-statistics'),
             // 统计按钮打开本机专注看板与统一记录管理页。
-            onPressed: onOpenStatistics,
+            onPressed: widget.onOpenStatistics,
             icon: const Icon(Icons.insights_rounded),
             tooltip: '专注数据',
           ),
           IconButton(
             // 顶部打开视频函数直接切换到搜索页。
-            onPressed: onOpenVideo,
+            onPressed: widget.onOpenVideo,
             icon: const Icon(Icons.search_rounded),
             tooltip: '打开视频',
           ),
         ],
       ),
-      body: HomeThemeBackground(
-        child: FocusDashboard(
-          key: const Key('focus-primary-page'),
-          controller: FocusTimerScope.of(context),
-          onOpenVideo: onOpenVideo,
-          onOpenStatistics: onOpenStatistics,
-          onOpenSubscriptions: onOpenSubscriptions,
-          onOpenLearningList: onOpenLearningList,
-          onOpenLinkedVideo: (FocusSession session) =>
-              unawaited(FocusVideoLauncher.open(context, session)),
+      // 下滑手势返回首页；与首页上滑进入专注互为反向动作。
+      body: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onVerticalDragUpdate: (DragUpdateDetails details) {
+          _dragExtent += details.delta.dy;
+        },
+        onVerticalDragCancel: () => _dragExtent = 0,
+        onVerticalDragEnd: (DragEndDetails details) {
+          final double velocity = details.primaryVelocity ?? 0;
+          final double dragged = _dragExtent;
+          _dragExtent = 0;
+          // 快速下滑或累计下拉足够距离才返回，避免和内部滚动冲突。
+          if (velocity > 300 || dragged > 96) {
+            widget.onBackToHome?.call();
+          }
+        },
+        child: HomeThemeBackground(
+          child: FocusDashboard(
+            key: const Key('focus-primary-page'),
+            controller: FocusTimerScope.of(context),
+            onOpenVideo: widget.onOpenVideo,
+            onOpenStatistics: widget.onOpenStatistics,
+            onOpenSubscriptions: widget.onOpenSubscriptions,
+            onOpenLearningList: widget.onOpenLearningList,
+            onOpenLinkedVideo: (FocusSession session) =>
+                unawaited(FocusVideoLauncher.open(context, session)),
+          ),
         ),
       ),
     );
