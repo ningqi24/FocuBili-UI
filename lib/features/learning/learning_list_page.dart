@@ -40,6 +40,9 @@ class _LearningListPageState extends State<LearningListPage> {
   LearningListStatus? _statusFilter;
   bool _selecting = false;
   final Set<String> _selected = {};
+
+  /// 上一次手动点选的条目编号；Shift 连选以它为区间起点。
+  String? _selectionAnchor;
   bool get _canReorder =>
       !_newestFirst &&
       !_sortSaving &&
@@ -162,6 +165,43 @@ class _LearningListPageState extends State<LearningListPage> {
       if (entry.folderId != null) _folderName(entry.folderId),
     ].join('\n').toLowerCase();
     return haystack.contains(_query);
+  }
+
+  /// 处理条目勾选：按住 Shift 时选中"锚点条目 → 当前条目"之间全部项。
+  ///
+  /// 区间按页面实际显示顺序计算（未完成区在前、已完成区在后），与用户
+  /// 眼下看到的顺序一致；锚点不存在或与当前条目同组之外时退化为普通切换。
+  void _toggleSelection(LearningListEntry entry, bool? checked) {
+    final bool shift = HardwareKeyboard.instance.isShiftPressed;
+    final String? anchor = _selectionAnchor;
+    if (shift && anchor != null && anchor != entry.stableId) {
+      final List<String> order = <String>[
+        for (final item in _activeEntries) item.stableId,
+        for (final item in _completedEntries) item.stableId,
+      ];
+      final int from = order.indexOf(anchor);
+      final int to = order.indexOf(entry.stableId);
+      if (from >= 0 && to >= 0) {
+        final int start = from < to ? from : to;
+        final int end = from < to ? to : from;
+        setState(() {
+          // Shift 连选一律追加选中，避免"取消一段"这种少见但易误解的操作。
+          for (int i = start; i <= end; i++) {
+            _selected.add(order[i]);
+          }
+        });
+        return;
+      }
+    }
+    setState(() {
+      if (checked == true) {
+        _selected.add(entry.stableId);
+      } else {
+        _selected.remove(entry.stableId);
+      }
+      // 单击/取消时把锚点移到当前条目。
+      _selectionAnchor = entry.stableId;
+    });
   }
 
   /// 按当前排序模式返回已筛选任务；最近加入优先不改变磁盘上的手动顺序。
@@ -355,6 +395,7 @@ class _LearningListPageState extends State<LearningListPage> {
         setState(() {
           _entries = entries;
           _selected.clear();
+          _selectionAnchor = null;
         });
       }
     } catch (_) {
@@ -372,6 +413,7 @@ class _LearningListPageState extends State<LearningListPage> {
         setState(() {
           _entries = entries;
           _selected.clear();
+          _selectionAnchor = null;
         });
       }
     } catch (_) {
@@ -777,6 +819,7 @@ class _LearningListPageState extends State<LearningListPage> {
         setState(() {
           _applyFolderState(state);
           _selected.clear();
+          _selectionAnchor = null;
         });
       }
       return true;
@@ -941,13 +984,7 @@ class _LearningListPageState extends State<LearningListPage> {
             leading: _selecting
                 ? Checkbox(
                     value: _selected.contains(entry.stableId),
-                    onChanged: (checked) => setState(() {
-                      if (checked == true) {
-                        _selected.add(entry.stableId);
-                      } else {
-                        _selected.remove(entry.stableId);
-                      }
-                    }),
+                    onChanged: (checked) => _toggleSelection(entry, checked),
                   )
                 : SizedBox(
                     width: 96,
@@ -1254,6 +1291,7 @@ class _LearningListPageState extends State<LearningListPage> {
                     onSelected: (_) => setState(() {
                       _allFolders = true;
                       _selected.clear();
+                      _selectionAnchor = null;
                     }),
                   ),
                 ),
@@ -1269,6 +1307,7 @@ class _LearningListPageState extends State<LearningListPage> {
                       _allFolders = false;
                       _folderId = null;
                       _selected.clear();
+                      _selectionAnchor = null;
                     }),
                   ),
                 ),
@@ -1329,6 +1368,7 @@ class _LearningListPageState extends State<LearningListPage> {
             _allFolders = false;
             _folderId = folder.id;
             _selected.clear();
+            _selectionAnchor = null;
           }),
           padding: const EdgeInsetsDirectional.fromSTEB(8, 8, 4, 8),
           deleteIcon: Icon(
@@ -1594,6 +1634,7 @@ class _LearningListPageState extends State<LearningListPage> {
             onPressed: () => setState(() {
               _selecting = !_selecting;
               _selected.clear();
+              _selectionAnchor = null;
             }),
           ),
           IconButton(
