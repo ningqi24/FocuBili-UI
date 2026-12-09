@@ -1,11 +1,11 @@
+# FocuBili-UI · 焦点哔哩（UI 重设计版）
+
 <p align="center">
   <img src="assets/icon/focubili_icon.png" width="128" alt="FocuBili 图标">
 </p>
 
-<h1 align="center">FocuBili · 焦点哔哩</h1>
-
 <p align="center">
-  主动搜索，按需订阅，专注观看。一个面向学习的第三方 B 站客户端。
+  在 FocuBili 之上重做界面与交互：更强的层次感、更顺的动效、更少的风控踩坑。
 </p>
 
 <p align="center">
@@ -18,140 +18,127 @@
 </p>
 
 > [!IMPORTANT]
-> FocuBili 是个人学习和技术研究项目，不是哔哩哔哩官方客户端，与哔哩哔哩无隶属或合作关系。项目依赖的非官方接口可能随时变化，请遵守平台规则、版权要求与所在地法律，不要用于绕过付费、隐私或其他访问控制。
+> 这是 [@ningqi24](https://github.com/ningqi24) 基于 [L1Xu4n/FocuBili](https://github.com/L1Xu4n/FocuBili) 的 **UI 重设计 Fork**。产品功能、接口与隐私模型沿用上游，本仓库专注于界面、交互与本地化修复。下载和问题反馈请走本仓库的 Releases 与 Issues。
 
-> [!NOTE]
-> 本仓库是 [@ningqi24](https://github.com/ningqi24) 基于 [L1Xu4n/FocuBili](https://github.com/L1Xu4n/FocuBili) 的 **UI 二次创作版（Fork）**，按「像 B 站，用 B 站，但不限于 B 站」的取向推进界面重设计。Android 版本已在本机完成真机验收；下载与问题反馈请使用本仓库的 Releases 与 Issues，不要提交到上游。
+## 这个 Fork 和上游有什么不同
+
+如果你已经在用上游 FocuBili，下面是本仓库实际改动的地方。
+
+### 界面与视觉
+
+| 项目 | 上游 | 本仓库 |
+|---|---|---|
+| 卡片层次 | 纯白 + 1px 描边 | 柔和投影，卡片从背景浮起 |
+| 圆角 | 16px | 22px（面板 24px） |
+| 文字层级 | 大量 w700/w800 | 正文 w600，仅计时数字与分享卡保留重字重 |
+| 页面背景 | 纯色 | 极淡竖向渐变，有前后纵深 |
+| 底栏 | 经典五格 | 悬浮玻璃 dock（可切回五格） |
+| 主题色 | 6 种 | 13 种（合并上游鲜艳色与原有低饱和色） |
+
+### 交互
+
+| 项目 | 上游 | 本仓库 |
+|---|---|---|
+| 首页 ↔ 专注页 | 点击切换 | 上滑进入专注、下滑返回首页，带联动位移动画 |
+| 设置页卡片 | 固定列表 | 分区可拖动、折叠、重命名，按钮可隐藏，支持跨组移动 |
+| 学习清单多选 | 逐个点选 | 支持 Shift 连选区间 |
+
+### 兼容与修复
+
+| 项目 | 上游 | 本仓库 |
+|---|---|---|
+| Cookie 登录 | 需完整 Cookie 头 | 可直接粘贴 SESSDATA 值 |
+| 412 风控提示 | 通用「接口不可用」 | 明确说明是风控，并引导修改 UA |
+| 自定义 User-Agent | 仅部分接口生效 | 全部请求生效 |
+| 缺字设备（如华为） | 标题可能整段空白 | 内置字体回退链，自动降级 |
+| 启动白屏 | 初始化阻塞首帧 | 启动图立即显示 |
 
 ## 下载与安装
 
-**[下载最新正式版 v1.8.2](https://github.com/ningqi24/FocuBili-UI/releases/latest)** · [v1.8.2 更新简报](docs/RELEASE_NOTES_v1.8.2.md) · [反馈问题](https://github.com/ningqi24/FocuBili-UI/issues)
+**[下载最新版 v1.9.1](https://github.com/ningqi24/FocuBili-UI/releases/latest)** · [v1.9.1 更新说明](docs/RELEASE_NOTES_v1.9.1.md) · [反馈问题](https://github.com/ningqi24/FocuBili-UI/issues)
 
-在 Release 页按设备选择安装包：
-
-| 平台 | 选择的文件 | 安装说明 |
+| 平台 | 文件 | 说明 |
 |---|---|---|
-| Android 7.0+ | `FocuBili-v1.8.2-android.apk` | 更新请直接覆盖安装，不要先卸载旧版 |
-| Windows 10 1809+ / x64 | `FocuBili-v1.8.2-windows-x64-setup.exe` | 使用安装器；没有商业代码签名时，系统可能显示“未知发布者” |
-| Windows 10 1809+ / x64 便携版 | [FocuBili-v1.8.2-windows-x64-portable.zip](https://github.com/ningqi24/FocuBili-UI/releases/download/v1.8.2/FocuBili-v1.8.2-windows-x64-portable.zip) | 完整解压后运行 `FocuBili.exe`，保留同目录 DLL 和 `data/` |
-| macOS | `FocuBili-v1.8.2-macos-universal.dmg` | 打开后将 App 拖入 Applications；当前为 ad-hoc 签名、未公证，详见 [Apple 平台说明](docs/APPLE_PLATFORMS.md) |
-| iOS 真机 | [FocuBili-v1.8.2-ios-unsigned.ipa](https://github.com/ningqi24/FocuBili-UI/releases/download/v1.8.2/FocuBili-v1.8.2-ios-unsigned.ipa) | 未签名 device IPA，需自行签名并配置适用于设备的 provisioning profile 后安装 |
-| Ubuntu 24.04 系列 / amd64 | `FocuBili-v1.8.2-linux-amd64.deb` | 建议用 `sudo apt install ./实际包名.deb` 安装；支持范围与“未知错误”排查见 [Linux 平台说明](docs/LINUX_PLATFORMS.md) |
+| Android 7.0+ | `FocuBili-v1.9.1-android.apk` | 包名 `com.focubili.ui`，可与上游共存 |
+| Windows 10 1809+ | `FocuBili-v1.9.1-windows-x64-setup.exe` | 无商业签名，可能提示"未知发布者" |
+| Windows 便携版 | `FocuBili-v1.9.1-windows-x64-portable.zip` | 完整解压后运行，保留同目录 DLL 与 `data/` |
+| macOS | `FocuBili-v1.9.1-macos-universal.dmg` | ad-hoc 签名、未公证，见 [Apple 平台说明](docs/APPLE_PLATFORMS.md) |
+| Ubuntu 24.04 / amd64 | `FocuBili-v1.9.1-linux-amd64.deb` | 见 [Linux 平台说明](docs/LINUX_PLATFORMS.md) |
 
-iOS Release 提供的是未签名真机 IPA，需自行完成签名和设备 provisioning；它不是模拟器包，也不是 App Store / TestFlight 分发包。签名与安装限制参见 [Apple 平台说明](docs/APPLE_PLATFORMS.md)。
+> [!WARNING]
+> **Android 包名已从 `com.focubili.app` 改为 `com.focubili.ui`**，好处是可以和上游版本装在同一台设备上。但从旧版本（v1.8.2 及更早）升级到 v1.9.1 时，系统会视为两个不同应用，**无法覆盖升级，旧数据也不会自动迁移**。升级前请先用「设置 → 数据导入与导出」保存设置和登录信息。详见 [应用标识说明](docs/APP_IDENTITY.md)。
 
-Android 正式版与 Beta / debug 预览包的包名不同，数据不会自动跨包迁移。升级前请留意自己安装的版本，保留原应用及重要资料。各平台的实际验证范围、签名和安装限制以对应 Release 说明为准。
+## v1.9.1 更新摘要
 
-## 焦点哔哩能做什么
+- **界面质感**：卡片加柔和投影与大圆角，字重降档，页面背景加极淡渐变。
+- **启动体验**：启动图立即显示，不再先白屏；停留时长 0.5 秒。
+- **专注页手势**：首页上滑进入专注，专注页下滑返回首页。
+- **设置页**：分区可重命名、折叠、跨组移动；主题色扩充到 13 种；底栏改名为「悬浮 dock 栏」。
+- **修复**：Cookie 纯值登录、412 风控提示、华为设备缺字、UA 设置未全接口生效、清单 Shift 连选。
 
-首页不提供无限推荐流。你可以主动搜索视频，也可以选择少量知识来源，等有更新时再回来学习。
-
-- **搜索与浏览**：关键词、BV 号和视频链接，查看 UP 主主页、分 P 和 UGC 合集。
-- **焦点订阅**：在本机订阅 UP 主与合集，通过首页卡片查看更新，按需开启系统通知。
-- **学习与专注**：按视频分 P 整理学习清单，观看时进行专注计时，查看本机专注统计。
-- **播放与笔记**：画质、倍速、字幕、弹幕、时间点笔记和截图，以及离线缓存；Android 支持听视频和后台媒体控制。
-- **个性化**：首页与“我的”卡片排序、主题、80%–200% 界面文字大小、自定义双击区域与长按倍速、横竖屏布局选择。
-- **本机数据管理**：软件收藏夹、观看记录、设置与登录信息迁移；关于和问题诊断显示构建号、BuildTime 及脱敏诊断信息。
-
-## 界面重设计
-
-本仓库的界面取向是「像 B 站，用 B 站，但不限于 B 站」：沿用 B 站系的默认风格（默认主题色为 B 站粉），在熟悉的使用习惯之上进一步降噪、聚焦学习场景。完整设计规范与交互示例见 [docs/design/focubili-ui-redesign.html](docs/design/focubili-ui-redesign.html)（浏览器直接打开即可查看）。重设计按里程碑逐步落地，未完成的页面暂保持现有样式。
+完整说明见 [v1.9.1 发布说明](docs/RELEASE_NOTES_v1.9.1.md)。
 
 ## 开始使用
 
-1. 在首页点“开始搜索”，输入关键词、BV 号或 B 站视频链接，打开视频。
-2. 将想继续学习的分 P 加入学习清单；需要专注时，在首页或播放页开始计时。
-3. 在播放页记录时间点笔记，可附上当前画面；之后从“我的 → 时间点笔记”继续查看和整理。
-4. 从“我的 → 设置”调整主题、播放器和布局。长按临时倍速默认 3 倍，可在 1～5 倍间按 0.25 倍调整，松手恢复原倍速；横竖屏布局修改后需重启应用。
+首次打开后：
 
-账号只读保护默认开启。登录后可读取自己的收藏夹、关注和已订阅 UGC 合集；点赞、投币、收藏、关注等账号写操作，需要用户主动关闭只读保护。
+1. 首页点"开始搜索"，输入关键词、BV 号或视频链接。
+2. 想继续学习的分 P 加入学习清单；需要专注时在首页或播放页开始计时。
+3. 播放页可记录时间点笔记，之后从"我的 → 时间点笔记"查看。
+4. 从"我的 → 设置"调整主题、播放器、布局与网络。
 
-### 开启焦点订阅
+账号只读保护默认开启。登录后可读取收藏夹、关注和订阅的 UGC 合集；点赞、投币、收藏、关注等写操作需主动关闭只读保护。
 
-1. 点击新版首页的“新增焦点订阅”，选择“好，开启焦点订阅”；也可随时从“我的 → 焦点订阅”进入。选择不需要后，首页不再显示首次提示。
-2. 添加 UP 主或 UGC 合集。开启后首页会增加订阅卡片和快捷按钮；已经开启订阅的 Beta 用户保留原有布局。
-3. 在更新列表点击卡片播放，点击来源头像或合集图片筛选；长按可多选、全选、标为已读或加入学习清单。
-4. 想接收提醒时，再分别开启系统通知和后台检查，并按系统提示授权。未授权通知仍可查看列表；来源可批量暂停或删除，也可在 UP / 合集页面取消订阅。
+### 焦点订阅
 
-焦点订阅、系统通知、后台检查默认均关闭。它与 B 站账号的关注、收藏以及“我的订阅”入口相互独立，不会替你修改 B 站账号数据，也不提供云端同步。
+焦点订阅、系统通知、后台检查**默认均关闭**，需在"我的 → 焦点订阅"主动开启。它与 B 站账号的关注、收藏互相独立，不会修改账号数据，也不提供云端同步。
 
-更新按发现日期分组，已读消息放到底部。已读记录自标记起保留七天，在应用下次初始化或运行中的定期清理时移除；去重记录和学习资料保留。消息列表最多保留 500 条、未读优先，订阅源上限为 50 个。
+不同平台的后台检查能力不同：
 
-### 后台检查在不同平台上的区别
-
-开启订阅后，启动、回到前台、手动刷新及前台运行时都可检查更新。额外的原生后台检查需在订阅设置中主动开启：
-
-| 平台 | 实际运行范围 |
+| 平台 | 运行范围 |
 |---|---|
-| Android | WorkManager 请求每小时联网检查，实际时机由系统决定；省电、Doze、网络和厂商策略可能延迟。建议省电设为无限制、多任务加锁并开启自启动；强行停止后需重新打开应用 |
-| Windows / macOS / Linux | 应用失焦或最小化后仍可检查，但仅在进程运行期间有效；退出后停止，休眠或系统挂起期间不保证检查，不添加开机启动 |
-| iOS | 由系统机会式安排，不保证每小时执行；系统禁止后台刷新或未分配运行机会时，可回前台检查。强行退出后需重新打开 |
+| Android | WorkManager 每小时请求，实际时机由系统决定；省电与厂商策略可能延迟 |
+| Windows / macOS / Linux | 应用运行期间有效，退出后停止 |
+| iOS | 系统机会式安排，不保证每小时执行 |
 
-每轮后台检查有时间限制，未完成内容留待前台或下一轮继续。系统通知只是提醒，专注期间会抑制订阅通知，不能保证每条必达。
-
-UP 主先读取最近两页建立有限基线；合集按默认顺序和反向顺序各取前两页，避免反复扫描整个大型合集。合集中间位置新增或任意重排可能不在覆盖范围内。需要完整历史时，可单独发起历史导入；历史导入不会增加新更新未读或发送系统通知，离开应用时暂停，回到前台可继续。
+详细机制见上游 [FocuBili README](https://github.com/L1Xu4n/FocuBili#readme)。
 
 ## 数据、隐私与诊断
 
-- 项目没有自建服务器；学习清单、笔记、专注记录、搜索和观看记录保存在当前设备。
-- 手机号、密码和人机验证在 B 站官方网页中完成，应用不在自己的表单中收集 B 站密码。登录会话用于需要鉴权的 B 站接口，不上传到开发者服务器。
-- “我的 → 设置 → 数据导入与导出”分别提供设置和登录信息迁移。 **登录文件含可用于登录账号的明文 Cookie，请只保存在可信位置，不要分享或上传**。导入经 B 站验证成功后才切换账号。
-- 重置设置会关闭焦点订阅、通知和后台检查，保留账号、订阅源与学习资料，重启后生效。设置迁移不等于完整资料备份，离线视频也不会随设置文件迁移。
-- 卸载应用、清除应用数据或系统清理缓存可能影响本机资料；有需要时先使用相应功能的导出入口保存重要内容。
-- 遇到问题，可在“问题诊断”查看版本构建号、BuildTime 和脱敏状态，再通过 [GitHub Issues](https://github.com/ningqi24/FocuBili-UI/issues) 或 [QQ群 1055054828](https://qm.qq.com/q/szv665wx7W) 反馈复现步骤。
+- 无自建服务器；学习清单、笔记、专注记录、搜索和观看记录只存在本机。
+- 手机号、密码和人机验证在 B 站官方网页完成，应用不收集 B 站密码。
+- **登录信息导出文件含明文 Cookie，可用来登录你的账号，请勿分享或上传**。
+- 遇到问题可在"问题诊断"查看构建号与脱敏状态，再到 [GitHub Issues](https://github.com/ningqi24/FocuBili-UI/issues) 或 [QQ群 1055054828](https://qm.qq.com/q/szv665wx7W) 反馈。
 
-项目依赖非官方接口，网络、账号权限和平台风控可能影响使用。不会绕过充电专属、会员、课堂、私密内容或其他访问控制。不同设备的画中画、通知、全屏和后台恢复仍需持续验证。
+项目依赖非官方接口，网络、账号权限和平台风控都可能影响使用。不会绕过充电专属、会员、课堂、私密内容或其他访问控制。
 
 ## 本地构建与贡献
 
-Android / Windows / Apple 使用 Flutter 3.44.6，Linux 使用 Flutter 3.47.5；Dart 随 Flutter 提供。Android 需要 JDK 21、Android SDK 36 和 NDK 28.2.13676358；Windows 需要 Visual Studio 2022 C++ 桌面开发工具、Windows SDK 与 ATL。构建安装器另需 Inno Setup 6。
-
-以正式版源码开始：
+需要 Flutter 3.44.6、JDK 21、Android SDK 36、NDK 28.2.13676358；Windows 另需 Visual Studio 2022 C++ 桌面开发工具。
 
 ```bash
 git clone https://github.com/ningqi24/FocuBili-UI.git
 cd FocuBili-UI
-git checkout v1.8.2
+git checkout v1.9.1
 flutter pub get
 flutter analyze
 flutter test
 dart tool/write_build_metadata.dart
-```
-
-选择当前开发平台需要的命令：
-
-```bash
 flutter build apk --debug
-flutter build windows --release
 ```
 
-调试 APK 使用独立的 `.preview` 包。正式 APK 需要已有发布签名配置，正式发布链路会核对历史证书；不要把调试包当作正式包分发。Windows 编译目录是 `build/windows/x64/runner/Release/`，生成安装器可运行：
+调试 APK 使用 `.preview` 包名，与正式包数据不互通。提交前请阅读 [贡献指南](CONTRIBUTING.md)。
 
-```powershell
-.\windows\installer\build_windows_packages.ps1
-```
-
-打包脚本从 `pubspec.yaml` 读取版本，安装器和便携 ZIP 输出到 `build/windows/x64/installer/`，正式 Release 同时提供两种格式。`FocuBili.exe` 依赖同目录 DLL 和 `data/`，不能单独复制。Apple 和 Linux 的构建环境与运行检查分别见 [Apple 平台说明](docs/APPLE_PLATFORMS.md)、[Linux 平台说明](docs/LINUX_PLATFORMS.md)。
-
-提交修改前请阅读 [贡献指南](CONTRIBUTING.md)，PR 目标为 `dev`。目录结构和第三方依赖可从 `lib/`、`packages/`、`third_party/` 与 `tool/` 查看；首次安装展示的完整声明见 [用户须知与使用协议](docs/USER_AGREEMENT.md)。
-
-发布说明中供 App 展示的摘要格式见 [v1.8.2 更新简报](docs/RELEASE_NOTES_v1.8.2.md)。以往更新见 [v1.8.1](docs/RELEASE_NOTES_v1.8.1.md)、[v1.8.0](docs/RELEASE_NOTES_v1.8.0.md)、[v1.7.1](docs/RELEASE_NOTES_v1.7.1.md)、[v1.7.0](docs/RELEASE_NOTES_v1.7.0.md) 和 [全部 Releases](https://github.com/ningqi24/FocuBili-UI/releases)。
+界面设计规范见 [docs/design/focubili-ui-redesign.html](docs/design/focubili-ui-redesign.html)。以往版本见 [全部 Releases](https://github.com/ningqi24/FocuBili-UI/releases)。
 
 ## 致谢
 
-- [PiliPala](https://github.com/guozhigq/pilipala)：优秀的 Flutter 第三方 B 站客户端。FocuBili 在技术路线、模块划分和移动端产品思路上受到了它的启发。
-- [PiliPlus](https://github.com/bggRGjQaUbCoE/PiliPlus)：空间公开接口、WBI 参数、请求上下文以及弹幕分段调度思路为本项目提供了重要参考。
-- [JKVideo](https://github.com/tiajinsha/JKVideo)：优秀的 React Native 第三方 B 站客户端。FocuBili 在研究原生 DASH 播放链路与单一播放器所有权时参考了它的公开实现思路。
-
-详细说明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。感谢所有上游作者和贡献者。
+上游 [FocuBili](https://github.com/L1Xu4n/FocuBili) 提供完整的产品基础。技术上还参考了 [PiliPala](https://github.com/guozhigq/pilipala)、[PiliPlus](https://github.com/bggRGjQaUbCoE/PiliPlus) 和 [JKVideo](https://github.com/tiajinsha/JKVideo)。详见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
 ## 许可证
 
-本项目以 [GNU General Public License v3.0](LICENSE) 发布。
-
-使用、修改或分发本项目时，请同时遵守第三方项目许可证、平台条款和内容版权要求。
+以 [GNU General Public License v3.0](LICENSE) 发布。使用、修改或分发时请同时遵守第三方许可证、平台条款与内容版权要求。
 
 项目主要在 Codex 协助下开发。
 
-友情链接：
-[Linux.do](https://linux.do/)——新的理想型社区
+友情链接：[Linux.do](https://linux.do/)——新的理想型社区
