@@ -6,10 +6,47 @@ on:
       - dev
       - master
       - "iOS＆MacOS"
+    # 只改文档或资源时不必跑分析、测试和双端构建。
+    paths:
+      - 'lib/**'
+      - 'test/**'
+      - 'integration_test/**'
+      - 'packages/**'
+      - 'third_party/**'
+      - 'tool/**'
+      - 'assets/**'
+      - 'android/**'
+      - 'ios/**'
+      - 'macos/**'
+      - 'linux/**'
+      - 'windows/**'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
+      - 'analysis_options.yaml'
+      - 'l10n.yaml'
+      - '.github/workflows/ci.yml'
   push:
     branches:
       - dev
       - master
+    paths:
+      - 'lib/**'
+      - 'test/**'
+      - 'integration_test/**'
+      - 'packages/**'
+      - 'third_party/**'
+      - 'tool/**'
+      - 'assets/**'
+      - 'android/**'
+      - 'ios/**'
+      - 'macos/**'
+      - 'linux/**'
+      - 'windows/**'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
+      - 'analysis_options.yaml'
+      - 'l10n.yaml'
+      - '.github/workflows/ci.yml'
   workflow_dispatch:
 
 permissions:
