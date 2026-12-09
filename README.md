@@ -139,6 +139,6 @@ flutter build apk --debug
 
 以 [GNU General Public License v3.0](LICENSE) 发布。使用、修改或分发时请同时遵守第三方许可证、平台条款与内容版权要求。
 
-项目主要在 Codex 协助下开发。
+项目主要在 DeepSeek 协助下开发。
 
-友情链接：[Linux.do](https://linux.do/)——新的理想型社区
+友情链接：[Astras.cc](https://astras.cc/) —— @ningqi24 的个人作品导航网站（可投稿作品收录）
