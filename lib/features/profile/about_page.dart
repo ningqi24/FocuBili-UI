@@ -1,11 +1,14 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/layout/adaptive_page_frame.dart';
 import '../../core/router/app_router.dart';
+import '../../services/app_update_downloader.dart';
 import '../../services/app_update_service.dart';
+import '../../services/download_control.dart';
 import '../../core/build_metadata.g.dart';
 
 /// 打开外部链接的可注入函数类型，组件测试用它避免真的离开 App。
@@ -26,6 +29,15 @@ class AboutPage extends StatefulWidget {
 
 class _AboutPageState extends State<AboutPage> {
   AppUpdateController? _controller;
+
+  /// 当前更新包的下载进度；为空表示没有进行中的下载。
+  double? _downloadProgress;
+
+  /// 已下载完成的更新包路径；用于提示用户去哪里安装。
+  String? _downloadedPath;
+
+  /// 正在进行的下载控制；用户离开或取消时据此中断传输。
+  DownloadControl? _downloadControl;
 
   static final Uri _projectUri = Uri.parse(
     'https://github.com/ningqi24/FocuBili-UI',
@@ -89,6 +101,58 @@ class _AboutPageState extends State<AboutPage> {
         ..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(content: Text(failureMessage)));
     }
+  }
+
+  /// 下载更新包到本机；下载期间按钮显示进度，完成后提示安装位置。
+  Future<void> _downloadUpdate(Uri uri, String fileName) async {
+    if (_downloadProgress != null) return;
+    final DownloadControl control = DownloadControl();
+    setState(() {
+      _downloadControl = control;
+      _downloadProgress = 0;
+      _downloadedPath = null;
+    });
+    try {
+      final File file = await const AppUpdateDownloader().download(
+        uri,
+        fileName: fileName,
+        control: control,
+        onProgress: (int received, int? total) {
+          if (!mounted || _downloadControl != control) return;
+          final double value = total == null || total <= 0
+              ? 0
+              : (received / total).clamp(0, 1).toDouble();
+          setState(() => _downloadProgress = value);
+        },
+      );
+      if (!mounted) return;
+      setState(() {
+        _downloadProgress = null;
+        _downloadControl = null;
+        _downloadedPath = file.path;
+      });
+    } on DownloadInterrupted {
+      if (!mounted) return;
+      setState(() {
+        _downloadProgress = null;
+        _downloadControl = null;
+      });
+    } on AppUpdateDownloadException catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _downloadProgress = null;
+        _downloadControl = null;
+      });
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(error.message)));
+    }
+  }
+
+  /// 从下载地址推导安装包文件名；无法推导时使用带扩展名的兜底名称。
+  static String _updateFileName(Uri uri) {
+    final String last = uri.pathSegments.isEmpty ? '' : uri.pathSegments.last;
+    return last.isEmpty ? 'focubili-update' : last;
   }
 
   /// 要求 url_launcher 离开当前 App，让 QQ 或系统默认浏览器处理链接。
@@ -296,6 +360,15 @@ class _AboutPageState extends State<AboutPage> {
                       const SizedBox(height: 12),
                       _buildUpdateHighlights(update),
                     ],
+                    if (_downloadedPath != null) ...<Widget>[
+                      const SizedBox(height: 8),
+                      Text(
+                        '安装包已下载到：$_downloadedPath\n'
+                        '在文件管理器中打开即可安装。\n'
+                        '若系统提示「已安装冲突」，请先卸载旧版本。',
+                        key: const Key('update-downloaded-path'),
+                      ),
+                    ],
                     if (controller.updateIgnored) ...<Widget>[
                       const SizedBox(height: 8),
                       Text(
@@ -337,23 +410,65 @@ class _AboutPageState extends State<AboutPage> {
                           label: const Text('重新检查'),
                         ),
                         if (update != null)
-                          FilledButton.icon(
-                            key: const Key('open-release-page'),
-                            onPressed: () => _open(
-                              update.downloadUrl ??
-                                  update.releaseUrl ??
-                                  AppUpdateService.releasesUri,
-                              failureMessage: update.downloadUrl == null
-                                  ? '无法打开 Release 页面。'
-                                  : '无法打开安装包下载地址，请前往 Release 页面重试。',
+                          if (_downloadProgress != null)
+                            // 下载中：显示进度并允许中断。
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: <Widget>[
+                                SizedBox(
+                                  width: 120,
+                                  child: LinearProgressIndicator(
+                                    key: const Key('update-download-progress'),
+                                    value: _downloadProgress == 0
+                                        ? null
+                                        : _downloadProgress,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                TextButton(
+                                  key: const Key('cancel-update-download'),
+                                  onPressed: () {
+                                    _downloadControl?.interrupt();
+                                    setState(() {
+                                      _downloadProgress = null;
+                                      _downloadControl = null;
+                                    });
+                                  },
+                                  child: const Text('取消'),
+                                ),
+                              ],
+                            )
+                          else
+                            FilledButton.icon(
+                              key: const Key('open-release-page'),
+                              // Android 直接在应用内下载安装包；其他平台仍交给系统。
+                              onPressed: () {
+                                final Uri? apk = update.downloadUrl;
+                                if (apk != null &&
+                                    AppUpdateDownloader.isTrustedUpdateUri(
+                                      apk,
+                                    )) {
+                                  unawaited(
+                                    _downloadUpdate(apk, _updateFileName(apk)),
+                                  );
+                                } else {
+                                  unawaited(
+                                    _open(
+                                      update.downloadUrl ??
+                                          update.releaseUrl ??
+                                          AppUpdateService.releasesUri,
+                                      failureMessage: '无法打开 Release 页面。',
+                                    ),
+                                  );
+                                }
+                              },
+                              icon: Icon(
+                                update.downloadUrl == null
+                                    ? Icons.open_in_new_rounded
+                                    : Icons.download_rounded,
+                              ),
+                              label: Text(update.downloadActionLabel),
                             ),
-                            icon: Icon(
-                              update.downloadUrl == null
-                                  ? Icons.open_in_new_rounded
-                                  : Icons.download_rounded,
-                            ),
-                            label: Text(update.downloadActionLabel),
-                          ),
                       ],
                     ),
                   ],
