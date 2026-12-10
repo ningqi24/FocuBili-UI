@@ -62,7 +62,7 @@ class AppUpdateDownloader {
         uri,
         const <String, String>{'Accept': 'application/octet-stream'},
         target,
-        onProgress ?? (int _, int? __) {},
+        onProgress ?? (int _, int? _) {},
         control: control,
         mediaIdentity: fileName,
       );
