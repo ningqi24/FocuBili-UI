@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 
 /// 「FocuBili」的手写笔顺数据与逐笔绘制。
@@ -96,10 +94,7 @@ abstract final class SplashHandwriting {
       <Offset>[Offset(6, 34), Offset(6, 55), Offset(6, 78), Offset(6, 96)],
     ],
     'l': <List<Offset>>[
-      Offset(8, 4),
-      Offset(7, 40),
-      Offset(6, 70),
-      Offset(8, 96),
+      <Offset>[Offset(8, 4), Offset(7, 40), Offset(6, 70), Offset(8, 96)],
     ],
   };
 

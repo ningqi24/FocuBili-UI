@@ -13,7 +13,6 @@ import 'package:window_manager/window_manager.dart';
 import 'app.dart';
 import 'core/layout/device_orientation_policy.dart';
 import 'core/theme/app_theme.dart';
-import 'features/splash/splash_screen.dart';
 import 'platform/app_platform.dart';
 import 'platform/platform_capabilities.dart';
 import 'platform/platform_services.dart';
