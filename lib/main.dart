@@ -263,10 +263,8 @@ Future<void> main(List<String> args) async {
     return;
   }
   _installProblemDiagnostics();
-  // 首帧前只解码启动图：它决定第一帧能否直接画出品牌图，必须等。
-  // 着色器与布局读取都放到启动页展示期间并行进行——Android 12+ 的系统
-  // 启动页是纯白且不带图标的，runApp 越早，那段白屏就越短。
-  await _precacheAssetImage(SplashScreen.imageAsset);
+  // 启动页已改为手写动画，不再需要预解码图片；runApp 直接进入首帧。
+  // Android 12+ 的系统启动页是纯白且不带图标的，runApp 越早那段白屏越短。
   if (AppPlatformDetector.current == AppPlatform.ios) {
     final views = WidgetsBinding.instance.platformDispatcher.views;
     if (views.isNotEmpty) {

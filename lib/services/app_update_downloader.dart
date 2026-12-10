@@ -80,7 +80,7 @@ class AppUpdateDownloader {
   /// 更新包放在应用支持目录，随应用数据一起管理。
   Future<Directory> _defaultDirectory() async {
     final Directory base = await getApplicationSupportDirectory();
-    return Directory(base.path + Platform.pathSeparator + 'updates');
+    return Directory('${base.path}${Platform.pathSeparator}updates');
   }
 }
 

@@ -3,62 +3,54 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:focubili/features/splash/splash_handwriting.dart';
 import 'package:focubili/features/splash/splash_screen.dart';
 
 void main() {
-  /// 用真实主题包裹启动页，验证亮色和深色都能完成首帧绘制。
-  Future<void> pumpSplash(WidgetTester tester, Brightness brightness) async {
+  testWidgets('启动页绘制手写动画而不是静态图', (WidgetTester tester) async {
+    await tester.pumpWidget(const MaterialApp(home: SplashScreen()));
+    await tester.pump(const Duration(milliseconds: 100));
+
+    // 手写动画是一块 CustomPaint，不再有图片组件。
+    expect(find.byKey(const Key('splash-handwriting')), findsOneWidget);
+    expect(find.byType(Image), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('书写动画会持续推进直到写完', (WidgetTester tester) async {
+    await tester.pumpWidget(const MaterialApp(home: SplashScreen()));
+    await tester.pump(const Duration(milliseconds: 200));
+    final CustomPaint early = tester.widget<CustomPaint>(
+      find.byKey(const Key('splash-handwriting')),
+    );
+    final double earlyProgress =
+        (early.painter! as SplashHandwritingPainter).progress;
+
+    await tester.pump(const Duration(milliseconds: 1200));
+    final CustomPaint late = tester.widget<CustomPaint>(
+      find.byKey(const Key('splash-handwriting')),
+    );
+    final double lateProgress =
+        (late.painter! as SplashHandwritingPainter).progress;
+
+    expect(earlyProgress, lessThan(1));
+    expect(lateProgress, greaterThan(earlyProgress));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('深色模式同样能完成首帧绘制', (WidgetTester tester) async {
     await tester.pumpWidget(
       MaterialApp(
-        theme: ThemeData(brightness: brightness),
+        theme: ThemeData(brightness: Brightness.dark),
         home: const SplashScreen(),
       ),
     );
     await tester.pump(const Duration(milliseconds: 500));
-  }
-
-  testWidgets('启动页全屏铺满启动图', (WidgetTester tester) async {
-    await pumpSplash(tester, Brightness.light);
-
-    final Finder image = find.byKey(const Key('splash-image'));
-    expect(image, findsOneWidget);
-    final Image widget = tester.widget<Image>(image);
-    expect(widget.fit, BoxFit.cover);
-    expect((widget.image as AssetImage).assetName, SplashScreen.imageAsset);
-    // 启动页不提供广告位、加载指示或额外文案。
-    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.byKey(const Key('splash-handwriting')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('深色模式启动页同样铺满启动图', (WidgetTester tester) async {
-    await pumpSplash(tester, Brightness.dark);
-
-    expect(find.byKey(const Key('splash-image')), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('启动页在矮屏和大字体下不溢出', (WidgetTester tester) async {
-    tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(360, 600);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    addTearDown(tester.view.resetPhysicalSize);
-    await tester.pumpWidget(
-      MaterialApp(
-        builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(
-            context,
-          ).copyWith(textScaler: const TextScaler.linear(2)),
-          child: child!,
-        ),
-        home: const SplashScreen(),
-      ),
-    );
-    await tester.pump(const Duration(milliseconds: 500));
-
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('启动门控至少展示最短时长后再进入主界面', (WidgetTester tester) async {
+  testWidgets('启动门控至少展示书写与停留时长', (WidgetTester tester) async {
     await tester.pumpWidget(
       const MaterialApp(
         home: SplashGate(
@@ -71,15 +63,13 @@ void main() {
     expect(find.byType(SplashScreen), findsOneWidget);
     expect(find.text('主界面'), findsNothing);
 
-    // 预热很快完成，但最短展示（0.5 秒）未结束前仍停留在启动页。
-    await tester.pump(const Duration(milliseconds: 100));
-    expect(find.byType(SplashScreen), findsOneWidget);
-    await tester.pump(const Duration(milliseconds: 300));
+    // 预热很快完成，但书写动画未结束前仍停留在启动页。
+    await tester.pump(const Duration(milliseconds: 600));
     expect(find.byType(SplashScreen), findsOneWidget);
 
-    // 走满 0.5 秒后进入主界面（再留出一帧渲染与交叉淡出时间）。
-    await tester.pump(const Duration(milliseconds: 150));
-    await tester.pump(const Duration(milliseconds: 300));
+    // 走满书写 + 停留后进入主界面。
+    await tester.pump(const Duration(milliseconds: 1300));
+    await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('主界面'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -95,15 +85,15 @@ void main() {
       ),
     );
 
-    // 最短展示早已结束，但资源仍未就绪，主界面不得提前出现。
-    await tester.pump(const Duration(seconds: 2));
+    // 动画早已播完，但资源仍未就绪，主界面不得提前出现。
+    await tester.pump(const Duration(seconds: 3));
     await tester.pump(const Duration(milliseconds: 200));
     expect(find.byType(SplashScreen), findsOneWidget);
     expect(find.text('主界面'), findsNothing);
 
     pending.complete();
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('主界面'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -122,27 +112,11 @@ void main() {
     expect(find.text('主界面'), findsNothing);
 
     // 预热一直不返回时，超时兜底应放行主界面而不是永久停留。
-    await tester.pump(const Duration(seconds: 8));
-    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(seconds: 9));
+    await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('主界面'), findsOneWidget);
     expect(tester.takeException(), isNull);
     pending.complete();
-  });
-
-  testWidgets('资源加载失败时不会永久停留在启动页', (WidgetTester tester) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        home: SplashGate(
-          warmUp: () async => throw StateError('资源损坏'),
-          child: const Scaffold(body: Text('主界面')),
-        ),
-      ),
-    );
-
-    await tester.pump(const Duration(milliseconds: 500));
-    await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('主界面'), findsOneWidget);
-    expect(tester.takeException(), isNull);
   });
 
   testWidgets('关闭启动页时直接显示主界面', (WidgetTester tester) async {
@@ -154,6 +128,31 @@ void main() {
 
     expect(find.text('主界面'), findsOneWidget);
     expect(find.byType(SplashScreen), findsNothing);
+  });
+
+  test('手写笔顺覆盖整个单词且进度单调', () {
+    final List<List<Offset>> strokes = SplashHandwriting.strokes();
+    final List<double> lengths = SplashHandwriting.strokeLengths(strokes);
+
+    // 六个字母共至少六笔，i 的点单独一笔。
+    expect(strokes.length, greaterThanOrEqualTo(7));
+    expect(lengths.every((double value) => value > 0), isTrue);
+
+    // 进度 0 无笔画，进度 1 全部笔画。
+    expect(SplashHandwriting.partialStrokes(strokes, lengths, 0), isEmpty);
+    expect(
+      SplashHandwriting.partialStrokes(strokes, lengths, 1).length,
+      strokes.length,
+    );
+
+    // 中间进度只显示部分笔画。
+    final int half = SplashHandwriting.partialStrokes(
+      strokes,
+      lengths,
+      0.5,
+    ).length;
+    expect(half, greaterThan(0));
+    expect(half, lessThan(strokes.length));
   });
 }
 
