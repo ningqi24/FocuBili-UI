@@ -93,9 +93,13 @@ void main() {
     await tester.tap(find.byKey(const Key('open-project-qq-group')));
     await tester.pump();
     expect(openedUri, Uri.parse('https://qm.qq.com/q/szv665wx7W'));
+    // 更新按钮现在改为应用内下载：点击后不应再离开应用打开浏览器。
+    final Uri? beforeUpdate = openedUri;
     await tester.tap(find.byKey(const Key('open-release-page')));
     await tester.pump();
-    expect(openedUri?.path, endsWith('/FocuBili-v0.3.0-x64.msix'));
+    expect(openedUri, beforeUpdate);
+    // 测试环境无网络，下载必然失败，但不应抛出未捕获异常。
+    expect(tester.takeException(), isNull);
     controller.dispose();
   });
 }

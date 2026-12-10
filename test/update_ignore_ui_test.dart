@@ -144,7 +144,9 @@ void main() {
     await tester.pumpAndSettle();
     await capture(tester, 'about-update-ignored');
     await tester.tap(find.byKey(const Key('open-release-page')));
-    expect(opened?.path, endsWith('.apk'));
+    await tester.pump();
+    // Android 安装包改为应用内下载，不再打开浏览器。
+    expect(opened, isNull);
     expect(tester.takeException(), isNull);
 
     await show(
