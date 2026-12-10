@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:path_provider/path_provider.dart';
 
-import 'app_update_service.dart';
 import 'download_control.dart';
 import 'resumable_media_download.dart';
 
