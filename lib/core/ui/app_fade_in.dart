@@ -4,8 +4,9 @@ import '../theme/tokens.dart';
 
 /// 入场淡入：内容首次出现时从下方轻微上移并淡入。
 ///
-/// [delay] 用于让同屏多个条目形成错落的节奏，但上限控制在 8 项以内，
-/// 否则等待会变成负担。系统减弱动态时直接显示。
+/// 延迟用 [Interval] 在同一个动画控制器内表达，而不是 [Future.delayed]：
+/// 后者会在测试里留下 pending timer，让 pumpAndSettle 报“还有定时器没结束”。
+/// 系统开启「减弱动态」时直接显示。
 class AppFadeIn extends StatefulWidget {
   /// 创建入场动画容器。
   const AppFadeIn({
@@ -30,15 +31,28 @@ class AppFadeIn extends StatefulWidget {
 
 class _AppFadeInState extends State<AppFadeIn>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(
-    vsync: this,
-    duration: AppDuration.slow,
-  );
+  late final AnimationController _controller;
+
+  /// 实际动画区间：延迟占前段，真正淡入占后段。
+  late final Animation<double> _animation;
 
   @override
   void initState() {
     super.initState();
-    // 首帧后再判断是否要播放，避免读不到 MediaQuery。
+    final int delayMs = widget.delay.inMilliseconds;
+    final int fadeMs = AppDuration.slow.inMilliseconds;
+    _controller = AnimationController(
+      vsync: this,
+      duration: Duration(milliseconds: delayMs + fadeMs),
+    );
+    // 延迟段动画值为 0，淡入段才推进；这样只有一个控制器、没有额外定时器。
+    final double startFraction = delayMs == 0
+        ? 0
+        : delayMs / (delayMs + fadeMs);
+    _animation = CurvedAnimation(
+      parent: _controller,
+      curve: Interval(startFraction, 1, curve: AppCurves.standard),
+    );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final bool reduceMotion =
@@ -47,13 +61,7 @@ class _AppFadeInState extends State<AppFadeIn>
         _controller.value = 1;
         return;
       }
-      if (widget.delay == Duration.zero) {
-        _controller.forward();
-      } else {
-        Future<void>.delayed(widget.delay, () {
-          if (mounted) _controller.forward();
-        });
-      }
+      _controller.forward();
     });
   }
 
@@ -66,9 +74,9 @@ class _AppFadeInState extends State<AppFadeIn>
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
-      animation: _controller,
+      animation: _animation,
       builder: (BuildContext context, Widget? child) {
-        final double t = AppCurves.standard.transform(_controller.value);
+        final double t = _animation.value;
         return Opacity(
           opacity: t,
           child: Transform.translate(
