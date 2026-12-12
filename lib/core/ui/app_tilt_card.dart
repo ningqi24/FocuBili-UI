@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../theme/tokens.dart';
@@ -64,7 +65,9 @@ class _AppTiltCardState extends State<AppTiltCard> {
     final double rotY = _normalized.dx * maxRadians;
     final double rotX = -_normalized.dy * maxRadians;
     return MouseRegion(
-      onHover: (PointerHoverEvent event) {
+      // 不显式写 PointerHoverEvent 类型：由 MouseRegion 的签名推断，
+      // 少一个需要手动维护的 import。
+      onHover: (event) {
         final RenderBox? box = context.findRenderObject() as RenderBox?;
         if (box == null || !box.hasSize) return;
         _update(event.localPosition, box.size);

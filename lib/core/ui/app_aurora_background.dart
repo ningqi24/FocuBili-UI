@@ -2,8 +2,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../theme/tokens.dart';
-
 /// 极光氛围背景：三团缓慢漂移的柔光，给纯色背景一点空气感。
 ///
 /// 刻意不用片元着色器：着色器需要额外的 .frag 资源与编译验证，
