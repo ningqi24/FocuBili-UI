@@ -60,10 +60,12 @@ env:
   FLUTTER_VERSION: '3.44.6'
 
 jobs:
-  quality:
-    name: Dart quality
+  # 静态检查与测试互不依赖，拆成并行 job 让它们同时跑；
+  # 构建 job 只需要全部通过，不必等某一个跑完。
+  analyze:
+    name: Dart analyze
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
 
     steps:
       - name: Checkout
@@ -84,6 +86,24 @@ jobs:
       - name: Analyze Dart code
         run: flutter analyze --no-pub
 
+  test:
+    name: Dart test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
       - name: Run Flutter tests with coverage
         run: flutter test --no-pub --coverage
 
@@ -100,7 +120,7 @@ jobs:
 
   android:
     name: Android debug
-    needs: quality
+    needs: [analyze, test]
     runs-on: ubuntu-latest
     timeout-minutes: 35
 
@@ -183,7 +203,7 @@ jobs:
 
   windows:
     name: Windows debug
-    needs: quality
+    needs: [analyze, test]
     runs-on: windows-latest
     timeout-minutes: 35
 
