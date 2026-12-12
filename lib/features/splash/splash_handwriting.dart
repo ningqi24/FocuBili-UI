@@ -233,14 +233,15 @@ class SplashHandwritingPainter extends CustomPainter {
   /// 笔锋宽度曲线：起笔略细、行笔中段最粗、收笔收窄，模拟毛笔提按。
   static double _brushScale(double t) {
     // t 为笔画内的相对位置 0..1。
-    const double start = 0.42;
+    // 起笔更细、行笔更饱满、收笔更尖，让笔锋看得出来。
+    const double start = 0.28;
     const double peak = 1.0;
-    const double end = 0.55;
-    if (t < 0.18) {
-      return start + (peak - start) * (t / 0.18);
+    const double end = 0.34;
+    if (t < 0.22) {
+      return start + (peak - start) * (t / 0.22);
     }
-    if (t < 0.62) return peak;
-    return peak - (peak - end) * ((t - 0.62) / 0.38);
+    if (t < 0.58) return peak;
+    return peak - (peak - end) * ((t - 0.58) / 0.42);
   }
 
   @override

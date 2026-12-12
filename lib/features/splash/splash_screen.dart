@@ -38,9 +38,10 @@ class _SplashScreenState extends State<SplashScreen>
 
   @override
   Widget build(BuildContext context) {
+    // 品牌色：深色模式用更亮的粉保证对比度，浅色直接用 B站粉。
     final Color ink = Theme.of(context).brightness == Brightness.dark
-        ? const Color(0xFFF2F2F5)
-        : const Color(0xFF1A1A20);
+        ? const Color(0xFFFFB3C8)
+        : const Color(0xFFFB7299);
     return Scaffold(
       // 与原生启动背景同色，避免从系统启动屏切过来时闪一下。
       backgroundColor: Colors.white,
@@ -69,7 +70,7 @@ class _SplashScreenState extends State<SplashScreen>
                         progress: eased,
                         color: ink,
                         // 线条加粗：约屏宽 1.9%，字号高度约 90px 时约 8px。
-                        strokeWidth: width * 0.019,
+                        strokeWidth: width * 0.026,
                       ),
                     );
                   },
