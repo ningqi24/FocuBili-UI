@@ -52,7 +52,7 @@ class AppButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final BorderRadius radius = AppRadius.mdAll;
-    final TextStyle? textStyle = const TextStyle(
+    const TextStyle textStyle = TextStyle(
       fontSize: 14,
       fontWeight: FontWeight.w600,
       letterSpacing: 0.1,

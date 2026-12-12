@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:focubili/core/theme/tokens.dart';
 import 'package:focubili/core/ui/ui.dart';
 
 void main() {
