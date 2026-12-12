@@ -8,7 +8,8 @@ import 'package:flutter/rendering.dart';
 
 import 'package:focubili/models/dashboard_layout.dart';
 import 'package:focubili/services/dashboard_layout_service.dart';
-import 'app_fade_in.dart';
+
+import '../ui/app_fade_in.dart';
 
 export 'package:focubili/models/dashboard_layout.dart'
     show DashboardCardDefinition;
