@@ -67,9 +67,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
     expect(find.byType(SplashScreen), findsOneWidget);
 
-    // 走满书写 + 停留后进入主界面。
-    await tester.pump(const Duration(milliseconds: 1300));
-    await tester.pump(const Duration(milliseconds: 500));
+    // 走满书写（1600ms）+ 停留（400ms）后进入主界面。
+    await tester.pump(const Duration(milliseconds: 1600));
+    await tester.pump(const Duration(milliseconds: 600));
     expect(find.text('主界面'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -130,29 +130,24 @@ void main() {
     expect(find.byType(SplashScreen), findsNothing);
   });
 
-  test('手写笔顺覆盖整个单词且进度单调', () {
-    final List<List<Offset>> strokes = SplashHandwriting.strokes();
-    final List<double> lengths = SplashHandwriting.strokeLengths(strokes);
+  test('手写笔顺覆盖整个单词且可分段截取', () {
+    final List<Stroke> strokes = SplashHandwriting.strokes;
 
     // 六个字母共至少六笔，i 的点单独一笔。
     expect(strokes.length, greaterThanOrEqualTo(7));
-    expect(lengths.every((double value) => value > 0), isTrue);
+    expect(strokes.every((Stroke stroke) => stroke.length > 0), isTrue);
+    expect(SplashHandwriting.wordWidth, greaterThan(0));
 
-    // 进度 0 无笔画，进度 1 全部笔画。
-    expect(SplashHandwriting.partialStrokes(strokes, lengths, 0), isEmpty);
-    expect(
-      SplashHandwriting.partialStrokes(strokes, lengths, 1).length,
-      strokes.length,
-    );
+    // 每笔都能按弧长截取：0 为空，超过总长返回全部。
+    final Stroke first = strokes.first;
+    expect(first.take(0), isEmpty);
+    expect(first.take(first.length).length, first.points.length);
+    expect(first.take(first.length * 2).length, first.points.length);
 
-    // 中间进度只显示部分笔画。
-    final int half = SplashHandwriting.partialStrokes(
-      strokes,
-      lengths,
-      0.5,
-    ).length;
-    expect(half, greaterThan(0));
-    expect(half, lessThan(strokes.length));
+    // 半程截取得到的点少于完整笔画。
+    final List<Offset> half = first.take(first.length * 0.5);
+    expect(half.length, greaterThan(1));
+    expect(half.length, lessThan(first.points.length));
   });
 }
 

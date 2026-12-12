@@ -10,7 +10,7 @@ class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key, this.duration = _defaultDuration});
 
   /// 默认书写时长；写完后的停留与淡出由 [SplashGate] 统一控制。
-  static const Duration _defaultDuration = Duration(milliseconds: 1400);
+  static const Duration _defaultDuration = Duration(milliseconds: 1600);
 
   /// 笔画从空白写到完整的时长。
   final Duration duration;
@@ -45,32 +45,36 @@ class _SplashScreenState extends State<SplashScreen>
       // 与原生启动背景同色，避免从系统启动屏切过来时闪一下。
       backgroundColor: Colors.white,
       body: Center(
-        child: AnimatedBuilder(
-          animation: _controller,
-          builder: (BuildContext context, Widget? child) {
-            // easeInOutCubic：起笔稍慢、中段流畅、收笔回缓，接近真实书写节奏。
-            final double eased = Curves.easeInOutCubic.transform(
-              _controller.value,
-            );
-            return LayoutBuilder(
-              builder: (BuildContext context, BoxConstraints constraints) {
-                final double width = constraints.maxWidth * 0.72;
-                return SizedBox(
-                  width: width,
-                  height:
-                      width *
-                      (SplashHandwriting.glyphHeight /
-                          SplashHandwriting.wordWidth()),
-                  child: CustomPaint(
-                    key: const Key('splash-handwriting'),
-                    painter: SplashHandwriting.painter(
-                      progress: eased,
-                      color: ink,
-                      strokeWidth: width * 0.011,
-                    ),
-                  ),
-                );
-              },
+        // 尺寸只算一次：LayoutBuilder 放在动画外面，避免每帧重新布局。
+        child: LayoutBuilder(
+          builder: (BuildContext context, BoxConstraints constraints) {
+            final double width = constraints.maxWidth * 0.74;
+            final double height =
+                width *
+                (SplashHandwriting.glyphHeight / SplashHandwriting.wordWidth);
+            return SizedBox(
+              width: width,
+              height: height,
+              child: RepaintBoundary(
+                child: AnimatedBuilder(
+                  animation: _controller,
+                  builder: (BuildContext context, Widget? child) {
+                    // easeInOutCubic：起笔稍慢、中段流畅、收笔回缓。
+                    final double eased = Curves.easeInOutCubic.transform(
+                      _controller.value,
+                    );
+                    return CustomPaint(
+                      key: const Key('splash-handwriting'),
+                      painter: SplashHandwriting.painter(
+                        progress: eased,
+                        color: ink,
+                        // 线条加粗：约屏宽 1.9%，字号高度约 90px 时约 8px。
+                        strokeWidth: width * 0.019,
+                      ),
+                    );
+                  },
+                ),
+              ),
             );
           },
         ),
@@ -102,10 +106,10 @@ class SplashGate extends StatefulWidget {
 /// 协调书写动画、停留与资源加载，最后淡出到主界面。
 class _SplashGateState extends State<SplashGate> {
   /// 手写动画本身的时长；与 [SplashScreen] 的默认值保持一致。
-  static const Duration _writeDuration = Duration(milliseconds: 1400);
+  static const Duration _writeDuration = Duration(milliseconds: 1600);
 
   /// 写完后停留，让用户看清完整的字。
-  static const Duration _holdDuration = Duration(milliseconds: 450);
+  static const Duration _holdDuration = Duration(milliseconds: 400);
 
   /// 资源加载的最长等待；插件 Future 卡住时也要放行，避免永久停留启动页。
   static const Duration _warmUpTimeout = Duration(seconds: 8);
@@ -126,7 +130,6 @@ class _SplashGateState extends State<SplashGate> {
   Future<void> _runStartup() async {
     final Future<void> warmUp = _warmUpSafely();
     await Future.wait<void>(<Future<void>>[
-      // 写完 + 停留，两者串行，避免动画没播完就切走。
       Future<void>.delayed(_writeDuration + _holdDuration),
       warmUp,
     ]);
@@ -148,7 +151,7 @@ class _SplashGateState extends State<SplashGate> {
   @override
   Widget build(BuildContext context) {
     return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 350),
+      duration: const Duration(milliseconds: 320),
       child: _ready
           ? widget.child
           : const SplashScreen(key: ValueKey<String>('splash-screen')),

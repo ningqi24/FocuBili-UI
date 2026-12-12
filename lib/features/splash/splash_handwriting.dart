@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 /// 「FocuBili」的手写笔顺数据与逐笔绘制。
@@ -101,29 +103,37 @@ abstract final class SplashHandwriting {
   /// 单词「FocuBili」。
   static const String word = 'FocuBili';
 
-  /// 按书写顺序返回整词的笔画；每个笔画已按字母位置平移。
-  ///
-  /// 返回值里每条路径是一串采样点，可以直接连成折线绘制。
-  static List<List<Offset>> strokes() {
-    final List<List<Offset>> result = <List<Offset>>[];
+  /// 预计算的全部笔画；只在首次使用时构建一次，避免每帧重算。
+  static final List<Stroke> _strokes = _build();
+
+  /// 整词的书写宽度，用于居中与等比缩放。
+  static final double wordWidth = _computeWordWidth();
+
+  /// 已缓存的笔画数据（只读）。
+  static List<Stroke> get strokes => _strokes;
+
+  /// 按书写顺序构建整词笔画；每个笔画带累计长度，供逐帧截取。
+  static List<Stroke> _build() {
+    final List<Stroke> result = <Stroke>[];
     double originX = 0;
     for (final String letter in word.split('')) {
       final List<List<Offset>>? glyph = _glyphs[letter];
       if (glyph == null) continue;
       for (final List<Offset> anchors in glyph) {
-        result.add(_smooth(anchors, originX));
+        result.add(Stroke.of(_smooth(anchors, originX)));
       }
       // 小写 i 的点：单独一笔，最后补上。
       if (letter == 'i') {
-        result.add(<Offset>[Offset(6 + originX, 8), Offset(6 + originX, 9.5)]);
+        result.add(
+          Stroke.of(<Offset>[Offset(6 + originX, 8), Offset(6 + originX, 9.5)]),
+        );
       }
       originX += _advance[letter] ?? 40;
     }
-    return result;
+    return List<Stroke>.unmodifiable(result);
   }
 
-  /// 整词的书写宽度，用于居中。
-  static double wordWidth() {
+  static double _computeWordWidth() {
     double total = 0;
     for (final String letter in word.split('')) {
       total += _advance[letter] ?? 40;
@@ -141,9 +151,8 @@ abstract final class SplashHandwriting {
       final Offset previous = anchors[i - 1];
       final Offset current = anchors[i];
       final Offset next = anchors[i + 1];
-      // 二次贝塞尔：起点是上一段终点，控制点是当前锚点。
-      for (int step = 1; step <= 6; step++) {
-        final double t = step / 6;
+      for (int step = 1; step <= 8; step++) {
+        final double t = step / 8;
         final double mt = 1 - t;
         final Offset point = Offset(
           mt * mt * previous.dx + 2 * mt * t * current.dx + t * t * next.dx,
@@ -156,67 +165,7 @@ abstract final class SplashHandwriting {
     return points;
   }
 
-  /// 所有笔画的累计长度，用于把进度映射到「写到哪一笔」。
-  static List<double> strokeLengths(List<List<Offset>> strokes) {
-    return <double>[for (final List<Offset> stroke in strokes) _length(stroke)];
-  }
-
-  /// 折线长度。
-  static double _length(List<Offset> points) {
-    double total = 0;
-    for (int i = 0; i < points.length - 1; i++) {
-      total += (points[i + 1] - points[i]).distance;
-    }
-    return total;
-  }
-
-  /// 返回从起点写到 [progress] 处应显示的折线集合。
-  ///
-  /// [progress] 为 0 时无内容，为 1 时返回全部笔画。
-  static List<List<Offset>> partialStrokes(
-    List<List<Offset>> strokes,
-    List<double> lengths,
-    double progress,
-  ) {
-    final double total = lengths.fold<double>(0, (a, b) => a + b);
-    if (progress <= 0 || total <= 0) return const <List<Offset>>[];
-    if (progress >= 1) return strokes;
-    final double target = total * progress;
-    final List<List<Offset>> visible = <List<Offset>>[];
-    double consumed = 0;
-    for (int i = 0; i < strokes.length; i++) {
-      final List<Offset> stroke = strokes[i];
-      final double length = lengths[i];
-      if (consumed >= target) break;
-      final double remain = target - consumed;
-      if (remain >= length) {
-        visible.add(stroke);
-      } else if (remain > 0 && length > 0) {
-        visible.add(_truncate(stroke, remain));
-      }
-      consumed += length;
-    }
-    return visible;
-  }
-
-  /// 截取折线的前 [limit] 长度。
-  static List<Offset> _truncate(List<Offset> points, double limit) {
-    final List<Offset> result = <Offset>[points.first];
-    double run = 0;
-    for (int i = 0; i < points.length - 1; i++) {
-      final double segment = (points[i + 1] - points[i]).distance;
-      if (run + segment >= limit) {
-        final double ratio = segment == 0 ? 0 : (limit - run) / segment;
-        result.add(Offset.lerp(points[i], points[i + 1], ratio)!);
-        break;
-      }
-      result.add(points[i + 1]);
-      run += segment;
-    }
-    return result;
-  }
-
-  /// 手写线条的绘制器：粗线、圆头圆角、带轻微笔锋。
+  /// 手写线条的绘制器：粗线、圆头、带笔锋收放。
   static CustomPainter painter({
     required double progress,
     required Color color,
@@ -230,57 +179,145 @@ abstract final class SplashHandwriting {
   }
 }
 
+/// 一条已预处理的笔画：采样点与累计弧长。
+class Stroke {
+  Stroke._(this.points, this.cumulative, this.length);
+
+  /// 由采样点构建，并算出每个点对应的累计弧长。
+  factory Stroke.of(List<Offset> points) {
+    if (points.length < 2) {
+      return Stroke._(points, const <double>[0], 0);
+    }
+    final List<double> cumulative = <double>[0];
+    double run = 0;
+    for (int i = 0; i < points.length - 1; i++) {
+      run += (points[i + 1] - points[i]).distance;
+      cumulative.add(run);
+    }
+    return Stroke._(points, cumulative, run);
+  }
+
+  final List<Offset> points;
+  final List<double> cumulative;
+  final double length;
+
+  /// 截取前 [limit] 弧长的点列；[limit] 不小于总长时返回全部。
+  List<Offset> take(double limit) {
+    if (limit >= length) return points;
+    if (limit <= 0) return const <Offset>[];
+    final List<Offset> result = <Offset>[points.first];
+    for (int i = 1; i < points.length; i++) {
+      if (cumulative[i] >= limit) {
+        final double span = cumulative[i] - cumulative[i - 1];
+        final double ratio = span <= 0 ? 0 : (limit - cumulative[i - 1]) / span;
+        result.add(Offset.lerp(points[i - 1], points[i], ratio)!);
+        break;
+      }
+      result.add(points[i]);
+    }
+    return result;
+  }
+}
+
 class SplashHandwritingPainter extends CustomPainter {
   SplashHandwritingPainter({
     required this.progress,
     required this.color,
     required this.strokeWidth,
-  }) : _strokes = SplashHandwriting.strokes(),
-       _lengths = SplashHandwriting.strokeLengths(SplashHandwriting.strokes());
+  });
 
   final double progress;
   final Color color;
   final double strokeWidth;
-  final List<List<Offset>> _strokes;
-  final List<double> _lengths;
+
+  /// 笔锋宽度曲线：起笔略细、行笔中段最粗、收笔收窄，模拟毛笔提按。
+  static double _brushScale(double t) {
+    // t 为笔画内的相对位置 0..1。
+    const double start = 0.42;
+    const double peak = 1.0;
+    const double end = 0.55;
+    if (t < 0.18) {
+      return start + (peak - start) * (t / 0.18);
+    }
+    if (t < 0.62) return peak;
+    return peak - (peak - end) * ((t - 0.62) / 0.38);
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
-    final double wordWidth = SplashHandwriting.wordWidth();
+    final List<Stroke> strokes = SplashHandwriting.strokes;
+    final double wordWidth = SplashHandwriting.wordWidth;
     final double scale = size.width / wordWidth;
     final double dy = (size.height - SplashHandwriting.glyphHeight * scale) / 2;
+
+    double total = 0;
+    for (final Stroke stroke in strokes) {
+      total += stroke.length;
+    }
+    double target = total * progress.clamp(0.0, 1.0);
+
     canvas.save();
     canvas.translate(0, dy);
     canvas.scale(scale);
-    final Paint paint = Paint()
+
+    final Paint fill = Paint()
       ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = strokeWidth / scale
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round
+      ..style = PaintingStyle.fill
       ..isAntiAlias = true;
-    for (final List<Offset> stroke in SplashHandwriting.partialStrokes(
-      _strokes,
-      _lengths,
-      progress,
-    )) {
-      if (stroke.length < 2) {
-        // 单点笔画（i 的点）画成小圆。
-        canvas.drawCircle(
-          stroke.first,
-          paint.strokeWidth / 2,
-          paint..style = PaintingStyle.fill,
-        );
-        paint.style = PaintingStyle.stroke;
+    final double baseWidth = strokeWidth / scale;
+
+    for (final Stroke stroke in strokes) {
+      if (target <= 0) break;
+      final double visible = math.min(target, stroke.length);
+      target -= stroke.length;
+      final List<Offset> points = stroke.take(visible);
+      if (points.isEmpty) continue;
+      if (points.length == 1 || visible < 0.5) {
+        // 起笔瞬间画一个圆点，避免出现断裂的小线段。
+        canvas.drawCircle(points.first, baseWidth * 0.32, fill);
         continue;
       }
-      final Path path = Path()..moveTo(stroke.first.dx, stroke.first.dy);
-      for (int i = 1; i < stroke.length; i++) {
-        path.lineTo(stroke[i].dx, stroke[i].dy);
-      }
-      canvas.drawPath(path, paint);
+      _fillTaperedStroke(canvas, points, baseWidth, fill);
     }
     canvas.restore();
+  }
+
+  /// 把折线扩成带宽度变化的闭合轮廓并填充，形成笔锋。
+  void _fillTaperedStroke(
+    Canvas canvas,
+    List<Offset> points,
+    double baseWidth,
+    Paint fill,
+  ) {
+    final int count = points.length;
+    final List<Offset> left = <Offset>[];
+    final List<Offset> right = <Offset>[];
+    for (int i = 0; i < count; i++) {
+      final Offset previous = points[i == 0 ? 0 : i - 1];
+      final Offset next = points[i == count - 1 ? count - 1 : i + 1];
+      final Offset tangent = next - previous;
+      final double magnitude = tangent.distance;
+      final Offset normal = magnitude <= 0.0001
+          ? const Offset(0, 1)
+          : Offset(-tangent.dy / magnitude, tangent.dx / magnitude);
+      final double t = count == 1 ? 0 : i / (count - 1);
+      final double halfWidth = baseWidth * 0.5 * _brushScale(t);
+      left.add(points[i] + normal * halfWidth);
+      right.add(points[i] - normal * halfWidth);
+    }
+    final Path outline = Path()..moveTo(left.first.dx, left.first.dy);
+    for (int i = 1; i < count; i++) {
+      outline.lineTo(left[i].dx, left[i].dy);
+    }
+    for (int i = count - 1; i >= 0; i--) {
+      outline.lineTo(right[i].dx, right[i].dy);
+    }
+    outline.close();
+    canvas.drawPath(outline, fill);
+
+    // 收笔处补一个半圆，避免写出平头。
+    final double endWidth = baseWidth * 0.5 * _brushScale(1);
+    canvas.drawCircle(points.last, endWidth, fill);
   }
 
   @override
