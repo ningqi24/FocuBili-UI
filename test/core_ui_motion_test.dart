@@ -15,7 +15,7 @@ Widget host(Widget child, {bool reduceMotion = false}) {
 
 void main() {
   group('AppPressScale', () {
-    testWidgets('按下时缩小，松开恢复', (WidgetTester tester) async {
+    testWidgets('默认不缩放，且使用设计令牌的时长与曲线', (WidgetTester tester) async {
       await tester.pumpWidget(
         host(
           const AppPressScale(
@@ -24,18 +24,40 @@ void main() {
           ),
         ),
       );
-      final Finder scaleFinder = find.byType(AnimatedScale);
-      expect(tester.widget<AnimatedScale>(scaleFinder).scale, 1.0);
-
-      final TestGesture gesture = await tester.startGesture(
-        tester.getCenter(find.byKey(const Key('press-target'))),
+      final AnimatedScale animated = tester.widget<AnimatedScale>(
+        find.byType(AnimatedScale),
       );
-      await tester.pump();
-      expect(tester.widget<AnimatedScale>(scaleFinder).scale, 0.9);
+      // 未按下时保持原尺寸，时长与曲线走令牌。
+      expect(animated.scale, 1.0);
+      expect(animated.duration, AppDuration.fast);
+      expect(animated.curve, AppCurves.standard);
+    });
 
-      await gesture.up();
+    testWidgets('提供 onTap 时建立可点击层', (WidgetTester tester) async {
+      int taps = 0;
+      await tester.pumpWidget(
+        host(
+          AppPressScale(
+            onTap: () => taps++,
+            child: const SizedBox(
+              key: Key('press-target'),
+              width: 100,
+              height: 100,
+            ),
+          ),
+        ),
+      );
+      expect(find.byType(InkWell), findsOneWidget);
+      await tester.tap(find.byKey(const Key('press-target')));
       await tester.pump();
-      expect(tester.widget<AnimatedScale>(scaleFinder).scale, 1.0);
+      expect(taps, 1);
+    });
+
+    testWidgets('未提供 onTap 时不建立 InkWell', (WidgetTester tester) async {
+      await tester.pumpWidget(
+        host(const AppPressScale(child: SizedBox(width: 100, height: 100))),
+      );
+      expect(find.byType(InkWell), findsNothing);
     });
 
     testWidgets('减弱动态时不缩放', (WidgetTester tester) async {
