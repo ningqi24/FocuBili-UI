@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'tokens.dart';
+
 /// 集中保存应用主题，避免每个页面重复定义颜色和控件样式。
 ///
 /// 视觉遵循“Quiet Focus 静谧专注”设计规范：中性阶固定，默认强调色为 B站粉，
@@ -28,10 +30,10 @@ abstract final class AppTheme {
   static const Color _mutedDark = Color(0xFF9B9BA5);
   static const Color _inkDark = Color(0xFFEDEDF2);
 
-  /// 圆角令牌：卡片与面板统一使用大圆角，是当前视觉语言的主要识别点。
-  static const double radiusCard = 22;
-  static const double radiusPanel = 24;
-  static const double radiusControl = 14;
+  /// 圆角令牌：单一数据源在 [AppRadius]，这里只是保留旧名以免调用点改动。
+  static const double radiusCard = AppRadius.card;
+  static const double radiusPanel = AppRadius.panel;
+  static const double radiusControl = AppRadius.md;
 
   /// 卡片柔和双层投影：近层收边、远层散开，让卡片从背景上"浮"起来。
   ///
@@ -82,6 +84,38 @@ abstract final class AppTheme {
   /// 发丝分隔线颜色，不随强调色变化。
   static Color ruleOf(BuildContext context) =>
       Theme.of(context).brightness == Brightness.light ? _ruleLight : _ruleDark;
+
+  /// 构建全站文字层级：统一行高与字重节奏。
+  ///
+  /// 只调整字重与行高，字号沿用 Material 3 的默认尺度，避免破坏已有布局。
+  static TextTheme _buildTextTheme(Brightness brightness) {
+    final TextTheme base = brightness == Brightness.light
+        ? Typography.blackMountainView
+        : Typography.whiteMountainView;
+    return base.copyWith(
+      // 大标题：页面主标题，字重降低一档让界面更轻盈。
+      headlineSmall: base.headlineSmall?.copyWith(
+        fontWeight: FontWeight.w600,
+        letterSpacing: -0.2,
+      ),
+      // 区块标题。
+      titleLarge: base.titleLarge?.copyWith(
+        fontWeight: FontWeight.w600,
+        letterSpacing: -0.1,
+      ),
+      titleMedium: base.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+      titleSmall: base.titleSmall?.copyWith(fontWeight: FontWeight.w600),
+      // 正文：行高放宽到 1.45，中文长时间阅读更舒适。
+      bodyLarge: base.bodyLarge?.copyWith(height: 1.45),
+      bodyMedium: base.bodyMedium?.copyWith(height: 1.45),
+      bodySmall: base.bodySmall?.copyWith(height: 1.4),
+      // 标签与按钮。
+      labelLarge: base.labelLarge?.copyWith(
+        fontWeight: FontWeight.w600,
+        letterSpacing: 0.1,
+      ),
+    );
+  }
 
   /// 创建跟随静谧蓝的浅色 Material 3 主题。
   static ThemeData light({Color seedColor = _brandColor}) {
@@ -172,6 +206,9 @@ abstract final class AppTheme {
         'Droid Sans Fallback',
         'sans-serif',
       ],
+      // 文字层级：统一字重与字距，让页面不再各自 copyWith 字号。
+      // 具体数值仍在 Material 默认尺度上，只调整可读性相关的部分。
+      textTheme: _buildTextTheme(brightness),
       extensions: <ThemeExtension<dynamic>>[
         AppThemeAccent(seedColor: seedColor),
       ],
