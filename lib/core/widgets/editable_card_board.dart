@@ -8,6 +8,7 @@ import 'package:flutter/rendering.dart';
 
 import 'package:focubili/models/dashboard_layout.dart';
 import 'package:focubili/services/dashboard_layout_service.dart';
+import 'app_fade_in.dart';
 
 export 'package:focubili/models/dashboard_layout.dart'
     show DashboardCardDefinition;
@@ -742,24 +743,30 @@ class _EditableCardBoardState extends State<EditableCardBoard>
                 SizedBox(
                   key: ValueKey('dashboard-card-${card.id}'),
                   width: card.fullWidth ? constraints.maxWidth : width,
-                  child: _DashboardCardPlacement(
-                    key: _cardKeys.putIfAbsent(card.id, () => GlobalKey()),
-                    boardKey: _boardKey,
-                    animate: _dragging != null,
-                    child: _EditableCardTile(
-                      key: ValueKey(card.id),
-                      card: card,
-                      editing: _editing,
-                      desktop: desktop,
-                      wiggle: _wiggle,
-                      dragging: _dragging == card.id,
-                      width: card.fullWidth ? constraints.maxWidth : width,
-                      onHide: () => _hide(card.id),
-                      onRemovalFinished: () => _finishHide(card.id, generation),
-                      onMove: (step) => _moveStep(card.id, step),
-                      onDragStarted: () => _startDrag(card.id),
-                      onDragUpdate: _updateDrag,
-                      onDragEnd: (_) => _stopDrag(),
+                  // 卡片首次出现时依次淡入上移；编辑态与拖动中不做，
+                  // 否则重排会伴随多余的淡入。
+                  child: AppStaggeredFadeIn(
+                    index: children.length,
+                    child: _DashboardCardPlacement(
+                      key: _cardKeys.putIfAbsent(card.id, () => GlobalKey()),
+                      boardKey: _boardKey,
+                      animate: _dragging != null,
+                      child: _EditableCardTile(
+                        key: ValueKey(card.id),
+                        card: card,
+                        editing: _editing,
+                        desktop: desktop,
+                        wiggle: _wiggle,
+                        dragging: _dragging == card.id,
+                        width: card.fullWidth ? constraints.maxWidth : width,
+                        onHide: () => _hide(card.id),
+                        onRemovalFinished: () =>
+                            _finishHide(card.id, generation),
+                        onMove: (step) => _moveStep(card.id, step),
+                        onDragStarted: () => _startDrag(card.id),
+                        onDragUpdate: _updateDrag,
+                        onDragEnd: (_) => _stopDrag(),
+                      ),
                     ),
                   ),
                 ),

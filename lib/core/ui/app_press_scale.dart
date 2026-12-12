@@ -4,7 +4,7 @@ import '../theme/tokens.dart';
 
 /// 按压缩放：按下时轻微缩小，松开回弹，给触觉反馈一个视觉对应。
 ///
-/// 幅度刻意压到 0.97，只在卡片这类大面上使用；小控件缩放会显得廉价。
+/// 默认幅度 0.94：再小就察觉不到，再大会显得廉价。
 /// 系统开启「减弱动态」时不缩放，只保留水波纹。
 class AppPressScale extends StatefulWidget {
   /// 创建按压反馈容器；[onTap] 为空时只做视觉反馈。
@@ -12,7 +12,7 @@ class AppPressScale extends StatefulWidget {
     super.key,
     required this.child,
     this.onTap,
-    this.scale = 0.97,
+    this.scale = 0.94,
     this.borderRadius,
   });
 

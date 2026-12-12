@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
+import '../ui/app_aurora_background.dart';
 
 /// 在国庆红首页的空白处点缀五颗小五角星，适配手机和桌面背景。
 class HomeThemeBackground extends StatelessWidget {
@@ -39,6 +40,15 @@ class HomeThemeBackground extends StatelessWidget {
                   ),
                 ),
               ),
+            ),
+          ),
+        ),
+        // 极光氛围：三团跟随主题色的柔光缓慢漂移，让背景不是死的。
+        // 放在渐变之上、内容之下，不参与点击也不进入语义树。
+        const Positioned.fill(
+          child: ExcludeSemantics(
+            child: IgnorePointer(
+              child: AppAuroraBackground(child: SizedBox.shrink()),
             ),
           ),
         ),
