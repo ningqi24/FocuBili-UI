@@ -8,6 +8,7 @@ import '../../services/subscription_service.dart';
 import 'focus_dashboard.dart';
 import 'focus_timer_scope.dart';
 import 'focus_video_launcher.dart';
+import '../../core/ui/ui.dart';
 
 /// 独立“专注”一级页面，与首页共用同一个应用级计时控制器。
 ///
@@ -51,8 +52,9 @@ class _FocusPageState extends State<FocusPage> {
       // 顶栏透明并延伸到 body 之外：body 里的极光因此能透到状态栏下方，
       // 不再出现「顶栏一条纯色、下面一片雾气」的硬分界。
       extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        title: const Text('专注'),
+      // 玻璃顶栏：高斯模糊下方极光，滚动时内容从它下面柔化穿过。
+      appBar: AppGlassAppBar(
+        title: '专注',
         actions: <Widget>[
           _FocusSubscriptionButton(
             onOpenSubscriptions: widget.onOpenSubscriptions,
@@ -82,16 +84,23 @@ class _FocusPageState extends State<FocusPage> {
       // 下滑返回首页交给 FocusDashboard 的滚动视图处理：页面本身是滚动视图，
       // 外层 GestureDetector 会在手势竞争里输给滚动，收不到垂直拖动。
       body: HomeThemeBackground(
-        child: FocusDashboard(
-          key: const Key('focus-primary-page'),
-          controller: FocusTimerScope.of(context),
-          onOpenVideo: widget.onOpenVideo,
-          onOpenStatistics: widget.onOpenStatistics,
-          onOpenSubscriptions: widget.onOpenSubscriptions,
-          onOpenLearningList: widget.onOpenLearningList,
-          onPullDownToDismiss: widget.onBackToHome,
-          onOpenLinkedVideo: (FocusSession session) =>
-              unawaited(FocusVideoLauncher.open(context, session)),
+        // extendBodyBehindAppBar 让极光铺到状态栏下方，但内容要自己避让顶栏，
+        // 否则首张卡片会钻到标题下面被遮住。
+        child: Padding(
+          padding: EdgeInsets.only(
+            top: MediaQuery.paddingOf(context).top + kToolbarHeight,
+          ),
+          child: FocusDashboard(
+            key: const Key('focus-primary-page'),
+            controller: FocusTimerScope.of(context),
+            onOpenVideo: widget.onOpenVideo,
+            onOpenStatistics: widget.onOpenStatistics,
+            onOpenSubscriptions: widget.onOpenSubscriptions,
+            onOpenLearningList: widget.onOpenLearningList,
+            onPullDownToDismiss: widget.onBackToHome,
+            onOpenLinkedVideo: (FocusSession session) =>
+                unawaited(FocusVideoLauncher.open(context, session)),
+          ),
         ),
       ),
     );
