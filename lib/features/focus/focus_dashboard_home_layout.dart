@@ -341,12 +341,8 @@ extension _FocusDashboardHomeLayout on _FocusDashboardState {
           sliver: SliverList.list(
             children: <Widget>[
               if (!widget.controller.isReady)
-                const Card(
-                  child: Padding(
-                    padding: EdgeInsets.all(32),
-                    child: Center(child: CircularProgressIndicator()),
-                  ),
-                )
+                // 骨架屏：先给出卡片的轮廓与高度，比转圈更能表达「即将出现什么」。
+                const AppSkeletonList(itemCount: 3, itemHeight: 96)
               else ...<Widget>[
                 // 完成卡是会话刚结束时的临时结果，固定在登记卡片之前。
                 if (finishedSession != null) ...<Widget>[

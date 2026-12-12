@@ -13,6 +13,7 @@ import 'learning_folder_appearance.dart';
 import '../../services/bilibili_service.dart';
 import '../../services/learning_list_service.dart';
 import 'learning_video_launcher.dart';
+import '../../../core/ui/ui.dart';
 
 /// 展示并管理保存在当前设备上的学习任务，不包含账号或云端同步功能。
 class LearningListPage extends StatefulWidget {
@@ -1575,7 +1576,8 @@ class _LearningListPageState extends State<LearningListPage> {
   /// 创建可下拉刷新、可拖拽未完成任务，并把已完成任务固定在末尾的列表主体。
   Widget _buildBody() {
     if (_loading && _entries.isEmpty) {
-      return const Center(child: CircularProgressIndicator());
+      // 首屏骨架：保持列表节奏，避免转圈消失后整页重排。
+      return const AppSkeletonList(itemCount: 5, itemHeight: 104);
     }
     final List<LearningListEntry> activeEntries = _activeEntries;
     final List<LearningListEntry> completedEntries = _completedEntries;

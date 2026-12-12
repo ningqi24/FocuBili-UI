@@ -21,6 +21,7 @@ import 'custom_focus_duration_dialog.dart';
 import 'focus_do_not_disturb.dart';
 import 'focus_interruption_dialog.dart';
 import 'focus_timer_controller.dart';
+import '../../core/ui/ui.dart';
 
 part 'focus_dashboard_home_layout.dart';
 part 'focus_dashboard_home_cards.dart';

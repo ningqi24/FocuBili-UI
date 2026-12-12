@@ -28,6 +28,7 @@ import '../profile/user_profile_page.dart';
 import 'search_content_filter_controls.dart';
 import 'search_filter_sheet.dart';
 import 'search_video_row.dart';
+import '../../../core/ui/ui.dart';
 
 /// 标识搜索页当前查找公开视频还是公开用户。
 enum _SearchMode { videos, users }
@@ -1935,7 +1936,8 @@ class _SearchPageState extends State<SearchPage> {
   /// 根据当前状态构建加载、错误、空状态、BV 直达或分页关键词结果。
   Widget _buildResultArea() {
     if (_loading) {
-      return const Center(child: CircularProgressIndicator());
+      // 结果列表用骨架屏占位，形状与真实行一致，加载完成时不会跳变。
+      return const AppSkeletonList(itemCount: 6, itemHeight: 88);
     }
     if (_errorMessage != null) {
       return _SearchMessage(
