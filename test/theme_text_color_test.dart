@@ -11,28 +11,26 @@ void main() {
   for (final Brightness brightness in Brightness.values) {
     final bool isLight = brightness == Brightness.light;
     final ThemeData theme = isLight ? AppTheme.light() : AppTheme.dark();
+    final ColorScheme colors = theme.colorScheme;
 
-    test('${brightness.name}: 正文与标签的文字颜色跟随 ColorScheme', () {
-      // 关键断言：主题里的文字样式不应带 color，
-      // 否则 ColorScheme 无法覆盖，深色/浅色切换就会错色。
-      expect(theme.textTheme.bodyMedium?.color, isNull);
-      expect(theme.textTheme.labelLarge?.color, isNull);
-      expect(theme.textTheme.titleMedium?.color, isNull);
+    test('${brightness.name}: 文字颜色来自 ColorScheme 而不是 Typography', () {
+      // ThemeData 会把 textTheme 的颜色补成 onSurface；关键是它等于
+      // 本主题的 onSurface，而不是 Typography 里写死的那种纯黑/纯白。
+      expect(theme.textTheme.bodyMedium?.color, colors.onSurface);
+      expect(theme.textTheme.titleMedium?.color, colors.onSurface);
+      expect(theme.textTheme.labelLarge?.color, colors.onSurface);
+    });
+
+    test('${brightness.name}: 文字与背景有足够对比', () {
+      final double textL = colors.onSurface.computeLuminance();
+      final double surfaceL = colors.surface.computeLuminance();
+      // 亮度差至少 0.5，确保不是白底白字。
+      expect((textL - surfaceL).abs(), greaterThan(0.5));
     });
 
     test('${brightness.name}: 字重与行高按设计令牌生效', () {
       expect(theme.textTheme.titleMedium?.fontWeight, FontWeight.w600);
       expect(theme.textTheme.bodyMedium?.height, 1.45);
-    });
-
-    test('${brightness.name}: chip 标签颜色可解析为可见前景色', () {
-      final ColorScheme colors = theme.colorScheme;
-      // chip 的默认文字应落在 onSurface 系，与背景有足够对比。
-      final Color expected = colors.onSurface;
-      expect(
-        expected.computeLuminance(),
-        isNot(colors.surface.computeLuminance()),
-      );
     });
   }
 }
