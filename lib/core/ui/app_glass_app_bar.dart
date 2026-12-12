@@ -53,7 +53,7 @@ class AppGlassAppBar extends StatelessWidget implements PreferredSizeWidget {
       height: height,
       child: Row(
         children: <Widget>[
-          if (leading != null) leading!,
+          ?leading,
           Expanded(
             child: Padding(
               padding: EdgeInsets.only(
@@ -70,7 +70,7 @@ class AppGlassAppBar extends StatelessWidget implements PreferredSizeWidget {
               ),
             ),
           ),
-          if (actions != null) ...actions!,
+          ...?actions,
         ],
       ),
     );
