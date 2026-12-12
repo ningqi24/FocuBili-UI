@@ -136,16 +136,15 @@ class AppSkeletonList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
+    // 用可滚动列表而不是 Column：占位块总高经常超过一屏，
+    // Column 会直接抛 RenderFlex overflow。
+    return ListView.builder(
       padding: padding,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          for (int i = 0; i < itemCount; i++) ...<Widget>[
-            AppSkeleton(height: itemHeight, borderRadius: AppRadius.cardAll),
-            const SizedBox(height: AppSpacing.md),
-          ],
-        ],
+      physics: const NeverScrollableScrollPhysics(),
+      itemCount: itemCount,
+      itemBuilder: (BuildContext context, int index) => Padding(
+        padding: const EdgeInsets.only(bottom: AppSpacing.md),
+        child: AppSkeleton(height: itemHeight, borderRadius: AppRadius.cardAll),
       ),
     );
   }
