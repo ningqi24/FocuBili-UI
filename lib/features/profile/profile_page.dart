@@ -519,83 +519,89 @@ class _ProfilePageState extends State<ProfilePage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        AppCard(
-          key: const Key('profile-account-card'),
-          variant: AppCardVariant.floating,
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Builder(
-            builder: (BuildContext context) => Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                LayoutBuilder(
-                  // 账号布局函数以父约束判断空间，给大字账号摘要预留足够宽度。
-                  builder: (BuildContext context, BoxConstraints constraints) {
-                    final double textScale =
-                        MediaQuery.textScalerOf(context).scale(18) / 18;
-                    final bool inline =
-                        constraints.maxWidth >=
-                        520 * (textScale > 1 ? textScale : 1);
-                    final Widget summary = Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        _buildAvatar(radius: 24),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
+        AppTiltCard(
+          borderRadius: AppRadius.cardAll,
+          child: AppCard(
+            key: const Key('profile-account-card'),
+            variant: AppCardVariant.floating,
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Builder(
+              builder: (BuildContext context) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  LayoutBuilder(
+                    // 账号布局函数以父约束判断空间，给大字账号摘要预留足够宽度。
+                    builder:
+                        (BuildContext context, BoxConstraints constraints) {
+                          final double textScale =
+                              MediaQuery.textScalerOf(context).scale(18) / 18;
+                          final bool inline =
+                              constraints.maxWidth >=
+                              520 * (textScale > 1 ? textScale : 1);
+                          final Widget summary = Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: <Widget>[
-                              Text(
-                                _accountTitle(),
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w600,
+                              _buildAvatar(radius: 24),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: <Widget>[
+                                    Text(
+                                      _accountTitle(),
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      _accountDescription(),
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall
+                                          ?.copyWith(
+                                            color: Theme.of(
+                                              context,
+                                            ).colorScheme.onSurfaceVariant,
+                                          ),
+                                    ),
+                                  ],
                                 ),
                               ),
-                              const SizedBox(height: 4),
-                              Text(
-                                _accountDescription(),
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: Theme.of(context).textTheme.bodySmall
-                                    ?.copyWith(
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.onSurfaceVariant,
-                                    ),
+                            ],
+                          );
+                          if (inline) {
+                            return Row(
+                              children: <Widget>[
+                                Expanded(child: summary),
+                                const SizedBox(width: 12),
+                                _buildAccountAction(),
+                              ],
+                            );
+                          }
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: <Widget>[
+                              summary,
+                              const SizedBox(height: 12),
+                              Align(
+                                alignment: Alignment.centerRight,
+                                child: _buildAccountAction(),
                               ),
                             ],
-                          ),
-                        ),
-                      ],
-                    );
-                    if (inline) {
-                      return Row(
-                        children: <Widget>[
-                          Expanded(child: summary),
-                          const SizedBox(width: 12),
-                          _buildAccountAction(),
-                        ],
-                      );
-                    }
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: <Widget>[
-                        summary,
-                        const SizedBox(height: 12),
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: _buildAccountAction(),
-                        ),
-                      ],
-                    );
-                  },
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                _buildWeeklyStats(),
-              ],
+                          );
+                        },
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  _buildWeeklyStats(),
+                ],
+              ),
             ),
           ),
         ),
@@ -824,54 +830,57 @@ class _ProfileTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ColorScheme colors = Theme.of(context).colorScheme;
-    final Widget row = AppCard(
-      variant: AppCardVariant.raised,
-      padding: EdgeInsets.zero,
+    final Widget row = AppPressScale(
+      borderRadius: AppRadius.cardAll,
       onTap: onTap,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 52),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-          child: Row(
-            children: <Widget>[
-              Container(
-                width: 30,
-                height: 30,
-                decoration: BoxDecoration(
-                  color: AppTheme.sunkenOf(context),
-                  borderRadius: AppRadius.smAll,
-                ),
-                child: Icon(icon, size: 18, color: colors.onSurfaceVariant),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
-                ),
-              ),
-              if (showBadge) ...<Widget>[
+      child: AppCard(
+        variant: AppCardVariant.raised,
+        padding: EdgeInsets.zero,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 52),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+            child: Row(
+              children: <Widget>[
                 Container(
-                  key: const Key('profile-settings-update-dot'),
-                  width: 9,
-                  height: 9,
+                  width: 30,
+                  height: 30,
                   decoration: BoxDecoration(
-                    color: colors.error,
-                    shape: BoxShape.circle,
+                    color: AppTheme.sunkenOf(context),
+                    borderRadius: AppRadius.smAll,
+                  ),
+                  child: Icon(icon, size: 18, color: colors.onSurfaceVariant),
+                ),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
-                const SizedBox(width: 8),
+                if (showBadge) ...<Widget>[
+                  Container(
+                    key: const Key('profile-settings-update-dot'),
+                    width: 9,
+                    height: 9,
+                    decoration: BoxDecoration(
+                      color: colors.error,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                ],
+                Icon(
+                  Icons.chevron_right_rounded,
+                  size: 20,
+                  color: colors.onSurfaceVariant,
+                ),
               ],
-              Icon(
-                Icons.chevron_right_rounded,
-                size: 20,
-                color: colors.onSurfaceVariant,
-              ),
-            ],
+            ),
           ),
         ),
       ),
