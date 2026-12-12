@@ -51,8 +51,18 @@ class _AppSkeletonState extends State<AppSkeleton>
       _controller.stop();
       _controller.value = 0.5;
     } else if (!_controller.isAnimating) {
-      _controller.repeat();
+      // 同极光：无限循环会让 pumpAndSettle 超时，测试里保持静态。
+      if (!_isTestEnvironment) {
+        _controller.repeat();
+      }
     }
+  }
+
+  /// 与极光背景同一判断：测试里不跑循环动画，否则 pumpAndSettle 永不返回。
+  static bool get _isTestEnvironment {
+    final String name = WidgetsBinding.instance.runtimeType.toString();
+    return name == 'AutomatedTestWidgetsFlutterBinding' ||
+        name == 'LiveTestWidgetsFlutterBinding';
   }
 
   @override

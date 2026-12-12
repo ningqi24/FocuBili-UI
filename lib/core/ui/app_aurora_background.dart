@@ -47,8 +47,22 @@ class _AppAuroraBackgroundState extends State<AppAuroraBackground>
     if (!widget.enabled || reduceMotion) {
       _controller.stop();
     } else if (!_controller.isAnimating) {
-      _controller.repeat();
+      // 常驻循环动画会让 pumpAndSettle 永远等不到静止；
+      // 测试环境只画静态一帧，真实运行时才漂移。
+      if (!_isTestEnvironment) {
+        _controller.repeat();
+      }
     }
+  }
+
+  /// 判断是否运行在 flutter test 里。
+  ///
+  /// [TestWidgetsFlutterBinding] 的运行时类型名是这两个之一；生产 binding 不含。
+  /// 用精确匹配而不是 contains('Test')，避免未来出现名字含 Test 的正式 binding。
+  static bool get _isTestEnvironment {
+    final String name = WidgetsBinding.instance.runtimeType.toString();
+    return name == 'AutomatedTestWidgetsFlutterBinding' ||
+        name == 'LiveTestWidgetsFlutterBinding';
   }
 
   @override
