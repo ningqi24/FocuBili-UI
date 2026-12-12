@@ -123,8 +123,9 @@ class _AuroraPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final bool isLight = brightness == Brightness.light;
-    // 光晕强度压得很低：它是背景，不该抢内容。
-    final double alpha = isLight ? 0.10 : 0.16;
+    // 深色背景上粉色本身对比度低，透明度要更高才看得见；
+    // 日间再高就会糊成一片，所以两档差别明显。
+    final double alpha = isLight ? 0.10 : 0.30;
     final double t = phase * 2 * math.pi;
     final List<_Glow> glows = <_Glow>[
       _Glow(

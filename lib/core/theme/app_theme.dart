@@ -85,13 +85,13 @@ abstract final class AppTheme {
   static Color ruleOf(BuildContext context) =>
       Theme.of(context).brightness == Brightness.light ? _ruleLight : _ruleDark;
 
-  /// 构建全站文字层级：统一行高与字重节奏。
+  /// 在全站默认文字层级上调整字重与行高。
   ///
-  /// 只调整字重与行高，字号沿用 Material 3 的默认尺度，避免破坏已有布局。
-  static TextTheme _buildTextTheme(Brightness brightness) {
-    final TextTheme base = brightness == Brightness.light
-        ? Typography.blackMountainView
-        : Typography.whiteMountainView;
+  /// 关键：不能在 Typography.blackMountainView 上改。那套排版自带写死的
+  /// 黑/白 color，ColorScheme 就再也管不到文字颜色 —— 表现为日间模式下
+  /// chip、按钮里的字变成白色，看不见。
+  /// 因此这里只 copyWith 字重与行高，color 保持为空，让上层按 ColorScheme 解析。
+  static TextTheme _buildTextTheme(TextTheme base) {
     return base.copyWith(
       // 大标题：页面主标题，字重降低一档让界面更轻盈。
       headlineSmall: base.headlineSmall?.copyWith(
@@ -208,7 +208,10 @@ abstract final class AppTheme {
       ],
       // 文字层级：统一字重与字距，让页面不再各自 copyWith 字号。
       // 具体数值仍在 Material 默认尺度上，只调整可读性相关的部分。
-      textTheme: _buildTextTheme(brightness),
+      // 先建默认主题拿到其 TextTheme（颜色由 ColorScheme 决定），再叠加字重。
+      textTheme: _buildTextTheme(
+        ThemeData(useMaterial3: true, colorScheme: colors).textTheme,
+      ),
       extensions: <ThemeExtension<dynamic>>[
         AppThemeAccent(seedColor: seedColor),
       ],
