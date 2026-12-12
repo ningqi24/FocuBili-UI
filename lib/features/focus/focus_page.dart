@@ -48,8 +48,9 @@ class _FocusPageState extends State<FocusPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // 与“我的”页保持一致：使用主题底色。透明会让玻璃下方的采样区无内容可采，
-      // 反而在底栏下显出一层暗色遮罩。
+      // 顶栏透明并延伸到 body 之外：body 里的极光因此能透到状态栏下方，
+      // 不再出现「顶栏一条纯色、下面一片雾气」的硬分界。
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
         title: const Text('专注'),
         actions: <Widget>[

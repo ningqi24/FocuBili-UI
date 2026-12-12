@@ -334,7 +334,21 @@ abstract final class AppTheme {
         selectedColor: colors.primaryContainer,
         side: BorderSide(color: rule),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        labelStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+        // 必须显式给颜色：ChipThemeData.labelStyle 会整体替换默认标签样式，
+        // 留空时不同 Flutter 版本兜底不同，曾导致日间模式白字看不见。
+        labelStyle: TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w500,
+          color: colors.onSurface,
+        ),
+        // 选中态用容器前景色，与 primaryContainer 配对。
+        secondaryLabelStyle: TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w500,
+          color: colors.onPrimaryContainer,
+        ),
+        // 勾选图标同样跟随前景色。
+        checkmarkColor: colors.onPrimaryContainer,
       ),
       dialogTheme: DialogThemeData(
         elevation: 0,
@@ -352,7 +366,9 @@ abstract final class AppTheme {
       ),
       appBarTheme: AppBarTheme(
         systemOverlayStyle: systemOverlayStyle(brightness),
-        backgroundColor: paper,
+        // 透明顶栏 + 页面自身的高斯模糊：下方极光透上来，
+        // 不再出现「顶栏一条纯色、下面一片雾气」的硬分界。
+        backgroundColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
