@@ -6,6 +6,7 @@ import '../../core/layout/adaptive_layout.dart';
 import '../../core/layout/floating_bottom_bar_inset.dart';
 import '../../core/router/app_router.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/ui/ui.dart';
 import '../../core/widgets/editable_card_board.dart';
 import '../../models/focus_session.dart';
 import '../../services/dashboard_layout_service.dart';
@@ -518,12 +519,12 @@ class _ProfilePageState extends State<ProfilePage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        Card(
+        AppCard(
           key: const Key('profile-account-card'),
-          margin: EdgeInsets.zero,
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
+          variant: AppCardVariant.floating,
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: Builder(
+            builder: (BuildContext context) => Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
                 LayoutBuilder(
@@ -592,7 +593,7 @@ class _ProfilePageState extends State<ProfilePage> {
                     );
                   },
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSpacing.lg),
                 _buildWeeklyStats(),
               ],
             ),
@@ -823,56 +824,54 @@ class _ProfileTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ColorScheme colors = Theme.of(context).colorScheme;
-    final Widget row = Card(
-      margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 46),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Row(
-              children: <Widget>[
+    final Widget row = AppCard(
+      variant: AppCardVariant.raised,
+      padding: EdgeInsets.zero,
+      onTap: onTap,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 52),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+          child: Row(
+            children: <Widget>[
+              Container(
+                width: 30,
+                height: 30,
+                decoration: BoxDecoration(
+                  color: AppTheme.sunkenOf(context),
+                  borderRadius: AppRadius.smAll,
+                ),
+                child: Icon(icon, size: 18, color: colors.onSurfaceVariant),
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
+                ),
+              ),
+              if (showBadge) ...<Widget>[
                 Container(
-                  width: 30,
-                  height: 30,
+                  key: const Key('profile-settings-update-dot'),
+                  width: 9,
+                  height: 9,
                   decoration: BoxDecoration(
-                    color: AppTheme.sunkenOf(context),
-                    borderRadius: BorderRadius.circular(9),
-                  ),
-                  child: Icon(icon, size: 18, color: colors.onSurfaceVariant),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
+                    color: colors.error,
+                    shape: BoxShape.circle,
                   ),
                 ),
-                if (showBadge) ...<Widget>[
-                  Container(
-                    key: const Key('profile-settings-update-dot'),
-                    width: 9,
-                    height: 9,
-                    decoration: BoxDecoration(
-                      color: colors.error,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                ],
-                Icon(
-                  Icons.chevron_right_rounded,
-                  size: 20,
-                  color: colors.onSurfaceVariant,
-                ),
+                const SizedBox(width: 8),
               ],
-            ),
+              Icon(
+                Icons.chevron_right_rounded,
+                size: 20,
+                color: colors.onSurfaceVariant,
+              ),
+            ],
           ),
         ),
       ),
