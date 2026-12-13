@@ -84,23 +84,18 @@ class _FocusPageState extends State<FocusPage> {
       // 下滑返回首页交给 FocusDashboard 的滚动视图处理：页面本身是滚动视图，
       // 外层 GestureDetector 会在手势竞争里输给滚动，收不到垂直拖动。
       body: HomeThemeBackground(
-        // extendBodyBehindAppBar 让极光铺到状态栏下方，但内容要自己避让顶栏，
-        // 否则首张卡片会钻到标题下面被遮住。
-        child: Padding(
-          padding: EdgeInsets.only(
-            top: MediaQuery.paddingOf(context).top + kToolbarHeight,
-          ),
-          child: FocusDashboard(
-            key: const Key('focus-primary-page'),
-            controller: FocusTimerScope.of(context),
-            onOpenVideo: widget.onOpenVideo,
-            onOpenStatistics: widget.onOpenStatistics,
-            onOpenSubscriptions: widget.onOpenSubscriptions,
-            onOpenLearningList: widget.onOpenLearningList,
-            onPullDownToDismiss: widget.onBackToHome,
-            onOpenLinkedVideo: (FocusSession session) =>
-                unawaited(FocusVideoLauncher.open(context, session)),
-          ),
+        // AppBar 用 preferredSize 占位，body 不必再加顶部留白；
+        // extendBodyBehindAppBar 只是让极光铺到状态栏后面。
+        child: FocusDashboard(
+          key: const Key('focus-primary-page'),
+          controller: FocusTimerScope.of(context),
+          onOpenVideo: widget.onOpenVideo,
+          onOpenStatistics: widget.onOpenStatistics,
+          onOpenSubscriptions: widget.onOpenSubscriptions,
+          onOpenLearningList: widget.onOpenLearningList,
+          onPullDownToDismiss: widget.onBackToHome,
+          onOpenLinkedVideo: (FocusSession session) =>
+              unawaited(FocusVideoLauncher.open(context, session)),
         ),
       ),
     );
