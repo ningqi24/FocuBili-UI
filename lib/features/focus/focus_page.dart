@@ -48,54 +48,54 @@ class FocusPage extends StatefulWidget {
 class _FocusPageState extends State<FocusPage> {
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      // 顶栏透明并延伸到 body 之外：body 里的极光因此能透到状态栏下方，
-      // 不再出现「顶栏一条纯色、下面一片雾气」的硬分界。
-      extendBodyBehindAppBar: true,
-      // 玻璃顶栏：高斯模糊下方极光，滚动时内容从它下面柔化穿过。
-      appBar: AppGlassAppBar(
-        title: '专注',
-        actions: <Widget>[
-          _FocusSubscriptionButton(
-            onOpenSubscriptions: widget.onOpenSubscriptions,
-          ),
-          IconButton(
-            key: const Key('open-learning-list'),
-            // 学习清单按钮切换到“清单”一级页。
-            onPressed: widget.onOpenLearningList,
-            icon: const Icon(Icons.menu_book_rounded),
-            tooltip: '学习清单',
-          ),
-          IconButton(
-            key: const Key('open-focus-statistics'),
-            // 统计按钮打开本机专注看板与统一记录管理页。
-            onPressed: widget.onOpenStatistics,
-            icon: const Icon(Icons.insights_rounded),
-            tooltip: '专注数据',
-          ),
-          IconButton(
-            // 顶部打开视频函数直接切换到搜索页。
-            onPressed: widget.onOpenVideo,
-            icon: const Icon(Icons.search_rounded),
-            tooltip: '打开视频',
-          ),
-        ],
-      ),
+    // 叠加式玻璃顶栏：body 铺满全屏，顶栏叠在它之上并做高斯模糊。
+    // 只有这样模糊才采样得到滚动上来的内容（Scaffold.appBar 做不到）。
+    return AppGlassScaffold(
+      title: '专注',
+      actions: <Widget>[
+        _FocusSubscriptionButton(
+          onOpenSubscriptions: widget.onOpenSubscriptions,
+        ),
+        IconButton(
+          key: const Key('open-learning-list'),
+          // 学习清单按钮切换到“清单”一级页。
+          onPressed: widget.onOpenLearningList,
+          icon: const Icon(Icons.menu_book_rounded),
+          tooltip: '学习清单',
+        ),
+        IconButton(
+          key: const Key('open-focus-statistics'),
+          // 统计按钮打开本机专注看板与统一记录管理页。
+          onPressed: widget.onOpenStatistics,
+          icon: const Icon(Icons.insights_rounded),
+          tooltip: '专注数据',
+        ),
+        IconButton(
+          // 顶部打开视频函数直接切换到搜索页。
+          onPressed: widget.onOpenVideo,
+          icon: const Icon(Icons.search_rounded),
+          tooltip: '打开视频',
+        ),
+      ],
       // 下滑返回首页交给 FocusDashboard 的滚动视图处理：页面本身是滚动视图，
       // 外层 GestureDetector 会在手势竞争里输给滚动，收不到垂直拖动。
+      // HomeThemeBackground 铺满全屏，内容自己用 barInset 预留顶部。
       body: HomeThemeBackground(
-        // AppBar 用 preferredSize 占位，body 不必再加顶部留白；
-        // extendBodyBehindAppBar 只是让极光铺到状态栏后面。
-        child: FocusDashboard(
-          key: const Key('focus-primary-page'),
-          controller: FocusTimerScope.of(context),
-          onOpenVideo: widget.onOpenVideo,
-          onOpenStatistics: widget.onOpenStatistics,
-          onOpenSubscriptions: widget.onOpenSubscriptions,
-          onOpenLearningList: widget.onOpenLearningList,
-          onPullDownToDismiss: widget.onBackToHome,
-          onOpenLinkedVideo: (FocusSession session) =>
-              unawaited(FocusVideoLauncher.open(context, session)),
+        // 顶栏是叠加的，内容要自己预留状态栏 + 标题栏高度，
+        // 之后滚动时内容会滑到顶栏下方被模糊。
+        child: Padding(
+          padding: EdgeInsets.only(top: AppGlassScaffold.barInset(context)),
+          child: FocusDashboard(
+            key: const Key('focus-primary-page'),
+            controller: FocusTimerScope.of(context),
+            onOpenVideo: widget.onOpenVideo,
+            onOpenStatistics: widget.onOpenStatistics,
+            onOpenSubscriptions: widget.onOpenSubscriptions,
+            onOpenLearningList: widget.onOpenLearningList,
+            onPullDownToDismiss: widget.onBackToHome,
+            onOpenLinkedVideo: (FocusSession session) =>
+                unawaited(FocusVideoLauncher.open(context, session)),
+          ),
         ),
       ),
     );
