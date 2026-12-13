@@ -81,21 +81,19 @@ class _FocusPageState extends State<FocusPage> {
       // 外层 GestureDetector 会在手势竞争里输给滚动，收不到垂直拖动。
       // HomeThemeBackground 铺满全屏，内容自己用 barInset 预留顶部。
       body: HomeThemeBackground(
-        // 顶栏是叠加的，内容要自己预留状态栏 + 标题栏高度，
-        // 之后滚动时内容会滑到顶栏下方被模糊。
-        child: Padding(
-          padding: EdgeInsets.only(top: AppGlassScaffold.barInset(context)),
-          child: FocusDashboard(
-            key: const Key('focus-primary-page'),
-            controller: FocusTimerScope.of(context),
-            onOpenVideo: widget.onOpenVideo,
-            onOpenStatistics: widget.onOpenStatistics,
-            onOpenSubscriptions: widget.onOpenSubscriptions,
-            onOpenLearningList: widget.onOpenLearningList,
-            onPullDownToDismiss: widget.onBackToHome,
-            onOpenLinkedVideo: (FocusSession session) =>
-                unawaited(FocusVideoLauncher.open(context, session)),
-          ),
+        // 顶栏是叠加的，留白交给滚动视图内部的 sliver（topInset），
+        // 包在外层会让内容滚不到顶栏后面，模糊就失效了。
+        child: FocusDashboard(
+          key: const Key('focus-primary-page'),
+          topInset: AppGlassScaffold.barInset(context),
+          controller: FocusTimerScope.of(context),
+          onOpenVideo: widget.onOpenVideo,
+          onOpenStatistics: widget.onOpenStatistics,
+          onOpenSubscriptions: widget.onOpenSubscriptions,
+          onOpenLearningList: widget.onOpenLearningList,
+          onPullDownToDismiss: widget.onBackToHome,
+          onOpenLinkedVideo: (FocusSession session) =>
+              unawaited(FocusVideoLauncher.open(context, session)),
         ),
       ),
     );

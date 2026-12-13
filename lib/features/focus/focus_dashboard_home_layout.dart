@@ -336,7 +336,7 @@ extension _FocusDashboardHomeLayout on _FocusDashboardState {
           key: const Key('focus-adaptive-cards'),
           padding: EdgeInsets.fromLTRB(
             horizontalPadding,
-            12,
+            12 + widget.topInset,
             horizontalPadding,
             32,
           ),

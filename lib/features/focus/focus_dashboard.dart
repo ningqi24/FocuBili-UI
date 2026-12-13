@@ -44,10 +44,17 @@ class FocusDashboard extends StatefulWidget {
     this.layoutService,
     this.subscriptionService,
     this.onPullDownToDismiss,
+    this.topInset = 0,
   });
 
   /// 列表已在顶部时继续下拉触发的回调；为空表示不支持该手势。
   final VoidCallback? onPullDownToDismiss;
+
+  /// 滚动内容顶部的额外留白，用于让叠加式玻璃顶栏盖在上方。
+  ///
+  /// 必须作用在滚动视图内部的 sliver 上：包在外层会把滚动视图的绘制边界
+  /// 整体下移，内容就再也滚不到顶栏后面，模糊也就没有可采样的对象。
+  final double topInset;
 
   final FocusTimerController controller;
   final VoidCallback onOpenVideo;
