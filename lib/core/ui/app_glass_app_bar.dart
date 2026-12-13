@@ -2,8 +2,6 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
-import '../theme/tokens.dart';
-
 /// 高斯模糊顶栏：完全透明，只把下方内容虚化，不压底色。
 ///
 /// 关键实现细节：底层必须是真正的 [AppBar]，而不是自己用 Row + SafeArea 拼一个。

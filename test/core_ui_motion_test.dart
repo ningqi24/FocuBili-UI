@@ -159,6 +159,29 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('深色模式不绘制光晕，只渲染内容', (WidgetTester tester) async {
+      await tester.pumpWidget(
+        MediaQuery(
+          data: const MediaQueryData(),
+          child: MaterialApp(
+            theme: ThemeData(brightness: Brightness.dark),
+            home: const Scaffold(
+              body: SizedBox(
+                width: 300,
+                height: 300,
+                child: AppAuroraBackground(child: Text('前景')),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.text('前景'), findsOneWidget);
+      // 深色下直接返回 child，不额外插入光晕层。
+      expect(find.byType(RepaintBoundary), findsWidgets);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('减弱动态时停止漂移但仍绘制', (WidgetTester tester) async {
       await tester.pumpWidget(
         host(

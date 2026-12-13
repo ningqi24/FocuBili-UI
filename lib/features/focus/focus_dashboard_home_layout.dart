@@ -58,9 +58,11 @@ extension _FocusDashboardHomeLayout on _FocusDashboardState {
           onVerticalDragCancel: () => _homeDragExtent = 0,
           child: Padding(
             key: const Key('focus-home-hero'),
+            // 首页没有 AppBar，顶栏直接画在 body 里；这里补状态栏高度，
+            // 让品牌栏不被系统状态栏压住（MainShell 不再统一做顶部避让）。
             padding: EdgeInsets.fromLTRB(
               horizontalPadding,
-              16,
+              16 + MediaQuery.paddingOf(context).top,
               horizontalPadding,
               12 + FloatingBottomBarInset.of(context),
             ),

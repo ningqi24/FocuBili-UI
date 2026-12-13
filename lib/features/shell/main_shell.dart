@@ -596,7 +596,11 @@ class _MainShellState extends State<MainShell>
       canPop: _currentIndex == 0 && _transitionTo == null,
       onPopInvokedWithResult: _handleSystemBack,
       child: Scaffold(
+        // 背景层铺到状态栏后面，避免状态栏区域露出 Scaffold 底色形成色带。
+        // 内容避让由各页面自己负责：有 AppBar 的页面由 AppBar 处理，
+        // 搜索页已有 paddingOf(top)，首页在 hero 里补。
         body: SafeArea(
+          top: false,
           bottom: false,
           child: LayoutBuilder(
             builder: (BuildContext context, BoxConstraints constraints) {
