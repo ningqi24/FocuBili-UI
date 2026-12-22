@@ -59,6 +59,9 @@ abstract final class AppMotionRaw {
   static const Duration exit = Duration(milliseconds: 120);
   static const Duration breathe = Duration(milliseconds: 1200);
 
+  /// 主题明暗切换的过渡时长。
+  static const Duration themeSwitch = Duration(milliseconds: 140);
+
   /// 快启快收：起步快、收尾稳。
   static const Curve enterCurve = Cubic(0.2, 0.0, 0.0, 1.0);
   static const Curve exitCurve = Cubic(0.4, 0.0, 1.0, 1.0);
@@ -364,6 +367,7 @@ class AppSemanticMotion {
   Duration get enter => AppMotionRaw.enter;
   Duration get exit => AppMotionRaw.exit;
   Duration get breathe => AppMotionRaw.breathe;
+  Duration get themeSwitch => AppMotionRaw.themeSwitch;
   Curve get enterCurve => AppMotionRaw.enterCurve;
   Curve get exitCurve => AppMotionRaw.exitCurve;
   Curve get stateCurve => AppMotionRaw.stateCurve;

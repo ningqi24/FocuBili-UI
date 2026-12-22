@@ -26,8 +26,15 @@ abstract final class AppFonts {
     'sans-serif',
   ];
 
+  /// 启动时字体预读的最长等待；超时静默跳过，不阻塞首帧。
+  static const Duration preloadTimeout = Duration(milliseconds: 600);
+
   /// 预加载随包字体；资源不存在或加载失败时静默返回。
   static Future<void> preload() async {
+    // 没有任何字体资源时不调用 FontLoader.load()，避免空加载的未定义行为。
+    if (assets.isEmpty) {
+      return;
+    }
     try {
       final FontLoader loader = FontLoader(family);
       for (final String asset in assets) {

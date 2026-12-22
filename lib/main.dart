@@ -13,6 +13,8 @@ import 'package:window_manager/window_manager.dart';
 import 'app.dart';
 import 'core/layout/device_orientation_policy.dart';
 import 'core/theme/app_theme.dart';
+import 'theme/theme_bootstrap.dart';
+import 'theme/typography.dart';
 import 'platform/app_platform.dart';
 import 'platform/platform_capabilities.dart';
 import 'platform/platform_services.dart';
@@ -278,20 +280,41 @@ Future<void> main(List<String> args) async {
   await _prepareWindowsDesktop();
   // Android 启动方向由 MainActivity 在 Flutter 首帧前决定，避免未稳定的窗口尺寸把平板误判成手机。
   await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
-  // 首帧前先按浅色背景设置深色系统图标，后续由应用主题自动同步明暗模式。
+  // 首帧主题：主题偏好与字体预读并行启动，各自有超时上限，
+  // 总等待取两者中的最大值（400ms / 600ms），不超过原生启动屏的容忍度。
+  final Future<AppThemeBootstrap> themeLoad = AppThemeBootstrap.load();
+  final Future<void> fontLoad = _preloadStartupFonts();
+  final AppThemeBootstrap initialTheme = await themeLoad;
+  await fontLoad;
+  // 按首帧实际明暗设置系统栏图标，避免启动阶段图标颜色闪变。
   SystemChrome.setSystemUIOverlayStyle(
-    AppTheme.systemOverlayStyle(Brightness.light),
+    AppTheme.systemOverlayStyle(
+      initialTheme.resolveBrightness(
+        WidgetsBinding.instance.platformDispatcher.platformBrightness,
+      ),
+    ),
   );
   runApp(
     LiquidGlassWidgets.wrap(
       // MaterialApp 下必须桥接应用主题的明暗，否则玻璃边框和阴影在系统深色模式下会错位。
       brightnessResolver: Theme.maybeBrightnessOf,
-      child: const FocuBiliApp(
+      child: FocuBiliApp(
         checkForUpdatesOnStart: true,
         // 真实启动展示启动页；资源加载与缓存预热全部完成后进入主界面。
         showSplash: true,
         startupTasks: _warmUpStartup,
+        initialTheme: initialTheme,
       ),
     ),
   );
+}
+
+/// 并行预读随包字体，最多等待 600ms；缺失或超时都静默跳过。
+Future<void> _preloadStartupFonts() async {
+  try {
+    await AppFonts.preload().timeout(AppFonts.preloadTimeout);
+  } catch (_) {
+    // 字体资源缺失或加载超时都不阻塞启动，沿用系统默认字体。
+    return;
+  }
 }

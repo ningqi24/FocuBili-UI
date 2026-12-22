@@ -22,6 +22,8 @@ import 'features/profile/app_theme_mode_controller.dart';
 import 'features/profile/app_text_scale_controller.dart';
 import 'core/theme/app_text_scale.dart';
 import 'features/shell/main_shell.dart';
+import 'theme/theme_bootstrap.dart';
+import 'theme/tokens.dart';
 import 'models/focus_session.dart';
 import 'models/video_preview.dart';
 import 'services/app_update_service.dart';
@@ -47,6 +49,7 @@ class FocuBiliApp extends StatefulWidget {
     this.checkForUpdatesOnStart = false,
     this.showSplash = false,
     this.startupTasks,
+    this.initialTheme,
   });
 
   final FocusTimerController? focusTimerController;
@@ -66,6 +69,10 @@ class FocuBiliApp extends StatefulWidget {
 
   /// 与启动动画并行的异步初始化；超时不会阻塞主界面。
   final Future<void> Function()? startupTasks;
+
+  /// 启动前预读到的首帧主题（AppThemeBootstrap.load 的结果）。
+  /// 提供后首帧就使用正确的明暗与强调色，控制器不再重复读盘。
+  final AppThemeBootstrap? initialTheme;
 
   /// 创建持有全应用专注状态的根组件状态。
   @override
@@ -131,9 +138,15 @@ class _FocuBiliAppState extends State<FocuBiliApp> with WidgetsBindingObserver {
     _appUpdateController = widget.appUpdateController ?? AppUpdateController();
     _ownsAppThemeModeController = widget.appThemeModeController == null;
     _appThemeModeController =
-        widget.appThemeModeController ?? AppThemeModeController();
+        widget.appThemeModeController ??
+        AppThemeModeController(
+          initialMode: widget.initialTheme?.mode,
+          initialSeedColor: widget.initialTheme?.seedColor,
+        );
     _appThemeModeController.addListener(_handleThemeModeChanged);
-    unawaited(_appThemeModeController.initialize());
+    if (!_appThemeModeController.loaded) {
+      unawaited(_appThemeModeController.initialize());
+    }
     _ownsAppTextScaleController = widget.appTextScaleController == null;
     _appTextScaleController =
         widget.appTextScaleController ?? AppTextScaleController();
@@ -175,6 +188,22 @@ class _FocuBiliAppState extends State<FocuBiliApp> with WidgetsBindingObserver {
     _clipboardLinkMonitor.setForeground(state == AppLifecycleState.resumed);
     if (_firstLaunchReady) {
       _subscriptions.setForeground(state == AppLifecycleState.resumed);
+    }
+  }
+
+  /// 系统「减弱动态效果」开关变化时重建，让主题切换动画时长立即跟上。
+  @override
+  void didChangeAccessibilityFeatures() {
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  /// 平台明暗变化时重建，跟随系统的主题与系统栏图标亮度同步刷新。
+  @override
+  void didChangePlatformBrightness() {
+    if (mounted) {
+      setState(() {});
     }
   }
 
@@ -432,6 +461,12 @@ class _FocuBiliAppState extends State<FocuBiliApp> with WidgetsBindingObserver {
   /// 创建整套应用界面，并把页面导航交给统一路由处理。
   @override
   Widget build(BuildContext context) {
+    // 每次 build 都读取当前系统开关，用户随时切换都能立即生效。
+    final bool reduceMotion = WidgetsBinding
+        .instance
+        .platformDispatcher
+        .accessibilityFeatures
+        .disableAnimations;
     return MaterialApp(
       navigatorKey: _navigatorKey,
       scaffoldMessengerKey: _scaffoldMessengerKey,
@@ -443,6 +478,9 @@ class _FocuBiliAppState extends State<FocuBiliApp> with WidgetsBindingObserver {
       theme: AppTheme.light(seedColor: _appThemeModeController.seedColor),
       darkTheme: AppTheme.dark(seedColor: _appThemeModeController.seedColor),
       themeMode: _appThemeModeController.mode,
+      themeAnimationDuration: reduceMotion
+          ? Duration.zero
+          : const AppSemanticMotion().themeSwitch,
       home: SplashGate(
         enabled: widget.showSplash,
         warmUp: widget.startupTasks,

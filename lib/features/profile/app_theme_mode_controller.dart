@@ -5,13 +5,23 @@ import '../../services/app_theme_mode_service.dart';
 /// 管理全应用外观模式与主题强调色，并在切换后通知根组件立即换色。
 class AppThemeModeController extends ChangeNotifier {
   /// 创建主题控制器；测试可注入只使用内存的主题存储服务。
-  AppThemeModeController({AppThemeModeService? service})
-    : _service = service ?? const AppThemeModeService();
+  ///
+  /// [initialMode] / [initialSeedColor] 用于启动前已由
+  /// AppThemeBootstrap 预读得到的首帧主题：传入后即视为已加载，
+  /// [initialize] 不会再读一次本地偏好。
+  AppThemeModeController({
+    AppThemeModeService? service,
+    ThemeMode? initialMode,
+    Color? initialSeedColor,
+  }) : _service = service ?? const AppThemeModeService(),
+       _mode = initialMode ?? ThemeMode.system,
+       _seedColor = initialSeedColor ?? const Color(defaultThemeSeedColorValue),
+       _loaded = initialMode != null || initialSeedColor != null;
 
   final AppThemeModeService _service;
-  ThemeMode _mode = ThemeMode.system;
-  Color _seedColor = const Color(defaultThemeSeedColorValue);
-  bool _loaded = false;
+  ThemeMode _mode;
+  Color _seedColor;
+  bool _loaded;
   bool _savingMode = false;
   bool _savingColor = false;
   bool _disposed = false;
