@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../theme/accents.dart';
+
+export '../theme/accents.dart' show defaultThemeSeedColorValue;
+
 /// 允许测试用内存版 SharedPreferences 替代真实设备存储。
 typedef ThemeModePreferencesLoader = Future<SharedPreferences> Function();
-
-/// 应用默认的主题强调色：B站粉。
-const int defaultThemeSeedColorValue = 0xFFFB7299;
 
 /// 当前设备读取和保存全应用外观模式与主题强调色，不会上传用户选择。
 class AppThemeModeService {

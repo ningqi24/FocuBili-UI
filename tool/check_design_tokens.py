@@ -6,6 +6,8 @@ Phase 0 为 report-only：默认与 --check 都只输出统计并返回 0，避�
 
 扫描范围：lib/**/*.dart，排除 lib/theme/ 与迁移期兼容目录 lib/core/theme/。
 只检查代码，跳过行注释与块注释（保留字符串，避免误伤 URL）。
+行内豁免：命中所在行（或跨行表达式的起始/结束行）的注释里写 `token-allow`
+时跳过该命中，并单独统计被豁免数量；仅用于确有必要的例外。
 """
 
 import argparse
@@ -98,19 +100,36 @@ def line_of(text: str, index: int) -> int:
     return text.count('\n', 0, index) + 1
 
 
-def scan() -> tuple[int, list[tuple[str, int, str, str]]]:
+def allowed_lines(source: str) -> set[int]:
+    """返回包含 `token-allow` 注释的行号集合（按原始源码计算）。"""
+    return {
+        number
+        for number, line in enumerate(source.splitlines(), start=1)
+        if 'token-allow' in line
+    }
+
+
+def scan() -> tuple[int, list[tuple[str, int, str, str]], int]:
     findings: list[tuple[str, int, str, str]] = []
+    skipped = 0
     scanned = 0
     for path in sorted((ROOT / 'lib').rglob('*.dart')):
         rel = path.relative_to(ROOT).as_posix()
         if rel.startswith(ALLOWED_PREFIXES):
             continue
         scanned += 1
-        text = strip_comments(path.read_text(encoding='utf-8'))
+        source = path.read_text(encoding='utf-8')
+        text = strip_comments(source)
+        allow = allowed_lines(source)
         for rule, _, pattern in RULES:
             for match in pattern.finditer(text):
-                findings.append((rel, line_of(text, match.start()), rule, match.group(0).strip()))
-    return scanned, findings
+                start_line = line_of(text, match.start())
+                end_line = line_of(text, max(match.start(), match.end() - 1))
+                if any(line in allow for line in range(start_line, end_line + 1)):
+                    skipped += 1
+                    continue
+                findings.append((rel, start_line, rule, match.group(0).strip()))
+    return scanned, findings, skipped
 
 
 def main() -> int:
@@ -123,7 +142,7 @@ def main() -> int:
                         help='最多列出多少条明细，默认 20')
     args = parser.parse_args()
 
-    scanned, findings = scan()
+    scanned, findings, skipped = scan()
     counts = Counter(rule for _, _, rule, _ in findings)
     files_by_rule: dict[str, set[str]] = defaultdict(set)
     for rel, _, rule, _ in findings:
@@ -137,6 +156,8 @@ def main() -> int:
     for rule, label, _ in RULES:
         print(f'{rule:<24}{counts.get(rule, 0):>6}{len(files_by_rule.get(rule, ())):>8}  {label}')
     print(f'合计: {len(findings)} 处，分布在 {len({f[0] for f in findings})} 个文件')
+    if skipped:
+        print(f'已按 token-allow 豁免 {skipped} 处')
     if top_files:
         print('热点文件:')
         for rel, count in top_files:

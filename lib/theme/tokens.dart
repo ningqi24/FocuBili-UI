@@ -1,0 +1,649 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import 'accents.dart';
+
+/// 设计系统唯一真相源：原始 Token → 语义 Token → ThemeExtension → context 扩展。
+///
+/// 约定：
+/// - 原始 Token（*Raw / AppPalette）只允许在 lib/theme/ 内部引用；
+/// - 业务 Widget 只通过 `context.tokens` 读取语义 Token；
+/// - 明暗映射集中在 [AppSemanticColors] / [AppSemanticGlass] / [AppSemanticShadows]。
+
+// ───────────── 原始 Token ─────────────
+
+/// 间距原始值。
+abstract final class AppSpaceRaw {
+  static const double s0 = 0;
+  static const double s2 = 2;
+  static const double s4 = 4;
+  static const double s8 = 8;
+  static const double s12 = 12;
+  static const double s16 = 16;
+  static const double s20 = 20;
+  static const double s24 = 24;
+  static const double s32 = 32;
+  static const double s48 = 48;
+}
+
+/// 尺寸原始值。
+abstract final class AppSizeRaw {
+  static const double touchTarget = 44;
+  static const double iconSm = 16;
+  static const double iconMd = 20;
+  static const double iconLg = 24;
+}
+
+/// 圆角原始值。
+abstract final class AppRadiusRaw {
+  static const double xs = 6;
+  static const double sm = 10;
+  static const double md = 14;
+  static const double card = 22;
+  static const double panel = 24;
+  static const double pill = 999;
+}
+
+/// 描边宽度原始值。
+abstract final class AppStrokeRaw {
+  static const double hairline = 0.5;
+  static const double regular = 1;
+  static const double focus = 2;
+}
+
+/// 动效原始值：时长、曲线与弹簧。
+abstract final class AppMotionRaw {
+  static const Duration feedback = Duration(milliseconds: 100);
+  static const Duration state = Duration(milliseconds: 140);
+  static const Duration enter = Duration(milliseconds: 150);
+  static const Duration exit = Duration(milliseconds: 120);
+  static const Duration breathe = Duration(milliseconds: 1200);
+
+  /// 快启快收：起步快、收尾稳。
+  static const Curve enterCurve = Cubic(0.2, 0.0, 0.0, 1.0);
+  static const Curve exitCurve = Cubic(0.4, 0.0, 1.0, 1.0);
+  static const Curve stateCurve = Cubic(0.2, 0.0, 0.0, 1.0);
+
+  /// 轻回弹：只用于小元素的出现，幅度极克制（兼容旧 AppCurves.gentleSpring）。
+  static const Curve gentleSpring = Cubic(0.34, 1.32, 0.64, 1);
+
+  static const SpringDescription pressSpring = SpringDescription(
+    mass: 1,
+    stiffness: 420,
+    damping: 30,
+  );
+  static const SpringDescription settleSpring = SpringDescription(
+    mass: 1,
+    stiffness: 280,
+    damping: 26,
+  );
+}
+
+/// 模糊半径原始值。
+abstract final class AppBlurRaw {
+  static const double bar = 20;
+  static const double overlay = 24;
+  static const double card = 16;
+}
+
+/// 原始色板：只允许在 lib/theme/ 内使用。
+abstract final class AppPalette {
+  // 中性阶 · 明
+  static const Color ink = Color(0xFF1A1A20);
+  static const Color paper = Color(0xFFFAFAF8);
+  static const Color white = Color(0xFFFFFFFF);
+  static const Color sunken = Color(0xFFF1F0EC);
+  static const Color rule = Color(0xFFE4E3DE);
+  static const Color muted = Color(0xFF6E6E78);
+  // 中性阶 · 暗
+  static const Color inkDark = Color(0xFFEDEDF2);
+  static const Color backgroundDark = Color(0xFF121216);
+  static const Color surfaceDark = Color(0xFF1C1C22);
+  static const Color sunkenDark = Color(0xFF232329);
+  static const Color ruleDark = Color(0xFF2E2E36);
+  static const Color mutedDark = Color(0xFF9B9BA5);
+  // 品牌与强调
+  static const Color brand = Color(defaultThemeSeedColorValue);
+  static const Color brandDark = Color(0xFFFFB3C8);
+  static const Color brandOnDark = Color(0xFF3A0A1A);
+  static const Color brandContainer = Color(0xFFFDE3EB);
+  static const Color brandContainerDark = Color(0xFF5E2237);
+  static const Color onBrandContainer = Color(0xFF6A1B33);
+  static const Color onBrandContainerDark = Color(0xFFFFD9E4);
+  static const Color nationalDay = Color(nationalDayRedValue);
+  // 状态
+  static const Color success = Color(0xFF4F7A5F);
+  static const Color warning = Color(0xFF8A6A33);
+  static const Color error = Color(0xFFA8443C);
+  static const Color errorDark = Color(0xFFC9736B);
+  static const Color errorOnDark = Color(0xFF2A1210);
+  // 装饰 / 结构
+  static const Color homeTopLight = Color(0xFFFCFCFA);
+  static const Color homeBottomLight = Color(0xFFF4F4F0);
+  static const Color homeTopDark = Color(0xFF16161B);
+  static const Color homeBottomDark = Color(0xFF121216);
+  static const Color starLight = Color(0xFFB98727);
+  static const Color starDark = Color(0xFFE2BD72);
+  static const Color shadow = Color(0xFF1A1A20);
+  static const Color black = Color(0xFF000000);
+  static const Color transparent = Color(0x00000000);
+  static const Color switchThumbSelected = Color(0xFFFFF8F2);
+}
+
+// ───────────── 语义 Token ─────────────
+
+/// 语义颜色：页面与组件只按角色取色，不直接引用原始色板。
+@immutable
+class AppSemanticColors {
+  const AppSemanticColors({
+    required this.surfaceCanvas,
+    required this.surfaceCard,
+    required this.surfaceSunken,
+    required this.surfaceOverlay,
+    required this.homeGradientTop,
+    required this.homeGradientBottom,
+    required this.festivalStar,
+    required this.splashBackground,
+    required this.splashInk,
+    required this.textPrimary,
+    required this.textSecondary,
+    required this.textTertiary,
+    required this.textDisabled,
+    required this.textOnAccent,
+    required this.textOnAccentContainer,
+    required this.borderSubtle,
+    required this.borderStrong,
+    required this.borderFocus,
+    required this.accent,
+    required this.accentContainer,
+    required this.accentSoft,
+    required this.onAccent,
+    required this.onAccentContainer,
+    required this.success,
+    required this.warning,
+    required this.error,
+    required this.scrim,
+  });
+
+  final Color surfaceCanvas;
+  final Color surfaceCard;
+  final Color surfaceSunken;
+  final Color surfaceOverlay;
+  final Color homeGradientTop;
+  final Color homeGradientBottom;
+  final Color festivalStar;
+  final Color splashBackground;
+  final Color splashInk;
+  final Color textPrimary;
+  final Color textSecondary;
+  final Color textTertiary;
+  final Color textDisabled;
+  final Color textOnAccent;
+  final Color textOnAccentContainer;
+  final Color borderSubtle;
+  final Color borderStrong;
+  final Color borderFocus;
+  final Color accent;
+  final Color accentContainer;
+  final Color accentSoft;
+  final Color onAccent;
+  final Color onAccentContainer;
+  final Color success;
+  final Color warning;
+  final Color error;
+  final Color scrim;
+
+  /// 浅色语义映射。
+  factory AppSemanticColors.light(AppAccentColors a) {
+    return AppSemanticColors(
+      surfaceCanvas: AppPalette.paper,
+      surfaceCard: AppPalette.white,
+      surfaceSunken: AppPalette.sunken,
+      surfaceOverlay: AppPalette.white.withValues(alpha: 0.86),
+      homeGradientTop: AppPalette.homeTopLight,
+      homeGradientBottom: AppPalette.homeBottomLight,
+      festivalStar: AppPalette.starLight.withValues(alpha: 0.42),
+      splashBackground: AppPalette.white,
+      splashInk: a.lightPrimary,
+      textPrimary: AppPalette.ink,
+      textSecondary: AppPalette.muted,
+      textTertiary: AppPalette.muted.withValues(alpha: 0.72),
+      textDisabled: AppPalette.muted.withValues(alpha: 0.5),
+      textOnAccent: a.lightOnPrimary,
+      textOnAccentContainer: a.lightOnContainer,
+      borderSubtle: AppPalette.rule,
+      borderStrong: AppPalette.ink.withValues(alpha: 0.12),
+      borderFocus: a.lightPrimary,
+      accent: a.lightPrimary,
+      accentContainer: a.lightContainer,
+      accentSoft: a.lightPrimary.withValues(alpha: 0.12),
+      onAccent: a.lightOnPrimary,
+      onAccentContainer: a.lightOnContainer,
+      success: AppPalette.success,
+      warning: AppPalette.warning,
+      error: AppPalette.error,
+      scrim: AppPalette.black.withValues(alpha: 0.32),
+    );
+  }
+
+  /// 深色语义映射。
+  factory AppSemanticColors.dark(AppAccentColors a) {
+    return AppSemanticColors(
+      surfaceCanvas: AppPalette.backgroundDark,
+      surfaceCard: AppPalette.surfaceDark,
+      surfaceSunken: AppPalette.sunkenDark,
+      surfaceOverlay: AppPalette.surfaceDark.withValues(alpha: 0.86),
+      homeGradientTop: AppPalette.homeTopDark,
+      homeGradientBottom: AppPalette.homeBottomDark,
+      festivalStar: AppPalette.starDark.withValues(alpha: 0.48),
+      splashBackground: AppPalette.white,
+      splashInk: a.darkPrimary,
+      textPrimary: AppPalette.inkDark,
+      textSecondary: AppPalette.mutedDark,
+      textTertiary: AppPalette.mutedDark.withValues(alpha: 0.72),
+      textDisabled: AppPalette.mutedDark.withValues(alpha: 0.5),
+      textOnAccent: a.darkOnPrimary,
+      textOnAccentContainer: a.darkOnContainer,
+      borderSubtle: AppPalette.ruleDark,
+      borderStrong: AppPalette.white.withValues(alpha: 0.14),
+      borderFocus: a.darkPrimary,
+      accent: a.darkPrimary,
+      accentContainer: a.darkContainer,
+      accentSoft: a.darkPrimary.withValues(alpha: 0.16),
+      onAccent: a.darkOnPrimary,
+      onAccentContainer: a.darkOnContainer,
+      success: AppPalette.success,
+      warning: AppPalette.warning,
+      error: AppPalette.errorDark,
+      scrim: AppPalette.black.withValues(alpha: 0.48),
+    );
+  }
+
+  static Color _c(Color a, Color b, double t) => Color.lerp(a, b, t)!;
+
+  /// 明暗主题切换时逐字段插值。
+  static AppSemanticColors lerp(
+    AppSemanticColors a,
+    AppSemanticColors b,
+    double t,
+  ) {
+    return AppSemanticColors(
+      surfaceCanvas: _c(a.surfaceCanvas, b.surfaceCanvas, t),
+      surfaceCard: _c(a.surfaceCard, b.surfaceCard, t),
+      surfaceSunken: _c(a.surfaceSunken, b.surfaceSunken, t),
+      surfaceOverlay: _c(a.surfaceOverlay, b.surfaceOverlay, t),
+      homeGradientTop: _c(a.homeGradientTop, b.homeGradientTop, t),
+      homeGradientBottom: _c(a.homeGradientBottom, b.homeGradientBottom, t),
+      festivalStar: _c(a.festivalStar, b.festivalStar, t),
+      splashBackground: _c(a.splashBackground, b.splashBackground, t),
+      splashInk: _c(a.splashInk, b.splashInk, t),
+      textPrimary: _c(a.textPrimary, b.textPrimary, t),
+      textSecondary: _c(a.textSecondary, b.textSecondary, t),
+      textTertiary: _c(a.textTertiary, b.textTertiary, t),
+      textDisabled: _c(a.textDisabled, b.textDisabled, t),
+      textOnAccent: _c(a.textOnAccent, b.textOnAccent, t),
+      textOnAccentContainer: _c(
+        a.textOnAccentContainer,
+        b.textOnAccentContainer,
+        t,
+      ),
+      borderSubtle: _c(a.borderSubtle, b.borderSubtle, t),
+      borderStrong: _c(a.borderStrong, b.borderStrong, t),
+      borderFocus: _c(a.borderFocus, b.borderFocus, t),
+      accent: _c(a.accent, b.accent, t),
+      accentContainer: _c(a.accentContainer, b.accentContainer, t),
+      accentSoft: _c(a.accentSoft, b.accentSoft, t),
+      onAccent: _c(a.onAccent, b.onAccent, t),
+      onAccentContainer: _c(a.onAccentContainer, b.onAccentContainer, t),
+      success: _c(a.success, b.success, t),
+      warning: _c(a.warning, b.warning, t),
+      error: _c(a.error, b.error, t),
+      scrim: _c(a.scrim, b.scrim, t),
+    );
+  }
+}
+
+/// 语义间距：不随明暗变化。
+@immutable
+class AppSemanticSpacing {
+  const AppSemanticSpacing();
+
+  double get pageHorizontal => AppSpaceRaw.s16;
+  double get cardPadding => AppSpaceRaw.s12;
+  EdgeInsets get page => EdgeInsets.symmetric(horizontal: pageHorizontal);
+  EdgeInsets get card => EdgeInsets.all(cardPadding);
+  EdgeInsets get cardRoomy => const EdgeInsets.all(AppSpaceRaw.s16);
+  double get section => AppSpaceRaw.s24;
+  double get inline => AppSpaceRaw.s8;
+  double get tight => AppSpaceRaw.s4;
+  double get touchTarget => AppSizeRaw.touchTarget;
+}
+
+/// 语义尺寸：图标与触控区。
+@immutable
+class AppSemanticSizes {
+  const AppSemanticSizes();
+
+  double get touchTarget => AppSizeRaw.touchTarget;
+  double get iconSm => AppSizeRaw.iconSm;
+  double get iconMd => AppSizeRaw.iconMd;
+  double get iconLg => AppSizeRaw.iconLg;
+}
+
+/// 语义圆角。
+@immutable
+class AppSemanticRadii {
+  const AppSemanticRadii();
+
+  BorderRadius get card => BorderRadius.circular(AppRadiusRaw.card);
+  BorderRadius get panel => BorderRadius.circular(AppRadiusRaw.panel);
+  BorderRadius get control => BorderRadius.circular(AppRadiusRaw.md);
+  BorderRadius get chip => BorderRadius.circular(AppRadiusRaw.sm);
+  BorderRadius get pill => BorderRadius.circular(AppRadiusRaw.pill);
+  BorderRadius get sheet =>
+      const BorderRadius.vertical(top: Radius.circular(AppRadiusRaw.panel));
+}
+
+/// 语义描边宽度。
+@immutable
+class AppSemanticStroke {
+  const AppSemanticStroke();
+
+  double get hairline => AppStrokeRaw.hairline;
+  double get regular => AppStrokeRaw.regular;
+  double get focus => AppStrokeRaw.focus;
+}
+
+/// 语义动效：时长、曲线与弹簧。
+@immutable
+class AppSemanticMotion {
+  const AppSemanticMotion();
+
+  Duration get feedback => AppMotionRaw.feedback;
+  Duration get state => AppMotionRaw.state;
+  Duration get enter => AppMotionRaw.enter;
+  Duration get exit => AppMotionRaw.exit;
+  Duration get breathe => AppMotionRaw.breathe;
+  Curve get enterCurve => AppMotionRaw.enterCurve;
+  Curve get exitCurve => AppMotionRaw.exitCurve;
+  Curve get stateCurve => AppMotionRaw.stateCurve;
+  SpringDescription get pressSpring => AppMotionRaw.pressSpring;
+  SpringDescription get settleSpring => AppMotionRaw.settleSpring;
+}
+
+/// 语义玻璃材质：模糊半径、染色与发丝线。
+@immutable
+class AppSemanticGlass {
+  const AppSemanticGlass({
+    required this.barBlur,
+    required this.overlayBlur,
+    required this.cardBlur,
+    required this.barTint,
+    required this.overlayTint,
+    required this.cardTint,
+    required this.hairline,
+    required this.hairlineWidth,
+  });
+
+  final double barBlur;
+  final double overlayBlur;
+  final double cardBlur;
+  final Color barTint;
+  final Color overlayTint;
+  final Color cardTint;
+  final Color hairline;
+  final double hairlineWidth;
+
+  /// 浅色玻璃映射。
+  factory AppSemanticGlass.light() => AppSemanticGlass(
+    barBlur: AppBlurRaw.bar,
+    overlayBlur: AppBlurRaw.overlay,
+    cardBlur: AppBlurRaw.card,
+    barTint: AppPalette.white.withValues(alpha: 0.18),
+    overlayTint: AppPalette.white.withValues(alpha: 0.86),
+    cardTint: AppPalette.white.withValues(alpha: 0.72),
+    hairline: AppPalette.rule.withValues(alpha: 0.9),
+    hairlineWidth: AppStrokeRaw.hairline,
+  );
+
+  /// 深色玻璃映射。
+  factory AppSemanticGlass.dark() => AppSemanticGlass(
+    barBlur: AppBlurRaw.bar,
+    overlayBlur: AppBlurRaw.overlay,
+    cardBlur: AppBlurRaw.card,
+    barTint: AppPalette.backgroundDark.withValues(alpha: 0.22),
+    overlayTint: AppPalette.surfaceDark.withValues(alpha: 0.86),
+    cardTint: AppPalette.surfaceDark.withValues(alpha: 0.72),
+    hairline: AppPalette.white.withValues(alpha: 0.08),
+    hairlineWidth: AppStrokeRaw.hairline,
+  );
+
+  static double _d(double a, double b, double t) => a + (b - a) * t;
+
+  /// 明暗主题切换时逐字段插值。
+  static AppSemanticGlass lerp(
+    AppSemanticGlass a,
+    AppSemanticGlass b,
+    double t,
+  ) {
+    return AppSemanticGlass(
+      barBlur: _d(a.barBlur, b.barBlur, t),
+      overlayBlur: _d(a.overlayBlur, b.overlayBlur, t),
+      cardBlur: _d(a.cardBlur, b.cardBlur, t),
+      barTint: Color.lerp(a.barTint, b.barTint, t)!,
+      overlayTint: Color.lerp(a.overlayTint, b.overlayTint, t)!,
+      cardTint: Color.lerp(a.cardTint, b.cardTint, t)!,
+      hairline: Color.lerp(a.hairline, b.hairline, t)!,
+      hairlineWidth: _d(a.hairlineWidth, b.hairlineWidth, t),
+    );
+  }
+}
+
+/// 语义阴影：明暗各一套，层级克制。
+@immutable
+class AppSemanticShadows {
+  const AppSemanticShadows({required this.card, required this.overlay});
+
+  final List<BoxShadow> card;
+  final List<BoxShadow> overlay;
+
+  /// 浅色阴影映射。
+  factory AppSemanticShadows.light() => AppSemanticShadows(
+    card: <BoxShadow>[
+      BoxShadow(
+        color: AppPalette.shadow.withValues(alpha: 0.04),
+        blurRadius: 2,
+        offset: const Offset(0, 1),
+      ),
+      BoxShadow(
+        color: AppPalette.shadow.withValues(alpha: 0.06),
+        blurRadius: 16,
+        offset: const Offset(0, 6),
+      ),
+    ],
+    overlay: <BoxShadow>[
+      BoxShadow(
+        color: AppPalette.shadow.withValues(alpha: 0.04),
+        blurRadius: 2,
+        offset: const Offset(0, 1),
+      ),
+      BoxShadow(
+        color: AppPalette.shadow.withValues(alpha: 0.08),
+        blurRadius: 24,
+        offset: const Offset(0, 12),
+      ),
+    ],
+  );
+
+  /// 深色阴影映射：更深的投影配合描边维持层级。
+  factory AppSemanticShadows.dark() => AppSemanticShadows(
+    card: <BoxShadow>[
+      BoxShadow(
+        color: AppPalette.black.withValues(alpha: 0.24),
+        blurRadius: 2,
+        offset: const Offset(0, 1),
+      ),
+      BoxShadow(
+        color: AppPalette.black.withValues(alpha: 0.32),
+        blurRadius: 16,
+        offset: const Offset(0, 6),
+      ),
+    ],
+    overlay: <BoxShadow>[
+      BoxShadow(
+        color: AppPalette.black.withValues(alpha: 0.24),
+        blurRadius: 2,
+        offset: const Offset(0, 1),
+      ),
+      BoxShadow(
+        color: AppPalette.black.withValues(alpha: 0.40),
+        blurRadius: 24,
+        offset: const Offset(0, 12),
+      ),
+    ],
+  );
+
+  static List<BoxShadow> _lerpShadows(
+    List<BoxShadow> a,
+    List<BoxShadow> b,
+    double t,
+  ) {
+    final int count = a.length < b.length ? a.length : b.length;
+    return <BoxShadow>[
+      for (int i = 0; i < count; i++) BoxShadow.lerp(a[i], b[i], t)!,
+    ];
+  }
+
+  /// 明暗主题切换时逐字段插值。
+  static AppSemanticShadows lerp(
+    AppSemanticShadows a,
+    AppSemanticShadows b,
+    double t,
+  ) {
+    return AppSemanticShadows(
+      card: _lerpShadows(a.card, b.card, t),
+      overlay: _lerpShadows(a.overlay, b.overlay, t),
+    );
+  }
+}
+
+/// 系统栏样式：透明状态栏/导航栏，图标亮度跟随主题。
+abstract final class AppSystemUi {
+  static SystemUiOverlayStyle overlayStyle(Brightness brightness) {
+    final bool isLight = brightness == Brightness.light;
+    return SystemUiOverlayStyle(
+      statusBarColor: AppPalette.transparent,
+      statusBarIconBrightness: isLight ? Brightness.dark : Brightness.light,
+      statusBarBrightness: isLight ? Brightness.light : Brightness.dark,
+      systemNavigationBarColor: AppPalette.transparent,
+      systemNavigationBarDividerColor: AppPalette.transparent,
+      systemNavigationBarIconBrightness: isLight
+          ? Brightness.dark
+          : Brightness.light,
+    );
+  }
+}
+
+// ───────────── ThemeExtension 与 context 扩展 ─────────────
+
+/// 语义 Token 的唯一载体，通过 ThemeExtension 注入 ThemeData。
+@immutable
+class AppSemanticTokens extends ThemeExtension<AppSemanticTokens> {
+  const AppSemanticTokens({
+    required this.brightness,
+    required this.colors,
+    required this.glass,
+    required this.shadows,
+  });
+
+  final Brightness brightness;
+  final AppSemanticColors colors;
+  final AppSemanticGlass glass;
+  final AppSemanticShadows shadows;
+
+  // 不随明暗变化的布局/动效 Token 用常量 getter，避免换肤时重复插值。
+  AppSemanticSpacing get spacing => const AppSemanticSpacing();
+  AppSemanticSizes get sizes => const AppSemanticSizes();
+  AppSemanticRadii get radii => const AppSemanticRadii();
+  AppSemanticStroke get stroke => const AppSemanticStroke();
+  AppSemanticMotion get motion => const AppSemanticMotion();
+
+  /// 浅色语义 Token。
+  factory AppSemanticTokens.light(AppAccentColors accent) {
+    return AppSemanticTokens(
+      brightness: Brightness.light,
+      colors: AppSemanticColors.light(accent),
+      glass: AppSemanticGlass.light(),
+      shadows: AppSemanticShadows.light(),
+    );
+  }
+
+  /// 深色语义 Token。
+  factory AppSemanticTokens.dark(AppAccentColors accent) {
+    return AppSemanticTokens(
+      brightness: Brightness.dark,
+      colors: AppSemanticColors.dark(accent),
+      glass: AppSemanticGlass.dark(),
+      shadows: AppSemanticShadows.dark(),
+    );
+  }
+
+  @override
+  AppSemanticTokens copyWith({
+    Brightness? brightness,
+    AppSemanticColors? colors,
+    AppSemanticGlass? glass,
+    AppSemanticShadows? shadows,
+  }) {
+    return AppSemanticTokens(
+      brightness: brightness ?? this.brightness,
+      colors: colors ?? this.colors,
+      glass: glass ?? this.glass,
+      shadows: shadows ?? this.shadows,
+    );
+  }
+
+  @override
+  AppSemanticTokens lerp(covariant AppSemanticTokens? other, double t) {
+    if (other == null) {
+      return this;
+    }
+    return AppSemanticTokens(
+      brightness: t < 0.5 ? brightness : other.brightness,
+      colors: AppSemanticColors.lerp(colors, other.colors, t),
+      glass: AppSemanticGlass.lerp(glass, other.glass, t),
+      shadows: AppSemanticShadows.lerp(shadows, other.shadows, t),
+    );
+  }
+}
+
+/// 语义 Token 的 context 读取入口。
+///
+/// Widget 只允许通过这里读取设计决策；缺少 [AppSemanticTokens] 时在 debug
+/// 模式直接断言，避免悄悄回退到写死值。
+extension AppTokensContext on BuildContext {
+  /// 读取语义 Token；要求上层由 AppTheme.light()/dark() 构建主题。
+  AppSemanticTokens get tokens {
+    final AppSemanticTokens? tokens = Theme.of(
+      this,
+    ).extension<AppSemanticTokens>();
+    assert(
+      tokens != null,
+      '未找到 AppSemanticTokens：请用 AppTheme.light()/dark() 构建 ThemeData，'
+      '测试里请使用 test/support/app_test_harness.dart 注入主题。',
+    );
+    return tokens ?? AppSemanticTokens.light(AppAccentColors.brand);
+  }
+
+  /// Material 标准语义角色（由同一份手写 ColorScheme 提供）。
+  ColorScheme get scheme => Theme.of(this).colorScheme;
+
+  /// 系统「减弱动态效果」开关。
+  bool get reduceMotion => MediaQuery.maybeDisableAnimationsOf(this) ?? false;
+
+  /// 动效时长：减弱动态下折叠为零。
+  Duration motionDuration(Duration base) => reduceMotion ? Duration.zero : base;
+
+  /// 动效曲线：减弱动态下退化为线性。
+  Curve motionCurve(Curve base) => reduceMotion ? Curves.linear : base;
+}
