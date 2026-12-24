@@ -16,6 +16,7 @@ MaterialApp appTestApp({
   AppThemeBootstrap? initialTheme,
   String? title,
   Map<String, WidgetBuilder>? routes,
+  RouteFactory? onGenerateRoute,
   TransitionBuilder? builder,
   NavigatorObserver? navigatorObserver,
 }) {
@@ -34,6 +35,7 @@ MaterialApp appTestApp({
     themeMode: effectiveMode,
     home: home,
     routes: routes ?? const <String, WidgetBuilder>{},
+    onGenerateRoute: onGenerateRoute,
     builder: builder,
     navigatorObservers: navigatorObserver == null
         ? const <NavigatorObserver>[]

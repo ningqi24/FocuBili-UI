@@ -7,6 +7,7 @@ import 'package:focubili/features/focus/focus_page.dart';
 import 'package:focubili/features/focus/focus_timer_controller.dart';
 import 'package:focubili/features/focus/focus_timer_scope.dart';
 import 'package:focubili/services/subscription_service.dart';
+import 'support/app_test_harness.dart';
 
 /// 注册首页专注台的第一版用户流程组件测试。
 void main() {
@@ -155,7 +156,7 @@ void main() {
     // 订阅入口现在由 FocusPage 的 AppBar 提供，因此需要完整页面骨架。
     for (final hero in [true, false]) {
       await tester.pumpWidget(
-        MaterialApp(
+        appTestApp(
           home: hero
               ? FocusDashboard(
                   key: const ValueKey(true),

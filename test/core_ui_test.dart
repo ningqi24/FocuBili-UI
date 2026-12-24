@@ -2,19 +2,27 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:focubili/core/ui/ui.dart';
+import 'support/app_test_harness.dart';
 
 void main() {
   group('AppCard', () {
     testWidgets('三档层级都能渲染且带圆角', (WidgetTester tester) async {
       for (final AppCardVariant variant in AppCardVariant.values) {
         await tester.pumpWidget(
-          MaterialApp(
+          appTestApp(
             home: Scaffold(
               body: AppCard(variant: variant, child: const Text('内容')),
             ),
           ),
         );
         expect(find.text('内容'), findsOneWidget);
+        expect(tester.widget<AppCard>(find.byType(AppCard)).variant, variant);
+        if (variant == AppCardVariant.glass) {
+          expect(find.byType(AppGlass), findsOneWidget);
+          expect(find.byType(BackdropFilter), findsOneWidget);
+          expect(tester.takeException(), isNull);
+          continue;
+        }
         final DecoratedBox box = tester.widget<DecoratedBox>(
           find
               .descendant(
@@ -24,24 +32,74 @@ void main() {
               .first,
         );
         final BoxDecoration decoration = box.decoration as BoxDecoration;
-        expect(decoration.borderRadius, AppRadius.cardAll);
+        expect(
+          decoration.borderRadius,
+          BorderRadius.circular(AppRadiusRaw.card),
+        );
         expect(tester.takeException(), isNull);
       }
     });
 
     testWidgets('无 onTap 时不出现水波纹层', (WidgetTester tester) async {
       await tester.pumpWidget(
-        const MaterialApp(
+        appTestApp(
           home: Scaffold(body: AppCard(child: Text('静态'))),
         ),
       );
       expect(find.byType(InkWell), findsNothing);
     });
 
+    testWidgets('默认档使用发丝描边且不投影', (WidgetTester tester) async {
+      await tester.pumpWidget(
+        appTestApp(
+          home: const Scaffold(body: AppCard(child: Text('默认'))),
+        ),
+      );
+      final DecoratedBox box = tester.widget<DecoratedBox>(
+        find
+            .descendant(
+              of: find.byType(AppCard),
+              matching: find.byType(DecoratedBox),
+            )
+            .first,
+      );
+      final BoxDecoration decoration = box.decoration as BoxDecoration;
+      expect(decoration.boxShadow, isEmpty);
+      expect(decoration.border, isNotNull);
+    });
+
+    testWidgets('raised 保留双层阴影，glass 使用玻璃层', (WidgetTester tester) async {
+      await tester.pumpWidget(
+        appTestApp(
+          home: const Scaffold(
+            body: AppCard(variant: AppCardVariant.raised, child: Text('抬升')),
+          ),
+        ),
+      );
+      final DecoratedBox raised = tester.widget<DecoratedBox>(
+        find
+            .descendant(
+              of: find.byType(AppCard),
+              matching: find.byType(DecoratedBox),
+            )
+            .first,
+      );
+      expect((raised.decoration as BoxDecoration).boxShadow, hasLength(2));
+      await tester.pumpWidget(
+        appTestApp(
+          home: const Scaffold(
+            body: AppCard(variant: AppCardVariant.glass, child: Text('玻璃')),
+          ),
+        ),
+      );
+      expect(find.byType(AppGlass), findsOneWidget);
+      expect(find.byType(BackdropFilter), findsOneWidget);
+    });
+
     testWidgets('有 onTap 时可点击并回调', (WidgetTester tester) async {
       int taps = 0;
       await tester.pumpWidget(
-        MaterialApp(
+        appTestApp(
           home: Scaffold(
             body: AppCard(onTap: () => taps++, child: const Text('可点')),
           ),
@@ -57,7 +115,7 @@ void main() {
   group('AppSkeleton', () {
     testWidgets('默认播放扫光动画', (WidgetTester tester) async {
       await tester.pumpWidget(
-        const MaterialApp(home: Scaffold(body: AppSkeleton(height: 20))),
+        appTestApp(home: const Scaffold(body: AppSkeleton(height: 20))),
       );
       await tester.pump(const Duration(milliseconds: 100));
       expect(find.byType(ShaderMask), findsOneWidget);
@@ -68,8 +126,8 @@ void main() {
       await tester.pumpWidget(
         MediaQuery(
           data: const MediaQueryData(disableAnimations: true),
-          child: const MaterialApp(
-            home: Scaffold(body: AppSkeleton(height: 20)),
+          child: appTestApp(
+            home: const Scaffold(body: AppSkeleton(height: 20)),
           ),
         ),
       );
@@ -83,7 +141,7 @@ void main() {
   group('AppButton', () {
     testWidgets('禁用态不响应点击', (WidgetTester tester) async {
       await tester.pumpWidget(
-        const MaterialApp(
+        appTestApp(
           home: Scaffold(body: AppButton(label: '保存')),
         ),
       );
@@ -102,7 +160,7 @@ void main() {
       };
       for (final MapEntry<AppButtonVariant, Type> entry in expected.entries) {
         await tester.pumpWidget(
-          MaterialApp(
+          appTestApp(
             home: Scaffold(
               body: AppButton(
                 label: '按钮',
@@ -120,7 +178,7 @@ void main() {
   group('AppEmptyState', () {
     testWidgets('同时给出文案与回调才显示按钮', (WidgetTester tester) async {
       await tester.pumpWidget(
-        const MaterialApp(
+        appTestApp(
           home: Scaffold(
             body: AppEmptyState(icon: Icons.inbox_outlined, title: '暂无内容'),
           ),
@@ -132,7 +190,7 @@ void main() {
 
     testWidgets('完整配置时显示图标、说明与操作', (WidgetTester tester) async {
       await tester.pumpWidget(
-        MaterialApp(
+        appTestApp(
           home: Scaffold(
             body: AppEmptyState(
               icon: Icons.inbox_outlined,

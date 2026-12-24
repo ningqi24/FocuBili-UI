@@ -2,6 +2,8 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import '../../theme/tokens.dart';
+
 /// 高斯模糊顶栏（叠加式）。
 ///
 /// 为什么不用 Scaffold.appBar + flexibleSpace 做模糊：
@@ -19,7 +21,7 @@ class AppGlassScaffold extends StatelessWidget {
     required this.body,
     this.actions,
     this.leading,
-    this.blurSigma = 20,
+    this.blurSigma,
   });
 
   /// 标题文字。
@@ -34,22 +36,20 @@ class AppGlassScaffold extends StatelessWidget {
   /// 左侧按钮。
   final Widget? leading;
 
-  /// 模糊强度；20 对文字与卡片足够明显，再高会糊成一片。
-  final double blurSigma;
+  /// 模糊强度；为空时使用语义玻璃令牌的顶栏模糊半径。
+  final double? blurSigma;
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    final bool isLight = theme.brightness == Brightness.light;
+    final AppSemanticTokens tokens = context.tokens;
+    final double sigma = blurSigma ?? tokens.glass.barBlur;
     final bool reduceTransparency =
         MediaQuery.maybeOf(context)?.accessibleNavigation ?? false;
     final double topInset = MediaQuery.paddingOf(context).top;
     // 极轻的一层 scrim：只够把最亮/最暗内容压平一点，让标题始终可读。
     // 不能给太高的不透明度 —— 一旦盖住下方内容，顶栏就退化成纯色条，
     // 模糊也就白做了（这正是上一版看起来「回到纯色顶栏」的原因）。
-    final Color scrim =
-        (isLight ? theme.colorScheme.surface : const Color(0xFF121216))
-            .withValues(alpha: isLight ? 0.18 : 0.22);
+    final Color scrim = tokens.glass.barTint;
     return Scaffold(
       // 背景铺满，包括状态栏后面，避免状态栏区域漏出 Scaffold 底色。
       body: Stack(
@@ -65,15 +65,15 @@ class AppGlassScaffold extends StatelessWidget {
               child: ClipRect(
                 child: BackdropFilter(
                   filter: ui.ImageFilter.blur(
-                    sigmaX: reduceTransparency ? 0 : blurSigma,
-                    sigmaY: reduceTransparency ? 0 : blurSigma,
+                    sigmaX: reduceTransparency ? 0 : sigma,
+                    sigmaY: reduceTransparency ? 0 : sigma,
                   ),
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       color: reduceTransparency
-                          ? (isLight
-                                ? theme.colorScheme.surface
-                                : const Color(0xFF121216))
+                          ? (tokens.brightness == Brightness.light
+                                ? tokens.colors.surfaceCard
+                                : tokens.colors.surfaceCanvas)
                           : scrim,
                     ),
                     child: _bar(context, topInset),
@@ -89,7 +89,7 @@ class AppGlassScaffold extends StatelessWidget {
 
   /// 顶栏内容：状态栏留白 + 标题栏。
   Widget _bar(BuildContext context, double topInset) {
-    final ThemeData theme = Theme.of(context);
+    final AppSemanticTokens tokens = context.tokens;
     return Padding(
       padding: EdgeInsets.only(top: topInset),
       child: SizedBox(
@@ -104,8 +104,8 @@ class AppGlassScaffold extends StatelessWidget {
                   title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    fontSize: 20,
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    fontSize: tokens.sizes.barTitle,
                     fontWeight: FontWeight.w600,
                   ),
                 ),

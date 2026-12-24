@@ -14,6 +14,7 @@ import 'package:focubili/models/learning_list_entry.dart';
 import 'package:focubili/models/video_preview.dart';
 import 'package:focubili/services/bilibili_auth_service.dart';
 import 'package:focubili/services/learning_list_service.dart';
+import 'support/app_test_harness.dart';
 
 /// 创建没有远程封面的单P测试视频，保证清单页面测试不依赖网络图片加载。
 VideoPreview _learningVideo() {
@@ -253,7 +254,7 @@ void main() {
     addTearDown(focusController.dispose);
     await focusController.initialize();
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: FocusTimerScope(
           controller: focusController,
           child: const MainShell(),

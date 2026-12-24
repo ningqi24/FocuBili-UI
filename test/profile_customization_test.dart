@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:focubili/features/profile/profile_page.dart';
 import 'package:focubili/services/bilibili_auth_service.dart';
 import 'package:focubili/services/dashboard_layout_service.dart';
+import 'support/app_test_harness.dart';
 
 /// 提供固定已登录账号，并记录布局操作是否误调用账号清理。
 class _AccountFixture extends BilibiliAuthService {
@@ -40,7 +41,7 @@ Widget _host(
   _AccountFixture account,
   DashboardLayoutService service, {
   double textScale = 1,
-}) => MaterialApp(
+}) => appTestApp(
   // 测试包装函数保留真实 MediaQuery 尺寸，仅改变字体与动画偏好。
   builder: (context, child) => MediaQuery(
     data: MediaQuery.of(context).copyWith(

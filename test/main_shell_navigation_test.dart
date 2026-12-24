@@ -9,6 +9,8 @@ import 'package:focubili/features/focus/focus_timer_controller.dart';
 import 'package:focubili/features/focus/focus_timer_scope.dart';
 import 'package:focubili/features/shell/main_shell.dart';
 import 'package:focubili/services/app_behavior_preferences_service.dart';
+import 'package:focubili/theme/tokens.dart';
+import 'support/app_test_harness.dart';
 
 /// 在固定手机尺寸中创建主框架，并注入已经初始化的专注控制器。
 Future<void> _pumpMainShell(WidgetTester tester) async {
@@ -20,7 +22,7 @@ Future<void> _pumpMainShell(WidgetTester tester) async {
   addTearDown(focusController.dispose);
   await focusController.initialize();
   await tester.pumpWidget(
-    MaterialApp(
+    appTestApp(
       onGenerateRoute: AppRouter.onGenerateRoute,
       home: FocusTimerScope(
         controller: focusController,
@@ -43,7 +45,7 @@ Future<void> _pumpLandscapeMainShell(WidgetTester tester) async {
   addTearDown(focusController.dispose);
   await focusController.initialize();
   await tester.pumpWidget(
-    MaterialApp(
+    appTestApp(
       onGenerateRoute: AppRouter.onGenerateRoute,
       home: FocusTimerScope(
         controller: focusController,
@@ -173,6 +175,11 @@ void main() {
     // 只推进一帧：页面过渡尚未结束，但底栏高亮必须已经在目标格。
     await tester.pump();
     expect(tester.widget<GlassTabBar>(bar).selectedIndex, 1);
+    final BuildContext barContext = tester.element(bar);
+    expect(
+      tester.widget<GlassTabBar>(bar).settings?.glassColor,
+      barContext.tokens.glass.dockTint,
+    );
 
     await tester.pumpAndSettle();
     expect(tester.widget<GlassTabBar>(bar).selectedIndex, 1);

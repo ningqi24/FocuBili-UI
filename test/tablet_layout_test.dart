@@ -11,6 +11,7 @@ import 'package:focubili/features/profile/personalization_settings_page.dart';
 import 'package:focubili/features/search/search_page.dart';
 import 'package:focubili/services/bilibili_auth_service.dart';
 import 'package:focubili/services/subscription_onboarding_service.dart';
+import 'support/app_test_harness.dart';
 
 /// 平板布局验证使用确定的未登录状态，避免账号读取启动真实网络等待。
 class _SignedOutAccountFixture extends BilibiliAuthService {
@@ -91,7 +92,7 @@ void main() {
   testWidgets('平板我的页面使用统一可编辑卡片区域', (WidgetTester tester) async {
     _configureTestWindow(tester, const Size(1280, 800));
     await tester.pumpWidget(
-      MaterialApp(home: ProfilePage(authService: _SignedOutAccountFixture())),
+      appTestApp(home: ProfilePage(authService: _SignedOutAccountFixture())),
     );
     await tester.pumpAndSettle();
 

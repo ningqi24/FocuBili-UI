@@ -523,7 +523,7 @@ class _ProfilePageState extends State<ProfilePage> {
           borderRadius: AppRadius.cardAll,
           child: AppCard(
             key: const Key('profile-account-card'),
-            variant: AppCardVariant.floating,
+            variant: AppCardVariant.raised,
             padding: const EdgeInsets.all(AppSpacing.lg),
             child: Builder(
               builder: (BuildContext context) => Column(

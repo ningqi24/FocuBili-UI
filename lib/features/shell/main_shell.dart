@@ -9,6 +9,7 @@ import '../../core/layout/floating_bottom_bar_inset.dart';
 import '../../core/router/app_router.dart';
 import '../../core/theme/app_theme.dart';
 import '../../services/app_behavior_preferences_service.dart';
+import '../../theme/tokens.dart';
 import '../focus/focus_page.dart';
 import '../home/home_page.dart';
 import '../learning/learning_list_page.dart';
@@ -407,6 +408,7 @@ class _MainShellState extends State<MainShell>
   /// 创建液态玻璃底栏；沿用静谧蓝强调色与中性灰图标，避免新增鲜艳色。
   Widget _buildLiquidGlassBar() {
     final ColorScheme colors = Theme.of(context).colorScheme;
+    final Color glassTint = context.tokens.glass.dockTint;
     return SafeArea(
       top: false,
       left: false,
@@ -461,14 +463,14 @@ class _MainShellState extends State<MainShell>
         // 必须显式给 glassColor：不给时 glassColor.a == 0，grouped 玻璃会
         // 判定"调用方没设色调"从而改用祖先层的半透明白（kBottomBarGlassDefaults
         // 的 0x3DFFFFFF），那层白就是胶囊外那整块矩形遮罩。
-        settings: const LiquidGlassSettings(
+        settings: LiquidGlassSettings(
           blur: 8,
           thickness: 22,
           saturation: 1.6,
           chromaticAberration: 0.02,
           lightIntensity: 0.55,
           shadowElevation: 0,
-          glassColor: Color(0x0DFFFFFF),
+          glassColor: glassTint,
         ),
       ),
     );

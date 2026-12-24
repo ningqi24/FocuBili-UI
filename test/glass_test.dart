@@ -1,0 +1,198 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:focubili/core/ui/ui.dart';
+import 'support/app_test_harness.dart';
+
+/// 读取当前主题的语义令牌，供断言直接比对。
+AppSemanticTokens _tokensOf(WidgetTester tester) {
+  final BuildContext context = tester.element(find.byType(Scaffold).first);
+  return context.tokens;
+}
+
+void main() {
+  group('AppGlass', () {
+    testWidgets('按角色使用语义模糊、染色与发丝线', (WidgetTester tester) async {
+      for (final AppGlassRole role in AppGlassRole.values) {
+        await tester.pumpWidget(
+          appTestApp(
+            home: Scaffold(
+              body: AppGlass(role: role, child: const Text('玻璃内容')),
+            ),
+          ),
+        );
+        final AppSemanticTokens tokens = _tokensOf(tester);
+        final AppSemanticGlass glass = tokens.glass;
+        expect(find.text('玻璃内容'), findsOneWidget);
+        expect(find.byType(BackdropFilter), findsOneWidget);
+        final DecoratedBox box = tester.widget<DecoratedBox>(
+          find.descendant(
+            of: find.byType(AppGlass),
+            matching: find.byType(DecoratedBox),
+          ),
+        );
+        final BoxDecoration decoration = box.decoration as BoxDecoration;
+        final Color expectedTint = switch (role) {
+          AppGlassRole.bar => glass.barTint,
+          AppGlassRole.overlay => glass.overlayTint,
+          AppGlassRole.card => glass.cardTint,
+        };
+        expect(decoration.color, expectedTint);
+        expect(
+          decoration.border,
+          Border.all(color: glass.hairline, width: glass.hairlineWidth),
+        );
+        expect(tester.takeException(), isNull);
+      }
+    });
+
+    testWidgets('减弱透明度时退化为不透明表面并关闭模糊', (WidgetTester tester) async {
+      await tester.pumpWidget(
+        appTestApp(
+          builder: (BuildContext context, Widget? child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(accessibleNavigation: true),
+            child: child!,
+          ),
+          home: const Scaffold(
+            body: AppGlass(role: AppGlassRole.card, child: Text('玻璃内容')),
+          ),
+        ),
+      );
+      final AppSemanticTokens tokens = _tokensOf(tester);
+      expect(find.byType(BackdropFilter), findsNothing);
+      final DecoratedBox box = tester.widget<DecoratedBox>(
+        find.descendant(
+          of: find.byType(AppGlass),
+          matching: find.byType(DecoratedBox),
+        ),
+      );
+      final BoxDecoration decoration = box.decoration as BoxDecoration;
+      expect(decoration.color, tokens.colors.surfaceCard);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('AppGlassDialog', () {
+    testWidgets('showAppGlassDialog 使用玻璃面板与语义遮罩', (WidgetTester tester) async {
+      await tester.pumpWidget(
+        appTestApp(
+          home: Scaffold(
+            body: Builder(
+              builder: (BuildContext context) => TextButton(
+                onPressed: () => showAppGlassDialog<void>(
+                  context: context,
+                  builder: (_) => const Text('弹窗内容'),
+                ),
+                child: const Text('打开'),
+              ),
+            ),
+          ),
+        ),
+      );
+      final AppSemanticTokens tokens = _tokensOf(tester);
+      await tester.tap(find.text('打开'));
+      await tester.pumpAndSettle();
+      expect(find.text('弹窗内容'), findsOneWidget);
+      expect(find.byType(AppGlassDialog), findsOneWidget);
+      expect(find.byType(AppGlass), findsOneWidget);
+      final Dialog dialog = tester.widget<Dialog>(find.byType(Dialog));
+      expect(dialog.backgroundColor, AppPalette.transparent);
+      expect(dialog.elevation, 0);
+      final ModalBarrier barrier = tester.widget<ModalBarrier>(
+        find.byType(ModalBarrier).last,
+      );
+      expect(barrier.color, tokens.colors.scrim);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('AppGlassSheet', () {
+    testWidgets('showAppGlassSheet 渲染玻璃弹层并回传结果', (WidgetTester tester) async {
+      String? result;
+      await tester.pumpWidget(
+        appTestApp(
+          home: Scaffold(
+            body: Builder(
+              builder: (BuildContext context) => TextButton(
+                onPressed: () async {
+                  result = await showAppGlassSheet<String>(
+                    context: context,
+                    builder: (BuildContext sheetContext) => TextButton(
+                      onPressed: () => Navigator.of(sheetContext).pop('完成'),
+                      child: const Text('确认'),
+                    ),
+                  );
+                },
+                child: const Text('打开弹层'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('打开弹层'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AppGlassSheet), findsOneWidget);
+      expect(find.byType(AppGlass), findsOneWidget);
+      expect(find.text('确认'), findsOneWidget);
+      await tester.tap(find.text('确认'));
+      await tester.pumpAndSettle();
+      expect(result, '完成');
+      expect(find.byType(AppGlassSheet), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('可关闭拖拽手柄', (WidgetTester tester) async {
+      await tester.pumpWidget(
+        appTestApp(
+          home: const Scaffold(
+            body: AppGlassSheet(showDragHandle: false, child: Text('内容')),
+          ),
+        ),
+      );
+      expect(find.text('内容'), findsOneWidget);
+      expect(find.byType(AppGlass), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('AppGlassScaffold', () {
+    testWidgets('保留 Stack 叠放结构，顶栏在 body 之后绘制', (WidgetTester tester) async {
+      await tester.pumpWidget(
+        appTestApp(
+          home: AppGlassScaffold(
+            title: '专注',
+            body: Builder(
+              builder: (BuildContext context) =>
+                  Text('顶部留白 ${AppGlassScaffold.barInset(context)}'),
+            ),
+          ),
+        ),
+      );
+      final Scaffold scaffold = tester.widget<Scaffold>(find.byType(Scaffold));
+      expect(scaffold.appBar, isNull);
+      final Stack stack = tester.widget<Stack>(
+        find
+            .descendant(
+              of: find.byType(AppGlassScaffold),
+              matching: find.byType(Stack),
+            )
+            .first,
+      );
+      // body 的 Positioned.fill 在前，顶栏的 Positioned 在后，保证模糊能采样到 body。
+      expect(stack.children, hasLength(2));
+      expect(stack.children.first, isA<Positioned>());
+      expect((stack.children.first as Positioned).child, isNotNull);
+      expect(stack.children.last, isA<Positioned>());
+      expect(
+        find.descendant(
+          of: find.byType(AppGlassScaffold),
+          matching: find.byType(BackdropFilter),
+        ),
+        findsOneWidget,
+      );
+      final Text title = tester.widget<Text>(find.text('专注'));
+      expect(title.style?.fontSize, _tokensOf(tester).sizes.barTitle);
+      expect(tester.takeException(), isNull);
+    });
+  });
+}

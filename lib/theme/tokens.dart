@@ -32,6 +32,7 @@ abstract final class AppSizeRaw {
   static const double iconSm = 16;
   static const double iconMd = 20;
   static const double iconLg = 24;
+  static const double barTitle = 20;
 }
 
 /// 圆角原始值。
@@ -331,6 +332,7 @@ class AppSemanticSizes {
   double get iconSm => AppSizeRaw.iconSm;
   double get iconMd => AppSizeRaw.iconMd;
   double get iconLg => AppSizeRaw.iconLg;
+  double get barTitle => AppSizeRaw.barTitle;
 }
 
 /// 语义圆角。
@@ -385,6 +387,7 @@ class AppSemanticGlass {
     required this.barTint,
     required this.overlayTint,
     required this.cardTint,
+    required this.dockTint,
     required this.hairline,
     required this.hairlineWidth,
   });
@@ -395,6 +398,7 @@ class AppSemanticGlass {
   final Color barTint;
   final Color overlayTint;
   final Color cardTint;
+  final Color dockTint;
   final Color hairline;
   final double hairlineWidth;
 
@@ -406,6 +410,7 @@ class AppSemanticGlass {
     barTint: AppPalette.white.withValues(alpha: 0.18),
     overlayTint: AppPalette.white.withValues(alpha: 0.86),
     cardTint: AppPalette.white.withValues(alpha: 0.72),
+    dockTint: AppPalette.white.withValues(alpha: 0.05),
     hairline: AppPalette.rule.withValues(alpha: 0.9),
     hairlineWidth: AppStrokeRaw.hairline,
   );
@@ -418,6 +423,7 @@ class AppSemanticGlass {
     barTint: AppPalette.backgroundDark.withValues(alpha: 0.22),
     overlayTint: AppPalette.surfaceDark.withValues(alpha: 0.86),
     cardTint: AppPalette.surfaceDark.withValues(alpha: 0.72),
+    dockTint: AppPalette.white.withValues(alpha: 0.05),
     hairline: AppPalette.white.withValues(alpha: 0.08),
     hairlineWidth: AppStrokeRaw.hairline,
   );
@@ -437,6 +443,7 @@ class AppSemanticGlass {
       barTint: Color.lerp(a.barTint, b.barTint, t)!,
       overlayTint: Color.lerp(a.overlayTint, b.overlayTint, t)!,
       cardTint: Color.lerp(a.cardTint, b.cardTint, t)!,
+      dockTint: Color.lerp(a.dockTint, b.dockTint, t)!,
       hairline: Color.lerp(a.hairline, b.hairline, t)!,
       hairlineWidth: _d(a.hairlineWidth, b.hairlineWidth, t),
     );
