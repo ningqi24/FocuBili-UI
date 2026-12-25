@@ -4,18 +4,18 @@ import 'package:flutter/material.dart';
 
 import '../../core/layout/adaptive_page_frame.dart';
 import '../../core/router/app_router.dart';
-import '../../core/theme/app_theme.dart';
+import '../../core/ui/ui.dart';
 import '../../models/playback_preferences.dart';
 import '../../services/app_behavior_preferences_service.dart';
 import '../../services/learning_list_service.dart';
 import '../../services/playback_preferences_service.dart';
 import '../../services/app_layout_preferences_service.dart';
-import '../../services/app_theme_mode_service.dart';
 import '../../services/app_update_service.dart';
 import '../../services/focus_notification_service.dart';
 import '../../services/focus_preferences_service.dart';
 import '../../services/windows_clipboard_link_service.dart';
 import '../../platform/app_platform.dart';
+import '../../theme/accents.dart';
 import 'app_theme_mode_controller.dart';
 import 'app_text_size_page.dart';
 import 'playback_speeds_dialog.dart';
@@ -25,25 +25,6 @@ import 'settings_search_section.dart';
 import 'data_transfer_page.dart';
 import 'http_user_agent_settings_page.dart';
 import 'video_tag_setting.dart';
-
-/// 可选择的主题强调色预设，供设置页以色块形式展示。
-const List<(String, int)> _themeColorOptions = <(String, int)>[
-  // 我们原有的柔和配色。
-  ('B站粉', defaultThemeSeedColorValue),
-  ('静谧蓝', 0xFF2B57C4),
-  ('松绿', 0xFF3E6E63),
-  ('陶土', 0xFF8C5A45),
-  ('暮紫', 0xFF6A5E96),
-  ('石墨', 0xFF47474E),
-  ('国庆红', AppTheme.nationalDayRedValue),
-  // 补齐上游提供、我们缺的鲜艳配色。
-  ('焦点蓝', 0xFF1677FF),
-  ('玫红', 0xFFC2188B),
-  ('珊瑚橙', 0xFFFF7043),
-  ('翠绿', 0xFF00A870),
-  ('湖蓝', 0xFF00B8D4),
-  ('薰衣草紫', 0xFF7C4DFF),
-];
 
 /// 标识个性化设置当前显示首页还是某个二级分类页面。
 enum _SettingsLevel {
@@ -418,13 +399,12 @@ class _PersonalizationSettingsPageState
         if (!mounted) {
           return;
         }
-        final bool? openSettings = await showDialog<bool>(
+        final bool? openSettings = await showAppGlassDialog<bool>(
           context: context,
-          builder: (BuildContext dialogContext) => AlertDialog(
-            title: const Text('Windows 系统专注需要手动启动'),
-            content: const Text(
-              '微软把自动启动系统专注设为受限功能，FocuBili-UI当前没有对应授权。开启后，应用会在每次专注开始时提醒你前往 Windows“时钟”手动启动，不会再用注册表模拟开启。',
-            ),
+          builder: (BuildContext dialogContext) => _SettingsGlassDialog(
+            title: 'Windows 系统专注需要手动启动',
+            message:
+                '微软把自动启动系统专注设为受限功能，FocuBili-UI当前没有对应授权。开启后，应用会在每次专注开始时提醒你前往 Windows“时钟”手动启动，不会再用注册表模拟开启。',
             actions: <Widget>[
               TextButton(
                 // 仅保存提醒开关，不离开当前个性化设置页。
@@ -453,13 +433,12 @@ class _PersonalizationSettingsPageState
       if (permitted) {
         return;
       }
-      final bool? openSettings = await showDialog<bool>(
+      final bool? openSettings = await showAppGlassDialog<bool>(
         context: context,
-        builder: (BuildContext dialogContext) => AlertDialog(
-          title: const Text('允许控制勿扰模式'),
-          content: const Text(
-            '首次使用需要在 Android 的“勿扰模式访问权限”中允许FocuBili-UI。专注视频播放时开启勿扰，用户暂停时恢复；快进、快退产生的短暂缓冲不会反复切换。',
-          ),
+        builder: (BuildContext dialogContext) => _SettingsGlassDialog(
+          title: '允许控制勿扰模式',
+          message:
+              '首次使用需要在 Android 的“勿扰模式访问权限”中允许FocuBili-UI。专注视频播放时开启勿扰，用户暂停时恢复；快进、快退产生的短暂缓冲不会反复切换。',
           actions: <Widget>[
             TextButton(
               // 稍后设置函数保留开关；每次开始专注仍会重新检查并提醒。
@@ -593,7 +572,7 @@ class _PersonalizationSettingsPageState
 
   /// Saves each add/delete immediately; closing the editor needs no confirmation.
   Future<void> _editPlaybackSpeeds() async {
-    await showDialog<void>(
+    await showAppGlassDialog<void>(
       context: context,
       builder: (context) => PlaybackSpeedsDialog(
         speeds: _preferences.playbackSpeeds,
@@ -612,15 +591,21 @@ class _PersonalizationSettingsPageState
 
   /// 选择长按倍速，保存失败保留旧配置并提示，松手后的播放速度不受影响。
   Future<void> _editLongPressPlaybackSpeed() async {
-    final speed = await showDialog<double>(
+    final speed = await showAppGlassDialog<double>(
       context: context,
-      builder: (context) => SimpleDialog(
-        title: const Text('自定义长按倍速'),
+      builder: (context) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          Text('自定义长按倍速', style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: 8),
           for (var quarter = 4; quarter <= 20; quarter++)
-            SimpleDialogOption(
-              onPressed: () => Navigator.of(context).pop(quarter / 4),
-              child: Text(PlaybackPreferences.speedLabel(quarter / 4)),
+            InkWell(
+              onTap: () => Navigator.of(context).pop(quarter / 4),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                child: Text(PlaybackPreferences.speedLabel(quarter / 4)),
+              ),
             ),
         ],
       ),
@@ -655,11 +640,11 @@ class _PersonalizationSettingsPageState
       await _layoutService.save(mode);
       if (!mounted) return;
       setState(() => _layoutMode = mode);
-      await showDialog<void>(
+      await showAppGlassDialog<void>(
         context: context,
-        builder: (context) => AlertDialog(
-          title: const Text('重启后应用布局'),
-          content: const Text('设置已保存，请重启 APP 以应用设置。'),
+        builder: (context) => _SettingsGlassDialog(
+          title: '重启后应用布局',
+          message: '设置已保存，请重启 APP 以应用设置。',
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
@@ -851,19 +836,19 @@ class _PersonalizationSettingsPageState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          const Row(
+          Row(
             children: <Widget>[
-              Icon(Icons.brightness_6_outlined),
-              SizedBox(width: 16),
+              const Icon(Icons.brightness_6_outlined),
+              const SizedBox(width: 16),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Text('深色模式'),
-                    SizedBox(height: 2),
+                    const Text('深色模式'),
+                    const SizedBox(height: 2),
                     Text(
                       '默认跟随系统，切换后立即应用并在重启后保留',
-                      style: TextStyle(fontSize: 12),
+                      style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ],
                 ),
@@ -915,19 +900,19 @@ class _PersonalizationSettingsPageState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          const Row(
+          Row(
             children: <Widget>[
-              Icon(Icons.palette_outlined),
-              SizedBox(width: 16),
+              const Icon(Icons.palette_outlined),
+              const SizedBox(width: 16),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Text('主题颜色'),
-                    SizedBox(height: 2),
+                    const Text('主题颜色'),
+                    const SizedBox(height: 2),
                     Text(
                       '选择整套界面的强调色，切换后立即应用并在重启后保留',
-                      style: TextStyle(fontSize: 12),
+                      style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ],
                 ),
@@ -939,7 +924,7 @@ class _PersonalizationSettingsPageState
             spacing: 12,
             runSpacing: 10,
             children: <Widget>[
-              for (final (String label, int value) in _themeColorOptions)
+              for (final (String label, int value) in AppAccentPresets.all)
                 Tooltip(
                   message: label,
                   child: InkWell(
@@ -959,14 +944,14 @@ class _PersonalizationSettingsPageState
                         border: Border.all(
                           color: controller.seedColor.toARGB32() == value
                               ? Theme.of(context).colorScheme.onSurface
-                              : Colors.transparent,
+                              : context.tokens.colors.transparent,
                           width: 2,
                         ),
                       ),
                       child: controller.seedColor.toARGB32() == value
-                          ? const Icon(
+                          ? Icon(
                               Icons.check_rounded,
-                              color: Colors.white,
+                              color: context.tokens.colors.textOnAccent,
                               size: 20,
                             )
                           : null,
@@ -1394,13 +1379,14 @@ class _PersonalizationSettingsPageState
   }) {
     final ThemeData theme = Theme.of(context);
     final ColorScheme colors = theme.colorScheme;
+    final AppSemanticTokens tokens = context.tokens;
     return Material(
       key: key,
       color: colors.surface,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-        side: BorderSide(color: colors.outlineVariant.withValues(alpha: 0.6)),
+        borderRadius: tokens.radii.section,
+        side: BorderSide(color: tokens.colors.borderSubtleSoft),
       ),
       child: InkWell(
         // 分类入口函数在当前设置路由内切换层级，保留已经加载的设置状态。
@@ -1414,7 +1400,7 @@ class _PersonalizationSettingsPageState
                 height: 44,
                 decoration: BoxDecoration(
                   color: colors.primaryContainer,
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: tokens.radii.control,
                 ),
                 child: Icon(icon, size: 22, color: colors.onPrimaryContainer),
               ),
@@ -1614,5 +1600,41 @@ class _PersonalizationSettingsPageState
       ..removeListener(_handleFallbackThemeModeChanged)
       ..dispose();
     super.dispose();
+  }
+}
+
+/// 设置页的统一玻璃对话框内容：标题、说明与操作区。
+///
+/// 外观交给 [AppGlassDialog] 的弹层玻璃与阴影令牌，业务层只提供文案和按钮。
+class _SettingsGlassDialog extends StatelessWidget {
+  const _SettingsGlassDialog({
+    required this.title,
+    required this.message,
+    required this.actions,
+  });
+
+  final String title;
+  final String message;
+  final List<Widget> actions;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Text(title, style: theme.textTheme.titleLarge),
+        const SizedBox(height: 12),
+        Text(message, style: theme.textTheme.bodyMedium),
+        const SizedBox(height: 16),
+        Wrap(
+          alignment: WrapAlignment.end,
+          spacing: 8,
+          runSpacing: 8,
+          children: actions,
+        ),
+      ],
+    );
   }
 }

@@ -11,6 +11,8 @@ import 'package:focubili/services/bilibili_wbi_signing_service.dart';
 import 'package:focubili/services/desktop_playback_source_service.dart';
 import 'package:focubili/services/native_playback_service.dart';
 
+import 'support/app_test_harness.dart';
+
 const _imageKey = '7cd084941338484aae1ad9425b84077c';
 const _subKey = '4932caff0ff746eab6f01bf08b70ac45';
 const _nav =
@@ -215,7 +217,7 @@ void main() {
           ? _RejectWbiPreferences()
           : AppBehaviorPreferencesService();
       await tester.pumpWidget(
-        MaterialApp(
+        appTestApp(
           home: PersonalizationSettingsPage(
             appPlatform: AppPlatform.windows,
             behaviorPreferencesService: preferences,

@@ -1,6 +1,7 @@
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../theme/tokens.dart';
 
@@ -62,21 +63,24 @@ class AppGlassScaffold extends StatelessWidget {
             left: 0,
             right: 0,
             child: RepaintBoundary(
-              child: ClipRect(
-                child: BackdropFilter(
-                  filter: ui.ImageFilter.blur(
-                    sigmaX: reduceTransparency ? 0 : sigma,
-                    sigmaY: reduceTransparency ? 0 : sigma,
-                  ),
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: reduceTransparency
-                          ? (tokens.brightness == Brightness.light
-                                ? tokens.colors.surfaceCard
-                                : tokens.colors.surfaceCanvas)
-                          : scrim,
+              child: AnnotatedRegion<SystemUiOverlayStyle>(
+                value: AppSystemUi.overlayStyle(tokens.brightness),
+                child: ClipRect(
+                  child: BackdropFilter(
+                    filter: ui.ImageFilter.blur(
+                      sigmaX: reduceTransparency ? 0 : sigma,
+                      sigmaY: reduceTransparency ? 0 : sigma,
                     ),
-                    child: _bar(context, topInset),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: reduceTransparency
+                            ? (tokens.brightness == Brightness.light
+                                  ? tokens.colors.surfaceCard
+                                  : tokens.colors.surfaceCanvas)
+                            : scrim,
+                      ),
+                      child: _bar(context, topInset),
+                    ),
                   ),
                 ),
               ),

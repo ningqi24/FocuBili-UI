@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../theme/tokens.dart';
+
 /// 设置的补充别名；页面标题和说明由组件自动读取，不依赖这张表登记。
 final _settingsAliases = <Key, String>{
   Key('enable-account-read-only'): '账号只读 点赞 投币 收藏 隐私',
@@ -90,6 +92,7 @@ class SettingsSearchSection extends StatelessWidget {
     if (isEmpty) return const SizedBox.shrink();
     final ThemeData theme = Theme.of(context);
     final ColorScheme colors = theme.colorScheme;
+    final AppSemanticTokens tokens = context.tokens;
     return Padding(
       padding: const EdgeInsets.only(bottom: 18),
       child: Column(
@@ -118,10 +121,8 @@ class SettingsSearchSection extends StatelessWidget {
             color: colors.surface,
             clipBehavior: Clip.antiAlias,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(18),
-              side: BorderSide(
-                color: colors.outlineVariant.withValues(alpha: 0.6),
-              ),
+              borderRadius: tokens.radii.section,
+              side: BorderSide(color: tokens.colors.borderSubtleSoft),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -133,7 +134,7 @@ class SettingsSearchSection extends StatelessWidget {
                       height: 1,
                       indent: 16,
                       endIndent: 16,
-                      color: colors.outlineVariant.withValues(alpha: 0.6),
+                      color: tokens.colors.borderSubtleSoft,
                     ),
                 ],
               ],

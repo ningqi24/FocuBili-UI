@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:focubili/features/profile/about_page.dart';
 import 'package:focubili/services/app_update_service.dart';
 
+import 'support/app_test_harness.dart';
+
 /// 为关于页测试提供固定的已安装版本。
 class _VersionProvider implements AppVersionProvider {
   /// 返回低于测试 Release 的版本，确保页面显示可更新状态。
@@ -66,8 +68,13 @@ void main() {
     Uri? openedUri;
 
     await tester.pumpWidget(
-      MaterialApp(
-        theme: ThemeData(splashFactory: NoSplash.splashFactory),
+      appTestApp(
+        builder: (BuildContext context, Widget? child) => Theme(
+          data: Theme.of(
+            context,
+          ).copyWith(splashFactory: NoSplash.splashFactory),
+          child: child!,
+        ),
         home: AboutPage(
           controller: controller,
           externalUrlLauncher: (Uri uri) async {

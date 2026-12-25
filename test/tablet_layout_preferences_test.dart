@@ -8,6 +8,8 @@ import 'package:focubili/services/app_layout_preferences_service.dart';
 import 'package:focubili/services/first_launch_service.dart';
 import 'package:focubili/services/playback_preferences_service.dart';
 
+import 'support/app_test_harness.dart';
+
 /// 使用已同意协议的合成存储验证升级引导、拒绝、幂等及启动布局快照。
 void main() {
   setUp(() {
@@ -45,8 +47,8 @@ void main() {
 
   // 老用户已完成登录引导也应看到新布局介绍，确认后重启不重复。
   testWidgets('大屏升级接受引导仅出现一次', (tester) async {
-    const gate = MaterialApp(
-      home: FirstLaunchGate(
+    final gate = appTestApp(
+      home: const FirstLaunchGate(
         isLargeScreenMobile: true,
         child: Scaffold(body: Text('home')),
       ),
@@ -70,8 +72,8 @@ void main() {
   // 拒绝横屏立即保存竖屏选择并打开相关设置，返回后不再次询问。
   testWidgets('大屏拒绝横屏跳设置并保存竖屏', (tester) async {
     await tester.pumpWidget(
-      const MaterialApp(
-        home: FirstLaunchGate(
+      appTestApp(
+        home: const FirstLaunchGate(
           isLargeScreenMobile: true,
           child: Scaffold(body: Text('home')),
         ),

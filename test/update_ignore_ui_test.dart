@@ -7,11 +7,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:focubili/features/profile/about_page.dart';
-import 'package:focubili/core/theme/app_theme.dart';
 import 'package:focubili/features/profile/profile_page.dart';
 import 'package:focubili/features/profile/personalization_settings_page.dart';
 import 'package:focubili/services/app_update_service.dart';
 import 'package:focubili/services/bilibili_auth_service.dart';
+
+import 'support/app_test_harness.dart';
 
 class _Version implements AppVersionProvider {
   @override
@@ -55,27 +56,30 @@ void main() {
     Brightness brightness = Brightness.light,
     double scale = 1,
   }) async {
-    final appTheme = brightness == Brightness.dark
-        ? AppTheme.dark()
-        : AppTheme.light();
     await tester.pumpWidget(
       RepaintBoundary(
         key: const Key('update-ui-capture'),
-        child: MaterialApp(
+        child: KeyedSubtree(
           key: UniqueKey(),
-          debugShowCheckedModeBanner: false,
-          theme: appTheme.copyWith(
-            textTheme: appTheme.textTheme.apply(
-              fontFamily: 'UpdateScreenshotFont',
+          child: appTestApp(
+            themeMode: brightness == Brightness.dark
+                ? ThemeMode.dark
+                : ThemeMode.light,
+            builder: (context, child) => Theme(
+              data: Theme.of(context).copyWith(
+                textTheme: Theme.of(
+                  context,
+                ).textTheme.apply(fontFamily: 'UpdateScreenshotFont'),
+              ),
+              child: MediaQuery(
+                data: MediaQuery.of(
+                  context,
+                ).copyWith(textScaler: TextScaler.linear(scale)),
+                child: child!,
+              ),
             ),
+            home: AppUpdateScope(controller: controller, child: page),
           ),
-          builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(
-              context,
-            ).copyWith(textScaler: TextScaler.linear(scale)),
-            child: child!,
-          ),
-          home: AppUpdateScope(controller: controller, child: page),
         ),
       ),
     );

@@ -14,6 +14,9 @@ import 'package:focubili/services/playback_preferences_service.dart';
 import 'package:focubili/services/app_theme_mode_service.dart';
 import 'package:focubili/services/windows_clipboard_link_service.dart';
 import 'package:focubili/platform/app_platform.dart';
+import 'package:focubili/core/ui/ui.dart';
+
+import 'support/app_test_harness.dart';
 
 /// 为设置页更新摘要测试提供固定的已安装版本。
 class _SettingsVersionProvider implements AppVersionProvider {
@@ -59,7 +62,7 @@ void main() {
   for (final fail in [false, true]) {
     testWidgets('笔记标记开关搜索并${fail ? '失败回滚' : '立即保存'}', (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
+        appTestApp(
           home: PersonalizationSettingsPage(
             appPlatform: AppPlatform.windows,
             preferencesService: fail
@@ -121,7 +124,7 @@ void main() {
       preferencesLoader: () async => preferences,
     );
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PersonalizationSettingsPage(
           appPlatform: AppPlatform.android,
           focusPreferencesService: preferencesService,
@@ -145,6 +148,8 @@ void main() {
     await tester.tap(toggle);
     await tester.pumpAndSettle();
     expect(find.text('允许控制勿扰模式'), findsOneWidget);
+    expect(find.byType(AppGlassDialog), findsOneWidget);
+    expect(find.byType(AlertDialog), findsNothing);
     expect((await preferencesService.load()).enableDoNotDisturb, isTrue);
 
     await tester.tap(find.text('打开系统设置'));
@@ -159,7 +164,7 @@ void main() {
   /// Shows the mobile reset description and persists the default-on gesture switch immediately.
   testWidgets('移动端双指缩放开关默认开启并说明双击复位', (tester) async {
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PersonalizationSettingsPage(
           appPlatform: AppPlatform.android,
           focusNotificationService: FocusNotificationService(channel: channel),
@@ -205,7 +210,7 @@ void main() {
     await updateController.initialize(checkOnStart: true);
 
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: AppUpdateScope(
           controller: updateController,
           child: PersonalizationSettingsPage(
@@ -241,7 +246,7 @@ void main() {
     const PlaybackPreferencesService preferencesService =
         PlaybackPreferencesService();
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PersonalizationSettingsPage(
           preferencesService: preferencesService,
           focusNotificationService: FocusNotificationService(channel: channel),
@@ -279,7 +284,7 @@ void main() {
     await controller.initialize();
 
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: AppThemeModeScope(
           controller: controller,
           child: PersonalizationSettingsPage(
@@ -320,7 +325,7 @@ void main() {
           preferencesLoader: () async => preferences,
         );
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PersonalizationSettingsPage(
           appPlatform: AppPlatform.windows,
           windowsClipboardPreferencesService: service,
@@ -352,7 +357,7 @@ void main() {
           preferencesLoader: () async => preferences,
         );
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PersonalizationSettingsPage(
           appPlatform: AppPlatform.android,
           windowsClipboardPreferencesService: service,
@@ -384,7 +389,7 @@ void main() {
           preferencesLoader: () async => preferences,
         );
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PersonalizationSettingsPage(
           appPlatform: AppPlatform.android,
           behaviorPreferencesService: behaviorService,
@@ -442,7 +447,7 @@ void main() {
           preferencesLoader: () async => preferences,
         );
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PersonalizationSettingsPage(
           appPlatform: AppPlatform.android,
           behaviorPreferencesService: behaviorService,
@@ -479,7 +484,7 @@ void main() {
       preferencesLoader: () async => preferences,
     );
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PersonalizationSettingsPage(
           appPlatform: AppPlatform.windows,
           focusPreferencesService: preferencesService,
@@ -507,7 +512,7 @@ void main() {
   /// Searches actionable settings on the first level without retaining the removed filter UI.
   testWidgets('设置首页搜索具体项目并直接修改倍速', (WidgetTester tester) async {
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PersonalizationSettingsPage(
           focusNotificationService: FocusNotificationService(channel: channel),
         ),
@@ -545,7 +550,7 @@ void main() {
   /// 新增项目可按标题、说明和别名搜索，平台隐藏项目不会留下空白结果。
   testWidgets('设置自动搜索新增项目并过滤平台不可用项目', (tester) async {
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PersonalizationSettingsPage(
           appPlatform: AppPlatform.windows,
           focusNotificationService: FocusNotificationService(channel: channel),
@@ -581,7 +586,7 @@ void main() {
   testWidgets('主题颜色同时提供柔和系与上游鲜艳系', (WidgetTester tester) async {
     final SharedPreferences preferences = await SharedPreferences.getInstance();
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PersonalizationSettingsPage(
           appPlatform: AppPlatform.android,
           focusPreferencesService: FocusPreferencesService(

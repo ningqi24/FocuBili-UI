@@ -2,13 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:focubili/features/profile/settings_search_section.dart';
 
+import 'support/app_test_harness.dart';
+
 /// 核验完全没有登记别名的新设置，也能按可见标题与说明搜索且可点击。
 void main() {
   testWidgets('未配置关键词的新设置自动按标题和说明命中', (tester) async {
     var clicked = 0;
     for (final query in ['未来新增选项', '自动整理学习任务']) {
       await tester.pumpWidget(
-        MaterialApp(
+        appTestApp(
           home: Scaffold(
             body: SettingsSearchSection(
               icon: Icons.settings,

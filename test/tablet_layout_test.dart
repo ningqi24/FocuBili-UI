@@ -123,7 +123,7 @@ void main() {
   testWidgets('平板设置页使用分类首页和单个二级页面', (WidgetTester tester) async {
     _configureTestWindow(tester, const Size(1280, 800));
     await tester.pumpWidget(
-      const MaterialApp(home: PersonalizationSettingsPage()),
+      appTestApp(home: const PersonalizationSettingsPage()),
     );
     await tester.pumpAndSettle();
 

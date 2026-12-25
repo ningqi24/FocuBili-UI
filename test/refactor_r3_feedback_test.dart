@@ -12,9 +12,12 @@ import 'package:focubili/services/app_favorites_service.dart';
 import 'package:focubili/services/native_playback_service.dart';
 import 'package:focubili/services/offline_download_queue.dart';
 import 'package:focubili/services/playback_preferences_service.dart';
+import 'package:focubili/core/ui/ui.dart';
 import 'offline_download_queue_test.dart' show QueueLibrary;
 import 'review_pr24_regression_test.dart'
     show ReviewLocalPlayback, ReviewOfflineLibrary;
+
+import 'support/app_test_harness.dart';
 
 /// Keeps both source paths observable without requiring native media in widget tests.
 class FeedbackPlayback extends ReviewLocalPlayback {
@@ -118,12 +121,12 @@ void main() {
   ) async {
     List<double> result = PlaybackPreferences.defaultSpeeds;
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: Builder(
           builder: (context) => Scaffold(
             body: TextButton(
               onPressed: () async {
-                await showDialog<void>(
+                await showAppGlassDialog<void>(
                   context: context,
                   builder: (_) => PlaybackSpeedsDialog(
                     speeds: PlaybackPreferences.defaultSpeeds,
@@ -191,7 +194,7 @@ void main() {
         );
       }
       await tester.pumpWidget(
-        MaterialApp(home: AppFavoriteFoldersPage(favoritesService: service)),
+        appTestApp(home: AppFavoriteFoldersPage(favoritesService: service)),
       );
       await tester.pumpAndSettle();
       final input = find.byKey(const Key('app-favorite-folders-search'));
@@ -216,7 +219,7 @@ void main() {
     await const PlaybackPreferencesService().savePlaybackSpeeds([1, 4.5]);
     final backend = FeedbackPlayback();
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: video,
           playbackService: backend,
@@ -265,7 +268,7 @@ void main() {
   ) async {
     final queue = OfflineDownloadQueue(library: QueueLibrary());
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: video,
           playbackService: FeedbackPlayback(),

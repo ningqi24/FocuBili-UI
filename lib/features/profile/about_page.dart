@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/layout/adaptive_page_frame.dart';
 import '../../core/router/app_router.dart';
 import '../../services/app_update_downloader.dart';
+import '../../theme/tokens.dart';
 import '../../services/app_update_service.dart';
 import '../../services/download_control.dart';
 import '../../core/build_metadata.g.dart';
@@ -220,7 +221,7 @@ class _AboutPageState extends State<AboutPage> {
                 child: Column(
                   children: <Widget>[
                     ClipRRect(
-                      borderRadius: BorderRadius.circular(24),
+                      borderRadius: context.tokens.radii.panel,
                       child: Image.asset(
                         'assets/icon/focubili_icon.png',
                         width: 88,

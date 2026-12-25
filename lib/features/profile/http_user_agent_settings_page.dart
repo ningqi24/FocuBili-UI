@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../core/layout/adaptive_page_frame.dart';
 import '../../services/http_user_agent_preferences.dart';
+import '../../theme/tokens.dart';
 
 /// Optional, device-local compatibility preference, independent from login
 /// and playback source or authorization settings.
@@ -61,10 +62,11 @@ class _HttpUserAgentSettingsPageState extends State<HttpUserAgentSettingsPage> {
       // At large type sizes the Save button can be a viewport below its field.
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && _scroll.hasClients) {
+          final AppSemanticTokens tokens = context.tokens;
           _scroll.animateTo(
             _scroll.position.minScrollExtent,
-            duration: const Duration(milliseconds: 180),
-            curve: Curves.easeOut,
+            duration: tokens.motion.enter,
+            curve: tokens.motion.stateCurve,
           );
         }
       });

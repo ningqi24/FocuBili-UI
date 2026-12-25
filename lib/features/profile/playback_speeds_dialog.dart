@@ -84,24 +84,24 @@ class _PlaybackSpeedsDialogState extends State<PlaybackSpeedsDialog> {
 
   /// Builds a scrollable editor usable on narrow screens and with a keyboard.
   @override
-  Widget build(BuildContext context) => AlertDialog(
-    title: Row(
-      children: [
-        const Expanded(child: Text('自定义播放倍速')),
-        IconButton(
-          tooltip: '关闭',
-          onPressed: () => Navigator.pop(context),
-          icon: const Icon(Icons.close),
-        ),
-      ],
-    ),
-    scrollable: true,
-    content: SizedBox(
+  Widget build(BuildContext context) => SingleChildScrollView(
+    child: SizedBox(
       width: 360,
       child: Column(
         mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          Row(
+            children: [
+              const Expanded(child: Text('自定义播放倍速')),
+              IconButton(
+                tooltip: '关闭',
+                onPressed: () => Navigator.pop(context),
+                icon: const Icon(Icons.close),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
           Wrap(
             spacing: 8,
             runSpacing: 4,

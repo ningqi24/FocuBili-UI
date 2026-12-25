@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:focubili/core/ui/ui.dart';
@@ -192,6 +193,31 @@ void main() {
       );
       final Text title = tester.widget<Text>(find.text('专注'));
       expect(title.style?.fontSize, _tokensOf(tester).sizes.barTitle);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('状态栏样式与 appBarTheme 一致', (WidgetTester tester) async {
+      await tester.pumpWidget(
+        appTestApp(
+          themeMode: ThemeMode.dark,
+          home: const AppGlassScaffold(title: '专注', body: SizedBox.shrink()),
+        ),
+      );
+      final AppSemanticTokens tokens = _tokensOf(tester);
+      final AnnotatedRegion<SystemUiOverlayStyle> region = tester
+          .widget<AnnotatedRegion<SystemUiOverlayStyle>>(
+            find.descendant(
+              of: find.byType(AppGlassScaffold),
+              matching: find.byType(AnnotatedRegion<SystemUiOverlayStyle>),
+            ),
+          );
+      expect(region.value, AppSystemUi.overlayStyle(tokens.brightness));
+      expect(
+        region.value,
+        Theme.of(
+          tester.element(find.byType(Scaffold)),
+        ).appBarTheme.systemOverlayStyle,
+      );
       expect(tester.takeException(), isNull);
     });
   });

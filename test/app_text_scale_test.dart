@@ -16,6 +16,8 @@ import 'package:focubili/services/settings_transfer_service.dart';
 import 'package:focubili/services/settings_runtime_adapter.dart';
 import 'package:focubili/features/search/search_video_row.dart';
 
+import 'support/app_test_harness.dart';
+
 class _Runtime implements SettingsRuntimeAdapter {
   @override
   Future<Map<String, Object>> readSettings() async => {};
@@ -154,7 +156,7 @@ void main() {
         await tester.binding.setSurfaceSize(Size(width, 800));
         addTearDown(() => tester.binding.setSurfaceSize(null));
         await tester.pumpWidget(
-          MaterialApp(
+          appTestApp(
             builder: (context, child) => MediaQuery(
               data: MediaQuery.of(
                 context,
@@ -238,8 +240,7 @@ void main() {
       await tester.pumpWidget(
         RepaintBoundary(
           key: const Key('ui-capture'),
-          child: MaterialApp(
-            theme: ThemeData(fontFamily: 'UiTextTest'),
+          child: appTestApp(
             builder: (context, child) => MediaQuery(
               data: MediaQuery.of(
                 context,

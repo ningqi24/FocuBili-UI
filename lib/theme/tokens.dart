@@ -33,6 +33,8 @@ abstract final class AppSizeRaw {
   static const double iconMd = 20;
   static const double iconLg = 24;
   static const double barTitle = 20;
+  static const double bodyLarge = 16;
+  static const double labelMedium = 13;
 }
 
 /// 圆角原始值。
@@ -40,6 +42,7 @@ abstract final class AppRadiusRaw {
   static const double xs = 6;
   static const double sm = 10;
   static const double md = 14;
+  static const double section = 18;
   static const double card = 22;
   static const double panel = 24;
   static const double pill = 999;
@@ -156,6 +159,7 @@ class AppSemanticColors {
     required this.textOnAccent,
     required this.textOnAccentContainer,
     required this.borderSubtle,
+    required this.borderSubtleSoft,
     required this.borderStrong,
     required this.borderFocus,
     required this.accent,
@@ -185,6 +189,7 @@ class AppSemanticColors {
   final Color textOnAccent;
   final Color textOnAccentContainer;
   final Color borderSubtle;
+  final Color borderSubtleSoft;
   final Color borderStrong;
   final Color borderFocus;
   final Color accent;
@@ -196,6 +201,9 @@ class AppSemanticColors {
   final Color warning;
   final Color error;
   final Color scrim;
+
+  /// 透明色：用于清除边框或背景时避免业务层引用 `Colors.transparent`。
+  Color get transparent => AppPalette.transparent;
 
   /// 浅色语义映射。
   factory AppSemanticColors.light(AppAccentColors a) {
@@ -216,6 +224,7 @@ class AppSemanticColors {
       textOnAccent: a.lightOnPrimary,
       textOnAccentContainer: a.lightOnContainer,
       borderSubtle: AppPalette.rule,
+      borderSubtleSoft: AppPalette.rule.withValues(alpha: 0.6),
       borderStrong: AppPalette.ink.withValues(alpha: 0.12),
       borderFocus: a.lightPrimary,
       accent: a.lightPrimary,
@@ -249,6 +258,7 @@ class AppSemanticColors {
       textOnAccent: a.darkOnPrimary,
       textOnAccentContainer: a.darkOnContainer,
       borderSubtle: AppPalette.ruleDark,
+      borderSubtleSoft: AppPalette.ruleDark.withValues(alpha: 0.6),
       borderStrong: AppPalette.white.withValues(alpha: 0.14),
       borderFocus: a.darkPrimary,
       accent: a.darkPrimary,
@@ -292,6 +302,7 @@ class AppSemanticColors {
         t,
       ),
       borderSubtle: _c(a.borderSubtle, b.borderSubtle, t),
+      borderSubtleSoft: _c(a.borderSubtleSoft, b.borderSubtleSoft, t),
       borderStrong: _c(a.borderStrong, b.borderStrong, t),
       borderFocus: _c(a.borderFocus, b.borderFocus, t),
       accent: _c(a.accent, b.accent, t),
@@ -333,6 +344,8 @@ class AppSemanticSizes {
   double get iconMd => AppSizeRaw.iconMd;
   double get iconLg => AppSizeRaw.iconLg;
   double get barTitle => AppSizeRaw.barTitle;
+  double get bodyLarge => AppSizeRaw.bodyLarge;
+  double get labelMedium => AppSizeRaw.labelMedium;
 }
 
 /// 语义圆角。
@@ -342,6 +355,7 @@ class AppSemanticRadii {
 
   BorderRadius get card => BorderRadius.circular(AppRadiusRaw.card);
   BorderRadius get panel => BorderRadius.circular(AppRadiusRaw.panel);
+  BorderRadius get section => BorderRadius.circular(AppRadiusRaw.section);
   BorderRadius get control => BorderRadius.circular(AppRadiusRaw.md);
   BorderRadius get chip => BorderRadius.circular(AppRadiusRaw.sm);
   BorderRadius get pill => BorderRadius.circular(AppRadiusRaw.pill);

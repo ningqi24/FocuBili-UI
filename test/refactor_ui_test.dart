@@ -20,6 +20,8 @@ import 'package:focubili/services/player_route_session.dart';
 import 'review_pr24_regression_test.dart'
     show ReviewLocalPlayback, ReviewOfflineLibrary;
 
+import 'support/app_test_harness.dart';
+
 /// Captures generated widget renderings when explicitly requested, without committing outputs.
 Future<void> capture(WidgetTester tester, GlobalKey key, String name) async {
   if (!const bool.fromEnvironment('CAPTURE_REFACTOR_UI')) return;
@@ -147,16 +149,19 @@ void main() {
           }
         });
       }
-      final theme = AppTheme.light();
-      final renderedTheme = theme.copyWith(
-        textTheme: theme.textTheme.apply(fontFamily: 'ReviewUI'),
-      );
       final key = GlobalKey();
       await tester.pumpWidget(
         RepaintBoundary(
           key: key,
-          child: MaterialApp(
-            theme: renderedTheme,
+          child: appTestApp(
+            builder: (BuildContext context, Widget? child) => Theme(
+              data: Theme.of(context).copyWith(
+                textTheme: Theme.of(
+                  context,
+                ).textTheme.apply(fontFamily: 'ReviewUI'),
+              ),
+              child: child!,
+            ),
             home: const PersonalizationSettingsPage(),
           ),
         ),
@@ -176,14 +181,20 @@ void main() {
       await tester.pumpWidget(
         RepaintBoundary(
           key: key,
-          child: MaterialApp(
-            theme: renderedTheme,
+          child: appTestApp(
             home: AppFavoriteFoldersPage(favoritesService: service),
-            builder: (context, child) => MediaQuery(
-              data: MediaQuery.of(context).copyWith(
-                textScaler: TextScaler.linear(size.width < 520 ? 1.8 : 1),
+            builder: (context, child) => Theme(
+              data: Theme.of(context).copyWith(
+                textTheme: Theme.of(
+                  context,
+                ).textTheme.apply(fontFamily: 'ReviewUI'),
               ),
-              child: child!,
+              child: MediaQuery(
+                data: MediaQuery.of(context).copyWith(
+                  textScaler: TextScaler.linear(size.width < 520 ? 1.8 : 1),
+                ),
+                child: child!,
+              ),
             ),
           ),
         ),
