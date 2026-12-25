@@ -10,6 +10,7 @@ import '../../services/cached_player_overlay_service.dart';
 import '../../services/cache_lifecycle.dart';
 import '../../services/offline_cache_locations.dart';
 import 'offline_cache_location_dialog.dart';
+import '../../core/ui/ui.dart';
 
 /// 按平台展示 Android Media3 边播缓存或 Windows media_kit 播放缓冲。
 class CacheManagementPage extends StatefulWidget {
@@ -95,19 +96,17 @@ class _CacheManagementPageState extends State<CacheManagementPage> {
       _showMessage('视频播放中，停止播放并退出播放页后才能管理缓存。');
       return;
     }
-    final bool? confirmed = await showDialog<bool>(
+    final bool? confirmed = await showAppGlassDialog<bool>(
       context: context,
-      builder: (BuildContext dialogContext) => AlertDialog(
-        title: Text(
-          status?.storageKind == MediaCacheStorageKind.windowsPlaybackBuffer
-              ? '清空播放缓冲？'
-              : '清空视频缓存？',
-        ),
-        content: Text(
-          status?.storageKind == MediaCacheStorageKind.windowsPlaybackBuffer
-              ? '只清理旧版本遗留的临时磁盘缓冲，不影响离线下载、账号、观看记录和笔记。'
-              : '只清理边播边缓存，不影响手动离线下载、账号、观看记录和笔记。',
-        ),
+      builder: (BuildContext dialogContext) => AppGlassAlertDialog(
+        title:
+            status?.storageKind == MediaCacheStorageKind.windowsPlaybackBuffer
+            ? '清空播放缓冲？'
+            : '清空视频缓存？',
+        content:
+            status?.storageKind == MediaCacheStorageKind.windowsPlaybackBuffer
+            ? '只清理旧版本遗留的临时磁盘缓冲，不影响离线下载、账号、观看记录和笔记。'
+            : '只清理边播边缓存，不影响手动离线下载、账号、观看记录和笔记。',
         actions: <Widget>[
           TextButton(
             // 取消按钮只关闭确认框，不更改任何缓存内容。
@@ -156,7 +155,10 @@ class _CacheManagementPageState extends State<CacheManagementPage> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(content: Text(message), duration: const Duration(seconds: 3)),
+        SnackBar(
+          content: Text(message),
+          duration: context.tokens.motion.snackBar,
+        ),
       );
   }
 
@@ -172,14 +174,18 @@ class _CacheManagementPageState extends State<CacheManagementPage> {
               status.storageKind == MediaCacheStorageKind.windowsPlaybackBuffer
                   ? '磁盘播放缓冲实际占用'
                   : '当前占用',
-              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 8),
             Text(
               status.storageKind == MediaCacheStorageKind.windowsPlaybackBuffer
                   ? formatMediaCacheBytes(status.usedBytes)
                   : '${formatMediaCacheBytes(status.usedBytes)} / ${formatMediaCacheBytes(status.capacityBytes)}',
-              style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w600),
+              style: Theme.of(
+                context,
+              ).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 8),
             Text(
@@ -263,9 +269,11 @@ class _CacheManagementPageState extends State<CacheManagementPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            const Text(
+            Text(
               '缓存与缓冲说明',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
             ),
             if (status?.bufferMessage != null)
               Text(
@@ -295,13 +303,11 @@ class _CacheManagementPageState extends State<CacheManagementPage> {
   Future<void> _manageImages({int? capacity}) async {
     if (_mutating) return;
     if (capacity == null) {
-      final confirmed = await showDialog<bool>(
+      final confirmed = await showAppGlassDialog<bool>(
         context: context,
-        builder: (context) => AlertDialog(
-          title: const Text('清空图片缓存？'),
-          content: const Text(
-            '清理头像和封面的临时文件及内存图片。当前图片会隐藏，下次打开页面重新加载；不影响离线视频、笔记和收藏。',
-          ),
+        builder: (context) => AppGlassAlertDialog(
+          title: '清空图片缓存？',
+          content: '清理头像和封面的临时文件及内存图片。当前图片会隐藏，下次打开页面重新加载；不影响离线视频、笔记和收藏。',
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),

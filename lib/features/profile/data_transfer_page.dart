@@ -8,6 +8,7 @@ import '../../services/bilibili_auth_service.dart';
 import '../../services/data_transfer_file_service.dart';
 import '../../services/settings_transfer_service.dart';
 import 'settings_transfer_dialogs.dart';
+import '../../core/ui/ui.dart';
 
 /// 提供用户主动操作的设置与登录迁移入口，登录备份仅在明确确认后导出，凭据不明文显示或写入诊断。
 class DataTransferPage extends StatefulWidget {
@@ -34,11 +35,12 @@ class _DataTransferPageState extends State<DataTransferPage> {
 
   /// 请求明确确认，取消与返回都不会执行后续操作。
   Future<bool> _confirm(String title, String message, String action) async =>
-      await showDialog<bool>(
+      await showAppGlassDialog<bool>(
         context: context,
-        builder: (context) => AlertDialog(
-          title: Text(title),
-          content: Text(message),
+        builder: (context) => AppGlassAlertDialog(
+          title: title,
+          scrollable: true,
+          content: message,
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(false),

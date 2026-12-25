@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -6,6 +5,7 @@ import 'package:focubili/features/profile/following_groups_page.dart';
 import 'package:focubili/models/following_group.dart';
 import 'package:focubili/services/bilibili_account_data_service.dart';
 import 'package:focubili/services/following_group_service.dart';
+import 'support/app_test_harness.dart';
 
 /// 未登录替代：currentAccountMid 返回 null，页面应给出明确提示而非空白。
 class _SignedOutAccountData extends BilibiliAccountDataService {
@@ -25,7 +25,7 @@ void main() {
 
   testWidgets('未登录时显示提示标题和重试入口', (tester) async {
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: FollowingGroupsPage(
           accountDataService: _SignedOutAccountData(),
           groupService: FollowingGroupService(
@@ -45,7 +45,7 @@ void main() {
       preferencesLoader: () async => SharedPreferences.getInstance(),
     );
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: FollowingGroupsPage(
           accountDataService: _FixedAccountData(),
           groupService: service,
@@ -67,7 +67,7 @@ void main() {
       FollowingGroup(id: 'g1', name: '数学'),
     ]);
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: FollowingGroupsPage(
           accountDataService: _FixedAccountData(),
           groupService: service,

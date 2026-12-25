@@ -52,6 +52,7 @@ import 'package:focubili/services/bilibili_player_enhancement_service.dart';
 import 'package:focubili/models/player_overlay_data.dart';
 import 'package:focubili/platform/app_platform.dart';
 import 'package:focubili/platform/platform_services.dart';
+import 'support/app_test_harness.dart';
 
 /// 提供可手动推进的时间，让播放器专注测试不必真实等待一分钟。
 class _PlayerFocusTestClock {
@@ -3228,7 +3229,7 @@ void main() {
       ],
     );
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: video,
           playbackService: _FakePlaybackService(),

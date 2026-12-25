@@ -16,6 +16,7 @@ import '../../models/video_preview.dart';
 import '../classroom/course_cache_playback_page.dart';
 import '../player/player_page.dart';
 import 'download_queue_view.dart';
+import '../../core/ui/ui.dart';
 
 /// 同一视频的多个已缓存分 P；列表里折叠成一张卡，点开后只看这些分 P。
 class _SavedParts {
@@ -249,11 +250,11 @@ class _OfflineVideosPageState extends State<OfflineVideosPage> {
   Future<void> _deleteCourse(CourseCacheEntry entry) async {
     final int rev = CacheLifecycle.account.value;
     final bool confirmed =
-        await showDialog<bool>(
+        await showAppGlassDialog<bool>(
           context: context,
-          builder: (BuildContext dialogContext) => AlertDialog(
-            title: const Text('删除课程缓存'),
-            content: Text('删除《${entry.courseTitle}》的离线缓存？'),
+          builder: (BuildContext dialogContext) => AppGlassAlertDialog(
+            title: '删除课程缓存',
+            content: '删除《${entry.courseTitle}》的离线缓存？',
             actions: <Widget>[
               TextButton(
                 onPressed: () => Navigator.of(dialogContext).pop(false),
@@ -398,11 +399,11 @@ class _OfflineVideosPageState extends State<OfflineVideosPage> {
     setState(() => _batchBusy = true);
     try {
       final bool confirmed =
-          await showDialog<bool>(
+          await showAppGlassDialog<bool>(
             context: context,
-            builder: (BuildContext dialogContext) => AlertDialog(
-              title: const Text('删除所选离线缓存'),
-              content: Text('将删除本机的 $total 条所选缓存，且无法恢复。'),
+            builder: (BuildContext dialogContext) => AppGlassAlertDialog(
+              title: '删除所选离线缓存',
+              content: '将删除本机的 $total 条所选缓存，且无法恢复。',
               actions: <Widget>[
                 TextButton(
                   onPressed: () => Navigator.of(dialogContext).pop(false),
@@ -484,11 +485,11 @@ class _OfflineVideosPageState extends State<OfflineVideosPage> {
   /// 确认后删除一条离线视频。
   Future<void> _deleteDownload(OfflineVideoDownload download) async {
     try {
-      final bool? confirmed = await showDialog<bool>(
+      final bool? confirmed = await showAppGlassDialog<bool>(
         context: context,
-        builder: (BuildContext dialogContext) => AlertDialog(
-          title: const Text('删除离线视频'),
-          content: Text('将删除“${download.title}”的离线缓存，且无法恢复。'),
+        builder: (BuildContext dialogContext) => AppGlassAlertDialog(
+          title: '删除离线视频',
+          content: '将删除“${download.title}”的离线缓存，且无法恢复。',
           actions: <Widget>[
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
@@ -532,11 +533,11 @@ class _OfflineVideosPageState extends State<OfflineVideosPage> {
       if (_downloads.isEmpty) {
         return;
       }
-      final bool? confirmed = await showDialog<bool>(
+      final bool? confirmed = await showAppGlassDialog<bool>(
         context: context,
-        builder: (BuildContext dialogContext) => AlertDialog(
-          title: const Text('清空离线缓存'),
-          content: Text('将删除全部 ${_downloads.length} 条离线视频，且无法恢复。'),
+        builder: (BuildContext dialogContext) => AppGlassAlertDialog(
+          title: '清空离线缓存',
+          content: '将删除全部 ${_downloads.length} 条离线视频，且无法恢复。',
           actions: <Widget>[
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
@@ -590,7 +591,10 @@ class _OfflineVideosPageState extends State<OfflineVideosPage> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(content: Text(message), duration: const Duration(seconds: 3)),
+        SnackBar(
+          content: Text(message),
+          duration: context.tokens.motion.snackBar,
+        ),
       );
   }
 
@@ -600,7 +604,7 @@ class _OfflineVideosPageState extends State<OfflineVideosPage> {
       width: 112,
       height: 70,
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: context.tokens.radii.chip,
         child: download.coverUrl.isEmpty
             ? ColoredBox(
                 color: Theme.of(context).colorScheme.surfaceContainerHighest,
@@ -666,7 +670,7 @@ class _OfflineVideosPageState extends State<OfflineVideosPage> {
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     color: Theme.of(context).colorScheme.secondaryContainer,
-                    borderRadius: BorderRadius.circular(4),
+                    borderRadius: context.tokens.radii.xs,
                   ),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
@@ -675,7 +679,7 @@ class _OfflineVideosPageState extends State<OfflineVideosPage> {
                     ),
                     child: Text(
                       '${group.videos.length}P',
-                      style: const TextStyle(fontSize: 10),
+                      style: Theme.of(context).textTheme.labelSmall,
                     ),
                   ),
                 ),

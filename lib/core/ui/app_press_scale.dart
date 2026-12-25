@@ -60,7 +60,7 @@ class _AppPressScaleState extends State<AppPressScale> {
       );
     }
     return Material(
-      color: Colors.transparent,
+      color: AppPalette.transparent,
       borderRadius: widget.borderRadius,
       clipBehavior: widget.borderRadius == null ? Clip.none : Clip.antiAlias,
       child: InkWell(

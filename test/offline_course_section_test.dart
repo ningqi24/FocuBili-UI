@@ -9,6 +9,7 @@ import 'package:focubili/services/cache_lifecycle.dart';
 import 'package:focubili/services/course_cache_library.dart';
 import 'package:focubili/services/offline_download_queue.dart';
 import 'package:focubili/services/offline_video_service.dart';
+import 'support/app_test_harness.dart';
 
 /// 返回固定记录的离线服务替身。
 class _Library extends OfflineVideoService {
@@ -65,7 +66,7 @@ void main() {
     final queue = OfflineDownloadQueue(library: service);
 
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: OfflineVideosPage(
           offlineVideoService: service,
           downloadQueue: queue,
@@ -107,7 +108,7 @@ void main() {
     final courses = CourseCacheLibrary();
 
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: OfflineVideosPage(
           offlineVideoService: service,
           downloadQueue: queue,

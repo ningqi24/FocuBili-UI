@@ -6,12 +6,13 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:focubili/core/theme/app_theme.dart';
 import 'package:focubili/features/common/app_network_image.dart';
 import 'package:focubili/features/profile/cache_management_page.dart';
 import 'package:focubili/services/image_resource_cache.dart';
 import 'package:focubili/services/cache_lifecycle.dart';
 import 'package:focubili/services/media_cache_service.dart';
+
+import 'support/app_test_harness.dart';
 
 import 'subscription_compact_ui_test.dart'
     show captureSubscriptionUi, loadBetaReviewFonts;
@@ -200,22 +201,26 @@ void main() {
       tester.view.devicePixelRatio = 1;
       final key = GlobalKey();
       final images = _Images();
-      final theme = config.$3 == Brightness.dark
-          ? AppTheme.dark()
-          : AppTheme.light();
       await tester.pumpWidget(
         RepaintBoundary(
           key: key,
-          child: MaterialApp(
+          child: appTestApp(
             debugShowCheckedModeBanner: false,
-            theme: theme.copyWith(
-              textTheme: theme.textTheme.apply(fontFamily: 'BetaReview'),
-            ),
+            themeMode: config.$3 == Brightness.dark
+                ? ThemeMode.dark
+                : ThemeMode.light,
             builder: (context, child) => MediaQuery(
               data: MediaQuery.of(
                 context,
               ).copyWith(textScaler: TextScaler.linear(config.$2)),
-              child: child!,
+              child: Theme(
+                data: Theme.of(context).copyWith(
+                  textTheme: Theme.of(
+                    context,
+                  ).textTheme.apply(fontFamily: 'BetaReview'),
+                ),
+                child: child!,
+              ),
             ),
             home: CacheManagementPage(
               imageCache: images,
@@ -264,7 +269,7 @@ void main() {
       final cache = _BytesImageCache(bytes, root);
       for (final private in [false, true]) {
         await tester.pumpWidget(
-          MaterialApp(
+          appTestApp(
             home: AppNetworkImage(
               key: ValueKey(private),
               cache: cache,
@@ -300,7 +305,7 @@ void main() {
       });
       final baseline = PaintingBinding.instance.imageCache.currentSize;
       await tester.pumpWidget(
-        MaterialApp(
+        appTestApp(
           home: AppNetworkImage(
             cache: cache,
             imageUrl: 'https://fixture.invalid/a',

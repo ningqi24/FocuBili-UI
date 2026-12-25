@@ -29,6 +29,7 @@ import 'subscription_compact_ui_test.dart'
 import 'subscription_performance_probe_test.dart'
     show CountingSnapshots, feedFixture;
 import 'subscription_service_test.dart' show Content, source, item;
+import 'support/app_test_harness.dart';
 
 class BatchVideos implements BilibiliService {
   @override
@@ -619,7 +620,7 @@ void main() {
       await s.addSource(source(1));
       await s.addSource(source(2, collection: true));
       await tester.pumpWidget(
-        MaterialApp(home: SubscriptionSettingsPage(service: s)),
+        appTestApp(home: SubscriptionSettingsPage(service: s)),
       );
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(find.text('源1'), 200);

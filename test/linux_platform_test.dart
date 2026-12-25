@@ -1,6 +1,5 @@
 import 'dart:io';
 import 'package:dbus/dbus.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:focubili/features/profile/system_capabilities_page.dart';
 import 'package:focubili/platform/app_platform.dart';
@@ -9,6 +8,7 @@ import 'package:focubili/platform/platform_services.dart';
 import 'package:focubili/services/linux_media_session.dart';
 import 'package:focubili/services/focus_share_service.dart';
 import 'package:focubili/services/video_note_share_service.dart';
+import 'support/app_test_harness.dart';
 
 void main() {
   test(
@@ -35,7 +35,7 @@ void main() {
     'Linux capabilities explain keyring, reminder lifecycle and manual DND',
     (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
+        appTestApp(
           home: SystemCapabilitiesPage(
             platformServices: PlatformServices.forPlatform(AppPlatform.linux),
           ),

@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:focubili/features/profile/cache_management_page.dart';
 import 'package:focubili/services/image_resource_cache.dart';
 import 'package:focubili/services/media_cache_service.dart';
+import 'support/app_test_harness.dart';
 
 const _mib = 1024 * 1024;
 
@@ -66,7 +67,7 @@ Future<DropdownButton<int>> _render(
   double textScale = 1,
 }) async {
   await tester.pumpWidget(
-    MaterialApp(
+    appTestApp(
       builder: (context, child) => MediaQuery(
         data: MediaQuery.of(
           context,

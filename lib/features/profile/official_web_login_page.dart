@@ -7,6 +7,7 @@ import '../../services/bilibili_auth_service.dart';
 import '../../services/bilibili_request_policy.dart';
 import '../../services/problem_diagnostics_service.dart';
 import '../../services/webview_environment_service.dart';
+import '../../core/ui/ui.dart';
 
 /// 承载官方网页登录，独立管理旧设备兼容、加载反馈和会话检查。
 class OfficialWebLoginPage extends StatefulWidget {
@@ -30,7 +31,7 @@ class _OfficialWebLoginPageState extends State<OfficialWebLoginPage>
   bool _creatingController = false;
   bool _captchaResourceFailed = false;
   bool _captchaHelpOpen = false;
-  static const _bridgeTimeout = Duration(seconds: 12);
+  static const _bridgeTimeout = Duration(seconds: 12); // token-allow: 桥接超时
   int _progress = 0;
   String? _status;
 
@@ -68,14 +69,14 @@ class _OfficialWebLoginPageState extends State<OfficialWebLoginPage>
       // WKWebView 的背景色接口在 macOS 会调用未实现的 setOpaque，保留原生默认背景。
       if (defaultTargetPlatform != TargetPlatform.macOS) {
         await controller
-            .setBackgroundColor(Colors.white)
+            .setBackgroundColor(AppMediaPalette.webViewBackground)
             .timeout(_bridgeTimeout);
       }
       await _configureCaptchaCookies(controller).timeout(_bridgeTimeout);
       String? userAgent;
       try {
         userAgent = await controller.platform.getUserAgent().timeout(
-          const Duration(seconds: 3),
+          const Duration(seconds: 3), // token-allow: 逻辑超时，读取 WebView UA 的兜底等待。
         );
       } catch (_) {
         /* 保留移动端 UA 回退。 */
@@ -129,11 +130,14 @@ class _OfficialWebLoginPageState extends State<OfficialWebLoginPage>
   /// 加载超过 25 秒时提供重试和兼容切换，网页仍可继续完成加载。
   void _startLoadingDeadline() {
     _loadingTimer?.cancel();
-    _loadingTimer = Timer(const Duration(seconds: 25), () {
-      if (!mounted || _completed) return;
-      _recordFailure('webview_load_timeout');
-      setState(() => _status = '加载时间较长，可以重试或切换兼容显示。');
-    });
+    _loadingTimer = Timer(
+      const Duration(seconds: 25), // token-allow: 逻辑超时，网页加载超过 25 秒提示重试与兼容切换。
+      () {
+        if (!mounted || _completed) return;
+        _recordFailure('webview_load_timeout');
+        setState(() => _status = '加载时间较长，可以重试或切换兼容显示。');
+      },
+    );
   }
 
   /// 网页开始跳转时暂停轮询，让加载优先使用设备资源。
@@ -164,9 +168,12 @@ class _OfficialWebLoginPageState extends State<OfficialWebLoginPage>
     });
     unawaited(_checkLogin());
     _loginTimer?.cancel();
-    _loginTimer = Timer.periodic(const Duration(seconds: 5), (_) {
-      if (_foreground) unawaited(_checkLogin());
-    });
+    _loginTimer = Timer.periodic(
+      const Duration(seconds: 5), // token-allow: 逻辑时长，登录会话轮询间隔。
+      (_) {
+        if (_foreground) unawaited(_checkLogin());
+      },
+    );
   }
 
   /// 只允许 HTTP(S) 导航，阻止网页通过外部协议唤起其他应用。
@@ -198,17 +205,16 @@ class _OfficialWebLoginPageState extends State<OfficialWebLoginPage>
     _captchaHelpOpen = true;
     bool? reload;
     try {
-      reload = await showDialog<bool>(
+      reload = await showAppGlassDialog<bool>(
         context: context,
-        builder: (dialogContext) => AlertDialog(
-          title: const Text('人机验证一直加载'),
+        builder: (dialogContext) => AppGlassAlertDialog(
+          title: '人机验证一直加载',
           scrollable: true,
-          content: const Text(
-            '若一直停在“智能验证检测中”，可以切换网络后重新加载。'
-            '重新加载后需要重新填写手机号。\n\n'
-            '也可以返回选择扫码登录，用另一台已登录 B 站的手机扫码确认。'
-            '若仍需排查，请在“问题诊断”中复制报告，其中包含系统 WebView 版本。',
-          ),
+          content:
+              '若一直停在“智能验证检测中”，可以切换网络后重新加载。'
+              '重新加载后需要重新填写手机号。\n\n'
+              '也可以返回选择扫码登录，用另一台已登录 B 站的手机扫码确认。'
+              '若仍需排查，请在“问题诊断”中复制报告，其中包含系统 WebView 版本。',
           actions: <Widget>[
             TextButton(
               // 返回选择页，不改变账号或清除现有登录 Cookie。
@@ -265,7 +271,9 @@ class _OfficialWebLoginPageState extends State<OfficialWebLoginPage>
       _status = '登录成功，正在返回…';
     });
     await WidgetsBinding.instance.endOfFrame;
-    await Future<void>.delayed(const Duration(milliseconds: 220));
+    await Future<void>.delayed(
+      const Duration(milliseconds: 220), // token-allow: 等 WebView 撤下
+    );
     if (mounted) Navigator.of(context).pop(account);
   }
 

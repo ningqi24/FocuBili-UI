@@ -6,6 +6,7 @@ import '../../models/app_favorite.dart';
 import '../../services/app_favorite_import_service.dart';
 import '../../services/app_favorites_service.dart';
 import '../../services/bilibili_account_data_service.dart';
+import '../../theme/tokens.dart';
 
 /// 选择 B 站来源收藏夹和本机目标收藏夹，显示导入进度与部分完成结果。
 class AppFavoriteImportPage extends StatefulWidget {
@@ -126,7 +127,7 @@ class _AppFavoriteImportPageState extends State<AppFavoriteImportPage> {
                 ? '导入完成，新增 ${result.imported} 个视频'
                 : result.summary,
           ),
-          duration: const Duration(seconds: 2),
+          duration: context.tokens.motion.snackBarShort,
           persist: false,
         ),
       );

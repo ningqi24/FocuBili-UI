@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:focubili/features/profile/offline_cache_location_dialog.dart';
 import 'package:focubili/services/offline_cache_locations.dart';
+import 'support/app_test_harness.dart';
 
 /// 验证离线缓存位置对话框在非桌面平台的只读表现。
 void main() {
@@ -13,7 +14,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: Builder(
           builder: (context) => Scaffold(
             body: Center(
@@ -38,7 +39,7 @@ void main() {
 
   testWidgets('closes without changing any setting', (tester) async {
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: Builder(
           builder: (context) => Scaffold(
             body: Center(

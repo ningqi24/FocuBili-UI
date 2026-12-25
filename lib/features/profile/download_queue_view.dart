@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/layout/adaptive_two_column_list.dart';
 import '../../models/offline_download_task.dart';
 import '../../services/offline_download_queue.dart';
+import '../../core/ui/ui.dart';
 
 /// Shows durable task state with pause, resume, retry and removal controls.
 class DownloadQueueView extends StatelessWidget {
@@ -43,15 +44,13 @@ class DownloadQueueView extends StatelessWidget {
 
   /// Confirms removing an unfinished task because it discards partial bytes.
   Future<void> _remove(BuildContext context, OfflineDownloadTask task) async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showAppGlassDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('删除下载任务'),
-        content: Text(
-          task.status == DownloadTaskStatus.completed
-              ? '仅移除任务记录，保留已完成的缓存。'
-              : '删除“${task.video.title}”的任务和未完成文件？',
-        ),
+      builder: (context) => AppGlassAlertDialog(
+        title: '删除下载任务',
+        content: task.status == DownloadTaskStatus.completed
+            ? '仅移除任务记录，保留已完成的缓存。'
+            : '删除“${task.video.title}”的任务和未完成文件？',
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),

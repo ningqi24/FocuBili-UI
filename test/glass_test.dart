@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:focubili/core/ui/ui.dart';
+import 'package:focubili/theme/app_theme.dart';
 import 'support/app_test_harness.dart';
 
 /// 读取当前主题的语义令牌，供断言直接比对。
@@ -216,6 +217,63 @@ void main() {
         region.value,
         Theme.of(
           tester.element(find.byType(Scaffold)),
+        ).appBarTheme.systemOverlayStyle,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('滚动前后状态栏 overlay style 保持稳定', (WidgetTester tester) async {
+      // 模拟真实应用根组件外层已有的 AnnotatedRegion，验证顶栏叠加区域滚动时不抖动。
+      await tester.pumpWidget(
+        appTestApp(
+          builder: (BuildContext context, Widget? child) =>
+              AnnotatedRegion<SystemUiOverlayStyle>(
+                value: AppTheme.systemOverlayStyle(
+                  Theme.of(context).brightness,
+                ),
+                child: child ?? const SizedBox.shrink(),
+              ),
+          home: AppGlassScaffold(
+            title: '专注',
+            body: Builder(
+              builder: (BuildContext context) => ListView.builder(
+                padding: EdgeInsets.only(
+                  top: AppGlassScaffold.barInset(context),
+                ),
+                itemCount: 40,
+                itemBuilder: (_, int index) =>
+                    SizedBox(height: 64, child: Text('列表项 $index')),
+              ),
+            ),
+          ),
+        ),
+      );
+      final AppSemanticTokens tokens = tester
+          .element(find.byType(AppGlassScaffold))
+          .tokens;
+      final Finder regionFinder = find.descendant(
+        of: find.byType(AppGlassScaffold),
+        matching: find.byType(AnnotatedRegion<SystemUiOverlayStyle>),
+      );
+      SystemUiOverlayStyle currentStyle() => tester
+          .widget<AnnotatedRegion<SystemUiOverlayStyle>>(regionFinder)
+          .value;
+      final SystemUiOverlayStyle before = currentStyle();
+      expect(before, AppSystemUi.overlayStyle(tokens.brightness));
+      expect(
+        before,
+        Theme.of(
+          tester.element(find.byType(AppGlassScaffold)),
+        ).appBarTheme.systemOverlayStyle,
+      );
+      await tester.drag(find.byType(ListView), const Offset(0, -900));
+      await tester.pump(const Duration(milliseconds: 300));
+      final SystemUiOverlayStyle after = currentStyle();
+      expect(after, before);
+      expect(
+        after,
+        Theme.of(
+          tester.element(find.byType(AppGlassScaffold)),
         ).appBarTheme.systemOverlayStyle,
       );
       expect(tester.takeException(), isNull);

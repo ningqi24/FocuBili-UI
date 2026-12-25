@@ -7,6 +7,7 @@ import 'package:focubili/models/offline_video_download.dart';
 import 'package:focubili/models/video_preview.dart';
 import 'package:focubili/services/offline_download_queue.dart';
 import 'package:focubili/services/offline_video_service.dart';
+import 'support/app_test_harness.dart';
 
 /// 返回固定缓存记录的服务替身，不接触真实文件系统。
 class _FixedLibrary extends OfflineVideoService {
@@ -63,7 +64,7 @@ void main() {
     final service = _FixedLibrary(records);
     final queue = OfflineDownloadQueue(library: service);
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: OfflineVideosPage(
           offlineVideoService: service,
           downloadQueue: queue,

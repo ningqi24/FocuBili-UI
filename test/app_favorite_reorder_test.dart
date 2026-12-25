@@ -2,13 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:focubili/features/profile/app_favorite_reorder.dart';
+import 'support/app_test_harness.dart';
 
 /// 验证收藏夹拖拽重排组件的构建契约与初始状态。
 void main() {
   Widget host({
     bool enabled = true,
     Future<void> Function(List<String>)? onReorder,
-  }) => MaterialApp(
+  }) => appTestApp(
     home: Scaffold(
       body: AppFavoriteReorder(
         ids: const <String>['a', 'b', 'c'],
@@ -48,7 +49,7 @@ void main() {
     await tester.pumpWidget(host());
     await tester.pumpAndSettle();
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: Scaffold(
           body: AppFavoriteReorder(
             ids: const <String>['c', 'b', 'a'],

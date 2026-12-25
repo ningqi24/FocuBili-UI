@@ -19,6 +19,8 @@ MaterialApp appTestApp({
   RouteFactory? onGenerateRoute,
   TransitionBuilder? builder,
   NavigatorObserver? navigatorObserver,
+  List<NavigatorObserver>? navigatorObservers,
+  bool debugShowCheckedModeBanner = true,
 }) {
   final ThemeMode effectiveMode = initialTheme?.mode ?? themeMode;
   final Color? effectiveSeed = initialTheme?.seedColor ?? seedColor;
@@ -30,6 +32,7 @@ MaterialApp appTestApp({
       : AppTheme.dark(seedColor: effectiveSeed);
   return MaterialApp(
     title: title ?? 'FocuBili-UI Test',
+    debugShowCheckedModeBanner: debugShowCheckedModeBanner,
     theme: light,
     darkTheme: dark,
     themeMode: effectiveMode,
@@ -37,9 +40,10 @@ MaterialApp appTestApp({
     routes: routes ?? const <String, WidgetBuilder>{},
     onGenerateRoute: onGenerateRoute,
     builder: builder,
-    navigatorObservers: navigatorObserver == null
-        ? const <NavigatorObserver>[]
-        : <NavigatorObserver>[navigatorObserver],
+    navigatorObservers: <NavigatorObserver>[
+      ...?navigatorObservers,
+      ?navigatorObserver,
+    ],
   );
 }
 
@@ -53,6 +57,8 @@ Future<void> pumpAppTestWidget(
   Map<String, WidgetBuilder>? routes,
   TransitionBuilder? builder,
   NavigatorObserver? navigatorObserver,
+  List<NavigatorObserver>? navigatorObservers,
+  bool debugShowCheckedModeBanner = true,
 }) async {
   await tester.pumpWidget(
     appTestApp(
@@ -63,6 +69,8 @@ Future<void> pumpAppTestWidget(
       routes: routes,
       builder: builder,
       navigatorObserver: navigatorObserver,
+      navigatorObservers: navigatorObservers,
+      debugShowCheckedModeBanner: debugShowCheckedModeBanner,
     ),
   );
 }

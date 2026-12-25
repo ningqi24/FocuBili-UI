@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:focubili/features/profile/cache_management_page.dart';
 import 'package:focubili/services/media_cache_service.dart';
+import 'support/app_test_harness.dart';
 
 /// 用内存状态替代 Android 原生通道，使缓存管理页面能够稳定地进行 Widget 测试。
 class _FakeMediaCacheService implements MediaCacheService {
@@ -59,7 +60,7 @@ class _MemoryImageCache extends ImageResourceCache {
 
 /// 为页面创建带 Material 主题和独立缓存服务的测试宿主。
 Widget _buildTestApp(MediaCacheService service) {
-  return MaterialApp(
+  return appTestApp(
     home: CacheManagementPage(
       service: service,
       imageCache: _MemoryImageCache(),

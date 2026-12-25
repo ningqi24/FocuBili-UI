@@ -11,6 +11,8 @@ import '../../platform/platform_services.dart';
 import '../../services/bilibili_auth_service.dart';
 import '../../services/bilibili_qr_login_service.dart';
 import 'official_web_login_page.dart';
+import '../../theme/palettes/media.dart';
+import '../../theme/tokens.dart';
 
 /// 标识登录首页提供的手机号、密码和 Cookie 三种入口。
 enum _LoginMode { phone, password, cookie }
@@ -147,7 +149,9 @@ class _LoginPageState extends State<LoginPage> {
       return;
     }
     await WidgetsBinding.instance.endOfFrame;
-    await Future<void>.delayed(const Duration(milliseconds: 220));
+    await Future<void>.delayed(
+      const Duration(milliseconds: 220), // token-allow: 等 WebView 撤下
+    );
     if (!mounted) {
       return;
     }
@@ -255,9 +259,11 @@ class _LoginPageState extends State<LoginPage> {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          const Text(
+          Text(
             'Windows 密码登录：待开发',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+            style: Theme.of(
+              context,
+            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 10),
           const Text('当前网页登录会话接管仍不稳定，暂不开放。请使用扫码登录或 Cookie 登录。'),
@@ -426,7 +432,7 @@ class _LoginPageState extends State<LoginPage> {
                   : _usesQrLogin
                   ? '说明：Windows 密码登录仍在开发；扫码登录可用，成功会话通过 Windows 加密存储保护。'
                   : '说明：当前原生手机号/密码接口尚未直接接入；这样可以避免 App 接触密码，并确保验证码由官方页面完成。',
-              style: TextStyle(fontSize: 12),
+              style: Theme.of(context).textTheme.bodySmall,
             ),
           ],
         ),
@@ -489,9 +495,12 @@ class _OfficialQrLoginPageState extends State<_OfficialQrLoginPage> {
         _loading = false;
         _statusMessage = '请使用手机 B 站 App 扫描二维码。';
       });
-      _pollTimer = Timer.periodic(const Duration(seconds: 2), (_) {
-        unawaited(_pollLoginState());
-      });
+      _pollTimer = Timer.periodic(
+        const Duration(seconds: 2), // token-allow: 逻辑时长，扫码状态轮询间隔由 B 站二维码有效期决定。
+        (_) {
+          unawaited(_pollLoginState());
+        },
+      );
       unawaited(_pollLoginState());
     } on BilibiliQrLoginException catch (error) {
       _showFailure(error.message);
@@ -583,8 +592,8 @@ class _OfficialQrLoginPageState extends State<_OfficialQrLoginPage> {
                       dimension: 260,
                       child: DecoratedBox(
                         decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(22),
+                          color: AppMediaPalette.qrBackground,
+                          borderRadius: context.tokens.radii.card,
                         ),
                         child: Padding(
                           padding: const EdgeInsets.all(12),
@@ -595,21 +604,22 @@ class _OfficialQrLoginPageState extends State<_OfficialQrLoginPage> {
                                       : const Icon(
                                           Icons.qr_code_2_rounded,
                                           size: 96,
-                                          color: Colors.black26,
+                                          color:
+                                              AppMediaPalette.qrPlaceholderIcon,
                                         ),
                                 )
                               : QrImageView(
                                   key: const Key('bilibili-login-qr-code'),
                                   data: session.url,
                                   version: QrVersions.auto,
-                                  backgroundColor: Colors.white,
+                                  backgroundColor: AppMediaPalette.qrBackground,
                                   eyeStyle: const QrEyeStyle(
                                     eyeShape: QrEyeShape.square,
-                                    color: Colors.black,
+                                    color: AppMediaPalette.qrForeground,
                                   ),
                                   dataModuleStyle: const QrDataModuleStyle(
                                     dataModuleShape: QrDataModuleShape.square,
-                                    color: Colors.black,
+                                    color: AppMediaPalette.qrForeground,
                                   ),
                                 ),
                         ),
@@ -634,10 +644,10 @@ class _OfficialQrLoginPageState extends State<_OfficialQrLoginPage> {
                         label: const Text('刷新二维码'),
                       ),
                     const SizedBox(height: 14),
-                    const Text(
+                    Text(
                       '二维码和确认均由 B 站官方接口处理；FocuBili-UI 不会读取你的密码或验证码。',
                       textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 12),
+                      style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ],
                 ),

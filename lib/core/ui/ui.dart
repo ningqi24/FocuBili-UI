@@ -5,6 +5,7 @@ library;
 
 export '../theme/tokens.dart';
 export '../../theme/glass.dart';
+export '../../theme/palettes/media.dart';
 export 'app_aurora_background.dart';
 export 'app_button.dart';
 export 'app_card.dart';

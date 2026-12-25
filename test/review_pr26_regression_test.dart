@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:focubili/features/profile/app_favorite_folders_page.dart';
 import 'package:focubili/services/app_favorites_service.dart';
+import 'support/app_test_harness.dart';
 
 /// Covers folder input state and overlapping writes without account access.
 void main() {
@@ -11,7 +12,7 @@ void main() {
 
   /// Typing must survive the rebuild that enables the confirm button.
   testWidgets('folder name survives typing', (WidgetTester tester) async {
-    await tester.pumpWidget(const MaterialApp(home: AppFavoriteFoldersPage()));
+    await tester.pumpWidget(appTestApp(home: AppFavoriteFoldersPage()));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('create-app-favorite-folder')));
     await tester.pumpAndSettle();

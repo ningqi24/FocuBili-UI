@@ -4,11 +4,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:focubili/features/profile/official_web_login_page.dart';
+import 'package:focubili/core/ui/ui.dart';
+import 'support/app_test_harness.dart';
 
 /// 从独立上一页打开登录页，检查帮助操作实际影响的导航层级。
 Future<void> _openLogin(WidgetTester tester) async {
   await tester.pumpWidget(
-    MaterialApp(
+    appTestApp(
       home: Scaffold(
         body: Builder(
           // 建立属于 Navigator 的上下文，模拟真实登录方式选择页。
@@ -58,7 +60,7 @@ void main() {
     expect(environmentReads, 1);
     await tester.tap(find.text('验证码一直加载？'));
     await tester.pumpAndSettle();
-    Navigator.of(tester.element(find.byType(AlertDialog))).pop();
+    Navigator.of(tester.element(find.byType(AppGlassDialog))).pop();
     await tester.pumpAndSettle();
     expect(find.byType(OfficialWebLoginPage), findsOneWidget);
 
@@ -66,7 +68,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('重新加载'));
     await tester.pumpAndSettle();
-    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.byType(AppGlassDialog), findsNothing);
     expect(find.byType(OfficialWebLoginPage), findsOneWidget);
     expect(environmentReads, 2);
     expect(tester.takeException(), isNull);
@@ -80,7 +82,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('返回选择扫码登录'));
     await tester.pumpAndSettle();
-    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.byType(AppGlassDialog), findsNothing);
     expect(find.byType(OfficialWebLoginPage), findsNothing);
     expect(find.text('选择登录方式'), findsOneWidget);
     expect(tester.takeException(), isNull);

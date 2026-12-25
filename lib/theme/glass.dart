@@ -162,6 +162,66 @@ class AppGlassDialog extends StatelessWidget {
   }
 }
 
+/// 玻璃确认弹窗内容：标题、正文与操作区。
+///
+/// 与 [showAppGlassDialog] 搭配使用，替代简单确认型的 `AlertDialog`；
+/// 复杂输入型弹窗（表单、选择器）仍可保留 `AlertDialog`。
+class AppGlassAlertDialog extends StatelessWidget {
+  /// 创建玻璃确认弹窗内容。
+  const AppGlassAlertDialog({
+    super.key,
+    required this.title,
+    required this.content,
+    required this.actions,
+    this.scrollable = false,
+  });
+
+  /// 弹窗标题。
+  final String title;
+
+  /// 弹窗正文。
+  final String content;
+
+  /// 底部操作按钮。
+  final List<Widget> actions;
+
+  /// 正文较长时允许滚动，避免小屏溢出。
+  final bool scrollable;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final Widget body = Text(content, style: theme.textTheme.bodyMedium);
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 480),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Text(title, style: theme.textTheme.titleLarge),
+          const SizedBox(height: 12),
+          if (scrollable)
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.sizeOf(context).height * 0.6,
+              ),
+              child: SingleChildScrollView(child: body),
+            )
+          else
+            body,
+          const SizedBox(height: 16),
+          Wrap(
+            alignment: WrapAlignment.end,
+            spacing: 8,
+            runSpacing: 8,
+            children: actions,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// 弹出玻璃对话框；未迁移的 `showDialog` 仍保持不透明兜底。
 Future<T?> showAppGlassDialog<T>({
   required BuildContext context,

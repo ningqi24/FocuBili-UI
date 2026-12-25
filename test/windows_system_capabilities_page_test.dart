@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:focubili/features/profile/windows_system_capabilities_page.dart';
 import 'package:focubili/services/focus_notification_service.dart';
 import 'package:focubili/services/windows_focus_notification_service.dart';
+import 'support/app_test_harness.dart';
 
 /// 用内存计数器模拟 Windows Toast，页面测试不会触发真实通知或系统设置。
 class _PageWindowsNotificationClient implements WindowsNotificationClient {
@@ -60,7 +61,7 @@ void main() {
     expect(await service.hasPermission(), isTrue);
 
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: WindowsSystemCapabilitiesPage(notificationService: service),
       ),
     );

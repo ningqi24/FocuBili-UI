@@ -6,6 +6,7 @@ import 'package:focubili/features/profile/offline_videos_page.dart';
 import 'package:focubili/models/offline_video_download.dart';
 import 'package:focubili/services/offline_download_queue.dart';
 import 'package:focubili/services/offline_video_service.dart';
+import 'support/app_test_harness.dart';
 
 /// 记录删除调用并返回固定列表的服务替身，不接触真实文件系统。
 class _SelectionLibrary extends OfflineVideoService {
@@ -62,7 +63,7 @@ void main() {
     final service = _SelectionLibrary(records);
     final queue = OfflineDownloadQueue(library: service);
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: OfflineVideosPage(
           offlineVideoService: service,
           downloadQueue: queue,

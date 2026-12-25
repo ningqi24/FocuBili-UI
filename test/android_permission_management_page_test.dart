@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:focubili/features/profile/android_permission_management_page.dart';
 import 'package:focubili/services/focus_notification_service.dart';
+import 'support/app_test_harness.dart';
 
 /// 注册统一 Android 权限页的状态、用途说明和系统入口组件测试。
 void main() {
@@ -49,7 +50,7 @@ void main() {
       channel: channel,
     );
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: AndroidPermissionManagementPage(notificationService: service),
       ),
     );

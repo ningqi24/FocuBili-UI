@@ -7,6 +7,7 @@ import 'package:focubili/models/app_favorite.dart';
 import 'package:focubili/services/app_favorite_import_service.dart';
 import 'package:focubili/services/app_favorites_service.dart';
 import 'package:focubili/services/bilibili_account_data_service.dart';
+import 'support/app_test_harness.dart';
 
 const source = FavoriteFolder(
   mediaId: 42,
@@ -189,7 +190,7 @@ void main() {
       ],
     );
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: AppFavoriteFoldersPage(
           favoritesService: favorites,
           accountService: account,

@@ -11,6 +11,7 @@ import '../../services/bilibili_account_data_service.dart';
 import '../../services/bilibili_public_content_service.dart';
 import '../../services/bilibili_service.dart';
 import 'collection_detail_page.dart';
+import '../../core/ui/ui.dart';
 
 /// “我的订阅”只展示当前账号订阅的 UGC 合集，不展示关注的 UP 主。
 class SubscribedCollectionsPage extends StatefulWidget {
@@ -176,7 +177,10 @@ class _SubscribedCollectionsPageState extends State<SubscribedCollectionsPage> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(content: Text(message), duration: const Duration(seconds: 3)),
+        SnackBar(
+          content: Text(message),
+          duration: context.tokens.motion.snackBar,
+        ),
       );
   }
 
@@ -207,7 +211,7 @@ class _SubscribedCollectionsPageState extends State<SubscribedCollectionsPage> {
       width: 152,
       height: 94,
       child: ColoredBox(
-        color: Colors.black12,
+        color: AppMediaPalette.placeholderBackground,
         child: Icon(Icons.collections_bookmark_outlined),
       ),
     );
@@ -301,7 +305,7 @@ class _SubscribedCollectionsPageState extends State<SubscribedCollectionsPage> {
           hintText: '搜索合集或 UP 主',
           prefixIcon: const Icon(Icons.search_rounded),
           isDense: true,
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(22)),
+          border: OutlineInputBorder(borderRadius: context.tokens.radii.card),
         ),
       ),
     );

@@ -12,6 +12,7 @@ import '../../services/bilibili_account_data_service.dart';
 import '../../services/bilibili_interaction_service.dart';
 import 'favorite_folder_edit_dialog.dart';
 import '../../services/bilibili_service.dart';
+import '../../core/ui/ui.dart';
 
 /// 展示一个收藏夹内的只读视频列表，并在用户点击后查询公开详情进入播放器。
 class FavoriteVideosPage extends StatefulWidget {
@@ -214,7 +215,10 @@ class _FavoriteVideosPageState extends State<FavoriteVideosPage> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(content: Text(message), duration: const Duration(seconds: 3)),
+        SnackBar(
+          content: Text(message),
+          duration: context.tokens.motion.snackBar,
+        ),
       );
   }
 
@@ -237,7 +241,7 @@ class _FavoriteVideosPageState extends State<FavoriteVideosPage> {
       width: 132,
       height: 82,
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: context.tokens.radii.chip,
         child: Stack(
           fit: StackFit.expand,
           children: <Widget>[
@@ -278,7 +282,10 @@ class _FavoriteVideosPageState extends State<FavoriteVideosPage> {
     return ColoredBox(
       color: Theme.of(context).colorScheme.surfaceContainerHighest,
       child: const Center(
-        child: Icon(Icons.play_arrow_rounded, color: Colors.black45),
+        child: Icon(
+          Icons.play_arrow_rounded,
+          color: AppMediaPalette.placeholderIcon,
+        ),
       ),
     );
   }
@@ -287,14 +294,16 @@ class _FavoriteVideosPageState extends State<FavoriteVideosPage> {
   Widget _buildThumbnailBadge(String text) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.72),
-        borderRadius: BorderRadius.circular(4),
+        color: AppMediaPalette.badgeSoft,
+        borderRadius: context.tokens.radii.xs,
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
         child: Text(
           text,
-          style: const TextStyle(color: Colors.white, fontSize: 11),
+          style: Theme.of(
+            context,
+          ).textTheme.labelSmall?.copyWith(color: AppMediaPalette.onMedia),
         ),
       ),
     );
@@ -418,7 +427,7 @@ class _FavoriteVideosPageState extends State<FavoriteVideosPage> {
           hintText: '搜索视频标题、UP 主或 BV 号',
           prefixIcon: const Icon(Icons.search_rounded),
           isDense: true,
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(22)),
+          border: OutlineInputBorder(borderRadius: context.tokens.radii.card),
         ),
       ),
     );

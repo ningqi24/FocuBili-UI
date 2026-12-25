@@ -9,6 +9,7 @@ import '../../models/app_favorite.dart';
 import '../../services/app_favorites_service.dart';
 import '../../services/bilibili_service.dart';
 import 'app_favorite_video_tile.dart';
+import '../../core/ui/ui.dart';
 
 /// 展示一个软件收藏夹内保存的全部视频，支持打开播放和移除收藏。
 class AppFavoriteDetailPage extends StatefulWidget {
@@ -99,11 +100,11 @@ class _AppFavoriteDetailPageState extends State<AppFavoriteDetailPage> {
   /// 确认后从软件收藏夹移除指定视频。
   Future<void> _removeItem(AppFavoriteItem item) async {
     try {
-      final bool? confirmed = await showDialog<bool>(
+      final bool? confirmed = await showAppGlassDialog<bool>(
         context: context,
-        builder: (BuildContext dialogContext) => AlertDialog(
-          title: const Text('移除收藏'),
-          content: Text('将把“${item.title}”从“${widget.folder.name}”中移除。'),
+        builder: (BuildContext dialogContext) => AppGlassAlertDialog(
+          title: '移除收藏',
+          content: '将把“${item.title}”从“${widget.folder.name}”中移除。',
           actions: <Widget>[
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
@@ -229,7 +230,7 @@ class _AppFavoriteDetailPageState extends State<AppFavoriteDetailPage> {
                         ),
                   isDense: true,
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(22),
+                    borderRadius: context.tokens.radii.card,
                   ),
                 ),
               ),

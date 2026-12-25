@@ -33,8 +33,6 @@ abstract final class AppSizeRaw {
   static const double iconMd = 20;
   static const double iconLg = 24;
   static const double barTitle = 20;
-  static const double bodyLarge = 16;
-  static const double labelMedium = 13;
 }
 
 /// 圆角原始值。
@@ -62,6 +60,15 @@ abstract final class AppMotionRaw {
   static const Duration enter = Duration(milliseconds: 150);
   static const Duration exit = Duration(milliseconds: 120);
   static const Duration breathe = Duration(milliseconds: 1200);
+
+  /// 常规 SnackBar 停留时长：跨 feature 的默认结果提示（3 秒）。
+  static const Duration snackBar = Duration(seconds: 3);
+
+  /// 短 SnackBar 停留时长：极短完成提示（2 秒，如导入完成、恢复默认布局）。
+  static const Duration snackBarShort = Duration(seconds: 2);
+
+  /// 双击手势反馈的停留时长：与播放器手势提示保持一致（1.2 秒）。
+  static const Duration feedbackHold = Duration(milliseconds: 1200);
 
   /// 主题明暗切换的过渡时长。
   static const Duration themeSwitch = Duration(milliseconds: 140);
@@ -188,8 +195,14 @@ class AppSemanticColors {
   final Color textDisabled;
   final Color textOnAccent;
   final Color textOnAccentContainer;
+
+  /// 完整发丝线（rule 色）：实体卡片、输入框与组件边框。
   final Color borderSubtle;
+
+  /// 柔和分组边框（rule 色 60% 透明度）：仅用于设置分组容器外框与内部分隔线，
+  /// 不用于可交互控件边界；需要与 [borderSubtle] 区分层级时使用。
   final Color borderSubtleSoft;
+
   final Color borderStrong;
   final Color borderFocus;
   final Color accent;
@@ -344,8 +357,6 @@ class AppSemanticSizes {
   double get iconMd => AppSizeRaw.iconMd;
   double get iconLg => AppSizeRaw.iconLg;
   double get barTitle => AppSizeRaw.barTitle;
-  double get bodyLarge => AppSizeRaw.bodyLarge;
-  double get labelMedium => AppSizeRaw.labelMedium;
 }
 
 /// 语义圆角。
@@ -353,6 +364,8 @@ class AppSemanticSizes {
 class AppSemanticRadii {
   const AppSemanticRadii();
 
+  /// 小圆角（6）：媒体角标、微型封面等紧凑元素。
+  BorderRadius get xs => BorderRadius.circular(AppRadiusRaw.xs);
   BorderRadius get card => BorderRadius.circular(AppRadiusRaw.card);
   BorderRadius get panel => BorderRadius.circular(AppRadiusRaw.panel);
   BorderRadius get section => BorderRadius.circular(AppRadiusRaw.section);
@@ -383,6 +396,9 @@ class AppSemanticMotion {
   Duration get enter => AppMotionRaw.enter;
   Duration get exit => AppMotionRaw.exit;
   Duration get breathe => AppMotionRaw.breathe;
+  Duration get snackBar => AppMotionRaw.snackBar;
+  Duration get snackBarShort => AppMotionRaw.snackBarShort;
+  Duration get feedbackHold => AppMotionRaw.feedbackHold;
   Duration get themeSwitch => AppMotionRaw.themeSwitch;
   Curve get enterCurve => AppMotionRaw.enterCurve;
   Curve get exitCurve => AppMotionRaw.exitCurve;

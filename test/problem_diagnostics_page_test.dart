@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:focubili/features/profile/problem_diagnostics_page.dart';
 import 'package:focubili/services/problem_diagnostics_service.dart';
 import 'package:focubili/services/webview_environment_service.dart';
+import 'support/app_test_harness.dart';
 
 /// 创建固定环境与内存存储的诊断服务，供页面测试验证显示和清空按钮。
 Future<ProblemDiagnosticsService> _createPageDiagnosticsService() async {
@@ -49,7 +50,7 @@ void main() {
       },
     );
     await tester.pumpWidget(
-      MaterialApp(home: ProblemDiagnosticsPage(diagnosticsService: service)),
+      appTestApp(home: ProblemDiagnosticsPage(diagnosticsService: service)),
     );
     await tester.pumpAndSettle();
     expect(reads, 1);
@@ -79,7 +80,7 @@ void main() {
       message: '网络连接失败。',
     );
     await tester.pumpWidget(
-      MaterialApp(home: ProblemDiagnosticsPage(diagnosticsService: service)),
+      appTestApp(home: ProblemDiagnosticsPage(diagnosticsService: service)),
     );
     await tester.pumpAndSettle();
 
@@ -136,7 +137,7 @@ void main() {
     );
 
     await tester.pumpWidget(
-      MaterialApp(home: ProblemDiagnosticsPage(diagnosticsService: service)),
+      appTestApp(home: ProblemDiagnosticsPage(diagnosticsService: service)),
     );
     await tester.pumpAndSettle();
 

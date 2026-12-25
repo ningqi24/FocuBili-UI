@@ -11,6 +11,8 @@ import 'package:focubili/models/watch_history_entry.dart';
 import 'package:focubili/services/bilibili_service.dart';
 import 'package:focubili/services/watch_history_service.dart';
 
+import 'support/app_test_harness.dart';
+
 /// 创建页面测试使用的本机观看记录。
 WatchHistoryEntry _entry({
   String bvid = 'BV1GJ411x7h7',
@@ -170,7 +172,7 @@ Widget _buildTestApp({
   List<NavigatorObserver> observers = const <NavigatorObserver>[],
   Key? pageKey,
 }) {
-  return MaterialApp(
+  return appTestApp(
     home: WatchHistoryPage(
       key: pageKey,
       historyService: historyService,

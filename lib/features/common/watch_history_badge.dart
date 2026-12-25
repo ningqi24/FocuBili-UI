@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../models/watch_history_entry.dart';
+import '../../theme/palettes/media.dart';
 
 /// 在视频封面上显示本机最近看过的标记和可选播放位置。
 class WatchHistoryBadge extends StatelessWidget {
@@ -20,8 +21,8 @@ class WatchHistoryBadge extends StatelessWidget {
     final String position = _formatPosition(entry.lastPosition);
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: Colors.black87,
-        borderRadius: BorderRadius.circular(5),
+        color: AppMediaPalette.badge,
+        borderRadius: AppMediaPalette.badgeRadius,
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
@@ -29,9 +30,8 @@ class WatchHistoryBadge extends StatelessWidget {
           showPosition && position.isNotEmpty ? '上次看过 $position' : '上次看过',
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 10,
+          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+            color: AppMediaPalette.onMedia,
             fontWeight: FontWeight.w600,
           ),
         ),

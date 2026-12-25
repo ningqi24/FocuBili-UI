@@ -18,6 +18,7 @@ import '../../services/subscription_service.dart';
 import '../common/discovery_blocklist.dart';
 import '../learning/learning_add_sheet.dart';
 import '../subscriptions/subscription_updates_page.dart';
+import '../../core/ui/ui.dart';
 
 /// 展示一个 UGC 合集中的独立视频列表，不把它解释为单视频分P。
 class CollectionDetailPage extends StatefulWidget {
@@ -280,7 +281,10 @@ class _CollectionDetailPageState extends State<CollectionDetailPage> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(content: Text(message), duration: const Duration(seconds: 3)),
+        SnackBar(
+          content: Text(message),
+          duration: context.tokens.motion.snackBar,
+        ),
       );
   }
 
@@ -315,7 +319,7 @@ class _CollectionDetailPageState extends State<CollectionDetailPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           ClipRRect(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: context.tokens.radii.control,
             child: _buildCover(
               widget.collection.coverUrl,
               width: 132,
@@ -386,9 +390,9 @@ class _CollectionDetailPageState extends State<CollectionDetailPage> {
     return SizedBox(
       width: width,
       height: height,
-      child: const ColoredBox(
-        color: Colors.black12,
-        child: Icon(Icons.video_library_outlined),
+      child: ColoredBox(
+        color: AppMediaPalette.placeholderBackground,
+        child: const Icon(Icons.video_library_outlined),
       ),
     );
   }
@@ -428,10 +432,12 @@ class _CollectionDetailPageState extends State<CollectionDetailPage> {
                     horizontal: 5,
                     vertical: 2,
                   ),
-                  color: Colors.black54,
+                  color: AppMediaPalette.scrim,
                   child: Text(
                     _formatDuration(item.duration),
-                    style: const TextStyle(color: Colors.white, fontSize: 11),
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: AppMediaPalette.onMedia,
+                    ),
                   ),
                 ),
               ],

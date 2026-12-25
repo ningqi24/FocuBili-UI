@@ -9,53 +9,53 @@
 - 基线：**88 个文件，188 处**（另有 5 个文件在 Phase 3a 及更早已用上 `appTestApp`）。
 - 用法：`appTestApp(home: ...)`，来自 `test/support/app_test_harness.dart`；带 `textScaler` / 字体 `builder` 的用例用 `builder:` 参数接原 lambda，`ThemeData(fontFamily: ...)` 改为在 `builder` 里 `Theme.of(context).copyWith(textTheme: ...apply(...))`。
 
-## 按 feature 分组（88 文件 · 188 处）
+## 按 feature 分组（基线 88 文件 · 188 处；当前剩余见文末）
 
-### profile — 29 文件 / 57 处
+### profile — 29 文件 / 57 处（本批全部划掉）
 
 - [x] `test/about_page_test.dart` (1)
-- [ ] `test/account_data_pages_test.dart` (1)
-- [ ] `test/android_permission_management_page_test.dart` (1)
-- [ ] `test/app_favorite_import_test.dart` (1)
-- [ ] `test/app_favorite_reorder_test.dart` (2)
-- [ ] `test/app_favorites_backup_ui_test.dart` (4)
-- [ ] `test/cache_management_custom_capacity_test.dart` (1)
-- [ ] `test/cache_management_page_test.dart` (1)
-- [ ] `test/double_tap_regions_test.dart` (2)
-- [ ] `test/favorite_folder_edit_dialog_test.dart` (1)
-- [ ] `test/following_groups_page_test.dart` (3)
-- [ ] `test/fullscreen_settings_preview_test.dart` (1)
-- [ ] `test/linux_platform_test.dart` (1)
-- [ ] `test/official_web_login_help_test.dart` (1)
-- [ ] `test/official_web_login_initialization_test.dart` (2)
-- [ ] `test/offline_cache_location_dialog_test.dart` (2)
-- [ ] `test/offline_course_section_test.dart` (2)
-- [ ] `test/offline_group_cards_test.dart` (1)
-- [ ] `test/offline_selection_test.dart` (1)
-- [ ] `test/offline_videos_page_test.dart` (3)
+- [x] `test/account_data_pages_test.dart` (1)
+- [x] `test/android_permission_management_page_test.dart` (1)
+- [x] `test/app_favorite_import_test.dart` (1)
+- [x] `test/app_favorite_reorder_test.dart` (2)
+- [x] `test/app_favorites_backup_ui_test.dart` (4)
+- [x] `test/cache_management_custom_capacity_test.dart` (1)
+- [x] `test/cache_management_page_test.dart` (1)
+- [x] `test/double_tap_regions_test.dart` (2)
+- [x] `test/favorite_folder_edit_dialog_test.dart` (1)
+- [x] `test/following_groups_page_test.dart` (3)
+- [x] `test/fullscreen_settings_preview_test.dart` (1)
+- [x] `test/linux_platform_test.dart` (1)
+- [x] `test/official_web_login_help_test.dart` (1)
+- [x] `test/official_web_login_initialization_test.dart` (2)
+- [x] `test/offline_cache_location_dialog_test.dart` (2)
+- [x] `test/offline_course_section_test.dart` (2)
+- [x] `test/offline_group_cards_test.dart` (1)
+- [x] `test/offline_selection_test.dart` (1)
+- [x] `test/offline_videos_page_test.dart` (3)
 - [x] `test/personalization_settings_page_test.dart` (14)
-- [ ] `test/platform_services_test.dart` (2)
-- [ ] `test/problem_diagnostics_page_test.dart` (3)
-- [ ] `test/profile_collection_pages_test.dart` (1)
-- [ ] `test/review_pr26_regression_test.dart` (1)
+- [x] `test/platform_services_test.dart` (2)
+- [x] `test/problem_diagnostics_page_test.dart` (3)
+- [x] `test/profile_collection_pages_test.dart` (1)
+- [x] `test/review_pr26_regression_test.dart` (1)
 - [x] `test/settings_search_section_test.dart` (1)
 - [x] `test/update_ignore_ui_test.dart` (1)
 - [x] `test/wbi_playback_test.dart` (1)
-- [ ] `test/windows_system_capabilities_page_test.dart` (1)
+- [x] `test/windows_system_capabilities_page_test.dart` (1)
 
-### shared — 11 文件 / 29 处
+### shared — 11 文件 / 29 处（剩余 4 文件 / 7 处）
 
 - [x] `test/app_text_scale_test.dart` (2) — profile, search
-- [ ] `test/cache_review_probe_test.dart` (3) — common, profile
+- [x] `test/cache_review_probe_test.dart` (3) — common, profile
 - [ ] `test/player_control_size_test.dart` (1) — player, profile
 - [ ] `test/player_v18_visual_test.dart` (2) — notes, player
 - [x] `test/refactor_r3_feedback_test.dart` (4) — player, profile
 - [~] `test/refactor_ui_test.dart` (4→2) — player, profile：设置页与收藏夹两处已换 appTestApp，PlayerPage 两处留到 player 批
 - [ ] `test/subscription_compact_ui_test.dart` (3) — player, subscriptions
-- [ ] `test/subscription_release_test.dart` (7) — focus, profile, subscriptions
-- [ ] `test/user_search_test.dart` (1) — profile, search
+- [~] `test/subscription_release_test.dart` (7→6) — focus, profile, subscriptions：渲染 `UserProfilePage` 的那处已换 `appTestApp`，其余 6 处留 subscriptions 批
+- [x] `test/user_search_test.dart` (1) — profile, search
 - [ ] `test/v151_theme_and_surface_test.dart` (1) — player, profile
-- [ ] `test/watch_history_page_test.dart` (1) — common, profile
+- [x] `test/watch_history_page_test.dart` (1) — common, profile
 
 ### player — 14 文件 / 29 处
 
@@ -138,13 +138,15 @@
 | --- | ---: | ---: |
 | `AppBar(` | 45 | 41 |
 | `Card(` | 65 | 31 |
-| `showDialog` | 96 | 50 |
-| `AlertDialog(` | 80 | 45 |
-| `SimpleDialog(` | 7 | 7 |
-| `showModalBottomSheet` | 17 | 13 |
+| `showDialog` | 71 | 42 |
+| `showAppGlassDialog` | 22 | 12 |
+| `AlertDialog(` | 59 | 35 |
+| `AppGlassAlertDialog(` | 17 | 11 |
+| `SimpleDialog(` | 6 | 6 |
+| `showModalBottomSheet` | 15 | 12 |
 | `showGeneralDialog` | 1 | 1 |
 
-样板 commit 之后（comment-stripped 同口径）：`Card(` 61/30、`showDialog` 91/49、`AlertDialog(` 76/43、`SimpleDialog(` 6/6；`AppBar(`、`showModalBottomSheet`、`showGeneralDialog` 未变。
+profile 批次之后（comment-stripped 同口径，含 Phase 3a 已迁移的玻璃弹窗）：`showDialog` 71/42、`showAppGlassDialog` 22/12、`AlertDialog(` 59/35、`AppGlassAlertDialog(` 17/11、`SimpleDialog(` 6/6、`showModalBottomSheet` 15/12；`AppBar(` 45/41、`Card(` 65/31、`showGeneralDialog` 1/1 未变。
 
 ### Card 自带 `shape: RoundedRectangleBorder` 的 2 处
 
@@ -153,9 +155,21 @@
 
 这两处换 `AppCard` 时须保留 `borderRadius` / `side` 语义（`AppCard` 默认 `radii.card` = 22，选中边框需另给 `borderRadius`/外包一层）。
 
+profile 批次处理：`favorite_folder_card.dart` 保留 `Card` + `shape: RoundedRectangleBorder(borderRadius: context.tokens.radii.card)`（保持 `InkWell`/裁剪与既有测试；`Card` 主题圆角本就是 `radii.card`，视觉一致）；`video_note_list_tile.dart` 留 notes 批。
+
 ## 迁移状态（每次提交后更新）
 
 - 样板 commit（设置页一班）：9 个文件 30 处从 88 清单中划掉，另 1 处 `test/tablet_layout_test.dart` 第 126 行（该文件 Phase 3a 已用 appTestApp，不在 88 清单内）。
   - 已划掉：`about_page_test`(1)、`app_text_scale_test`(2)、`personalization_settings_page_test`(14)、`refactor_r3_feedback_test`(4)、`refactor_ui_test`(4)、`settings_search_section_test`(1)、`tablet_layout_preferences_test`(2)、`update_ignore_ui_test`(1)、`wbi_playback_test`(1)。
   - `refactor_ui_test` 仍留 2 处（PlayerPage 的两处，属后续 player 批）；`tablet_layout_test` 仍留 5 处。
 - 剩余：79 个文件 / 158 处。
+
+### profile 批次（profile commit）
+
+- 迁移 `lib/features/profile` 除 `player_control_size_page.dart` 外的全部审计命中；`player_control_size_page.dart`（24 处）留到 player 批（含播放器遮罩/控制栏域色）。
+- 测试壳：profile 组 24 个文件 + shared 中 3 个文件（`cache_review_probe_test`、`watch_history_page_test`、`user_search_test`）划掉，另把 `subscription_release_test` 中会渲染 `UserProfilePage` 的 1 处换成 `appTestApp`（其余 6 处留 subscriptions 批），剩余 51 个文件 / 107 处。
+- 新增/调整 token：`motion.snackBar`(3s)、`motion.snackBarShort`(2s)、`motion.feedbackHold`(1.2s)、`radii.xs`(6)；`colors.borderSubtleSoft` 恢复并补文档（仅分组容器外框/内部分隔线）；移除 `sizes.bodyLarge/labelMedium`（改 `textTheme.*`，避免字号双轨）；新增 `lib/theme/palettes/media.dart` 内容型媒体调色板（封面角标/占位/二维码/WebView 底色，跨 profile/common/player 复用，不随明暗变化）。
+- `token-allow`：仅逻辑时长（WebView 撤下延迟 220ms、二维码/登录轮询 2s/5s、WebView 桥接超时 12s/3s、加载提示 25s、分组弹窗退出等待 300ms），共 8 处。
+- 玻璃：简单确认型弹窗迁移为 `showAppGlassDialog` + `AppGlassAlertDialog`（移除收藏/删除收藏夹/清空缓存/移除观看记录/清空记录/离线缓存删除/账号切换/导入确认/下载任务删除/人机验证帮助/规则说明/数据迁移确认）；输入型与复杂弹窗（收藏夹编辑、离线缓存位置、内容屏蔽编辑、分组导入选择、数据迁移选择、标签选择、下载队列外的复杂弹窗）保留不透明 `AlertDialog`/`SimpleDialog`。
+- AppBar 未切 `AppGlassScaffold`（`profile_page` 保持 `Scaffold + AppBar`，避免改变布局与既有 AppBar 断言）；账号摘要卡保持 `AppCardVariant.raised`。
+- 剩余：51 个文件 / 107 处（shared 4 / 7、player 14 / 29、subscriptions 5 / 18、focus 11 / 16、common 7 / 12、notes 3 / 11、search 4 / 9、onboarding 1 / 1、classroom 1 / 2、learning 1 / 2）。

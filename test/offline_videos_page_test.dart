@@ -8,6 +8,7 @@ import 'package:focubili/models/offline_download_task.dart';
 import 'package:focubili/services/offline_download_queue.dart';
 import 'offline_download_queue_test.dart' show QueueLibrary, fixture;
 import 'review_pr24_regression_test.dart' show ReviewOfflineLibrary;
+import 'support/app_test_harness.dart';
 
 /// Checks cache search, queue navigation and control states using real widgets.
 void main() {
@@ -39,7 +40,7 @@ void main() {
       );
       final queue = OfflineDownloadQueue(library: library);
       await tester.pumpWidget(
-        MaterialApp(
+        appTestApp(
           home: OfflineVideosPage(
             offlineVideoService: library,
             downloadQueue: queue,
@@ -90,7 +91,7 @@ void main() {
       );
       final queue = OfflineDownloadQueue(library: library);
       await tester.pumpWidget(
-        MaterialApp(
+        appTestApp(
           home: OfflineVideosPage(
             offlineVideoService: library,
             downloadQueue: queue,
@@ -130,7 +131,7 @@ void main() {
     final library = QueueLibrary();
     final queue = OfflineDownloadQueue(library: library);
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: OfflineVideosPage(
           offlineVideoService: library,
           downloadQueue: queue,

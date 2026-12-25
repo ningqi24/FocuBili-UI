@@ -7,6 +7,8 @@ import 'package:focubili/core/theme/app_theme.dart';
 import 'package:focubili/models/playback_preferences.dart';
 import 'package:focubili/services/playback_preferences_service.dart';
 
+import 'support/app_test_harness.dart';
+
 /// 验证拖动、实时试用、完整保存和默认恢复共享同一配置。
 void main() {
   testWidgets('触发区编辑可拖动试用保存并恢复默认', (tester) async {
@@ -15,7 +17,7 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     const service = PlaybackPreferencesService();
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: Builder(
           builder: (context) => Scaffold(
             body: FilledButton(
@@ -92,13 +94,17 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     await tester.binding.setSurfaceSize(const Size(640, 360));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    for (final theme in [
-      AppTheme.light(seedColor: Colors.green),
-      AppTheme.dark(seedColor: Colors.orange),
+    for (final (ThemeMode mode, Color seed) in [
+      (ThemeMode.light, Colors.green),
+      (ThemeMode.dark, Colors.orange),
     ]) {
+      final theme = mode == ThemeMode.dark
+          ? AppTheme.dark(seedColor: seed)
+          : AppTheme.light(seedColor: seed);
       await tester.pumpWidget(
-        MaterialApp(
-          theme: theme,
+        appTestApp(
+          themeMode: mode,
+          seedColor: seed,
           home: const DoubleTapRegionsPage(
             regions: DoubleTapRegions(),
             service: PlaybackPreferencesService(),

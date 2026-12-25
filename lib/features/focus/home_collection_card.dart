@@ -4,6 +4,7 @@ import 'home_favorite_cover.dart';
 import '../common/app_network_image.dart';
 import '../common/following_group_avatar.dart';
 import '../../services/image_resource_cache.dart';
+import '../../theme/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../models/account_collection.dart';
@@ -1621,9 +1622,9 @@ class _HomeChoiceEditorState extends State<_HomeChoiceEditor> {
                 child: Tooltip(
                   message: '拖动调整${_description(choice)}的顺序',
                   triggerMode: TooltipTriggerMode.manual,
-                  child: const ColoredBox(
-                    color: Colors.transparent,
-                    child: SizedBox(
+                  child: ColoredBox(
+                    color: context.tokens.colors.transparent,
+                    child: const SizedBox(
                       width: 48,
                       height: 48,
                       child: Icon(Icons.drag_handle),

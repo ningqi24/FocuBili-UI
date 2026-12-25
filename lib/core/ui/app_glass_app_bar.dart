@@ -64,6 +64,8 @@ class AppGlassScaffold extends StatelessWidget {
             right: 0,
             child: RepaintBoundary(
               child: AnnotatedRegion<SystemUiOverlayStyle>(
+                // 与 appBarTheme.systemOverlayStyle 同源（AppSystemUi），
+                // 滚动时顶栏不重建该区域，状态栏图标亮度保持稳定。
                 value: AppSystemUi.overlayStyle(tokens.brightness),
                 child: ClipRect(
                   child: BackdropFilter(

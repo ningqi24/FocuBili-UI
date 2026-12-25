@@ -55,7 +55,7 @@ class _AppFavoriteVideoTileState extends State<AppFavoriteVideoTile> {
     final onRemove = widget.onRemove;
     final folderNames = widget.folderNames;
     return AppPressScale(
-      borderRadius: AppRadius.cardAll,
+      borderRadius: context.tokens.radii.card,
       onTap: onTap,
       child: Card(
         clipBehavior: Clip.antiAlias,
@@ -69,7 +69,7 @@ class _AppFavoriteVideoTileState extends State<AppFavoriteVideoTile> {
                   width: 96,
                   height: 60,
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: context.tokens.radii.xs,
                     child: item.coverUrl.isEmpty
                         ? const Icon(Icons.bookmark_rounded)
                         : AppNetworkImage(

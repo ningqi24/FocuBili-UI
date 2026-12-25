@@ -11,6 +11,7 @@ import '../../services/bilibili_service.dart';
 import 'favorite_folder_edit_dialog.dart';
 import 'favorite_videos_page.dart';
 import 'favorite_folder_card.dart';
+import '../../theme/tokens.dart';
 
 /// 展示当前登录账号创建的收藏夹，并只允许用户进入查看其内容。
 class FavoriteFoldersPage extends StatefulWidget {
@@ -199,7 +200,10 @@ class _FavoriteFoldersPageState extends State<FavoriteFoldersPage> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(content: Text(message), duration: const Duration(seconds: 3)),
+        SnackBar(
+          content: Text(message),
+          duration: context.tokens.motion.snackBar,
+        ),
       );
   }
 
@@ -228,7 +232,7 @@ class _FavoriteFoldersPageState extends State<FavoriteFoldersPage> {
           hintText: '搜索收藏夹',
           prefixIcon: const Icon(Icons.search_rounded),
           isDense: true,
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(22)),
+          border: OutlineInputBorder(borderRadius: context.tokens.radii.card),
         ),
       ),
     );

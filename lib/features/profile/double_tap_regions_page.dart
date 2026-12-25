@@ -6,6 +6,7 @@ import '../../platform/app_platform.dart';
 import '../../services/playback_preferences_service.dart';
 import '../player/widgets/player_action_feedback.dart';
 import 'fullscreen_settings_preview.dart';
+import '../../theme/tokens.dart';
 
 /// 打开真实全屏区域编辑器，结束后恢复手机方向、系统栏或桌面窗口状态。
 Future<DoubleTapRegions?> showDoubleTapRegionsEditor({
@@ -86,7 +87,7 @@ class _DoubleTapRegionsPageState extends State<DoubleTapRegionsPage> {
         _seekSeconds = accumulate ? _seekSeconds + seconds : seconds;
       }
     });
-    _feedbackTimer = Timer(const Duration(milliseconds: 1200), () {
+    _feedbackTimer = Timer(context.tokens.motion.feedbackHold, () {
       if (mounted) {
         setState(() {
           _seekSeconds = 0;
@@ -290,7 +291,7 @@ class _DoubleTapRegionsPageState extends State<DoubleTapRegionsPage> {
       context,
     ).colorScheme.surfaceContainerHigh.withValues(alpha: 0.96),
     elevation: 4,
-    borderRadius: BorderRadius.circular(20),
+    borderRadius: context.tokens.radii.section,
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       child: Column(
@@ -300,17 +301,15 @@ class _DoubleTapRegionsPageState extends State<DoubleTapRegionsPage> {
           const SizedBox(height: 4),
           Text(
             '拖动画面上的分割线来调节 · 双击试用',
-            style: TextStyle(
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
-              fontSize: 12,
             ),
           ),
           const SizedBox(height: 4),
           Text(
             '左 ${(100 * _regions.leftWidth).round()}% · 右 ${(100 * _regions.rightWidth).round()}% · 高 ${(100 * _regions.height).round()}%',
-            style: TextStyle(
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
               color: Theme.of(context).colorScheme.primary,
-              fontSize: 12,
             ),
           ),
           Wrap(

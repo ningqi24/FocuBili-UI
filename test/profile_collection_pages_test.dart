@@ -18,6 +18,7 @@ import 'package:focubili/services/bilibili_service.dart';
 import 'package:focubili/services/content_blocklist_service.dart';
 import 'package:focubili/services/learning_list_service.dart';
 import 'package:focubili/services/watch_history_service.dart';
+import 'support/app_test_harness.dart';
 
 /// 为主页和合集组件测试提供固定公开内容，不访问网络。
 class _FakePublicContentService implements BilibiliPublicContentService {
@@ -273,7 +274,7 @@ class _FakeInteractionService extends BilibiliInteractionService {
 
 /// 创建使用 Material 主题的测试宿主。
 Widget _host(Widget child) {
-  return MaterialApp(home: child);
+  return appTestApp(home: child);
 }
 
 /// 验证用户主页和订阅合集页面的核心导航与信息架构。

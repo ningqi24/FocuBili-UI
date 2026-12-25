@@ -11,6 +11,7 @@ import 'package:focubili/platform/app_platform.dart';
 import 'package:focubili/services/app_layout_preferences_service.dart';
 import 'package:focubili/services/playback_preferences_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'support/app_test_harness.dart';
 
 const _landscape = [
   'DeviceOrientation.landscapeLeft',
@@ -39,7 +40,7 @@ void _view(WidgetTester tester, Size size) {
 Future<BuildContext> _host(WidgetTester tester) async {
   late BuildContext host;
   await tester.pumpWidget(
-    MaterialApp(
+    appTestApp(
       home: Builder(
         builder: (context) {
           host = context;

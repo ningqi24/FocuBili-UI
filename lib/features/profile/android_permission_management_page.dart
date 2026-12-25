@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/layout/adaptive_page_frame.dart';
 import '../../services/focus_notification_service.dart';
+import '../../theme/tokens.dart';
 
 /// 集中展示和管理当前应用使用的 Android 权限与后台提醒保护设置。
 class AndroidPermissionManagementPage extends StatefulWidget {
@@ -314,7 +315,7 @@ class _PermissionCard extends StatelessWidget {
                     color: granted
                         ? colors.primaryContainer
                         : colors.errorContainer,
-                    borderRadius: BorderRadius.circular(999),
+                    borderRadius: context.tokens.radii.pill,
                   ),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(

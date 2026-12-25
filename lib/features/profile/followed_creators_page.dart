@@ -11,6 +11,7 @@ import '../../services/bilibili_public_content_service.dart';
 import '../../services/bilibili_service.dart';
 import 'following_groups_page.dart';
 import 'user_profile_page.dart';
+import '../../core/ui/ui.dart';
 
 /// “我的关注”只展示当前账号已关注的 UP 主，不与订阅合集混用。
 class FollowedCreatorsPage extends StatefulWidget {
@@ -155,7 +156,10 @@ class _FollowedCreatorsPageState extends State<FollowedCreatorsPage> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(content: Text(message), duration: const Duration(seconds: 3)),
+        SnackBar(
+          content: Text(message),
+          duration: context.tokens.motion.snackBar,
+        ),
       );
   }
 
@@ -222,7 +226,7 @@ class _FollowedCreatorsPageState extends State<FollowedCreatorsPage> {
           hintText: '搜索昵称、UID、认证或签名',
           prefixIcon: const Icon(Icons.search_rounded),
           isDense: true,
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(22)),
+          border: OutlineInputBorder(borderRadius: context.tokens.radii.card),
         ),
       ),
     );
@@ -254,10 +258,8 @@ class _FollowedCreatorsPageState extends State<FollowedCreatorsPage> {
                             creator.name,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                            ),
+                            style: Theme.of(context).textTheme.titleMedium
+                                ?.copyWith(fontWeight: FontWeight.w600),
                           ),
                         ),
                         if (creator.officialDescription.isNotEmpty) ...<Widget>[
@@ -281,9 +283,8 @@ class _FollowedCreatorsPageState extends State<FollowedCreatorsPage> {
                         creator.officialDescription,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: Theme.of(context).colorScheme.primary,
-                          fontSize: 12,
                         ),
                       ),
                     ],

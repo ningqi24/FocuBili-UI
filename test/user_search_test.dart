@@ -8,6 +8,7 @@ import 'package:focubili/features/search/search_page.dart';
 import 'package:focubili/models/user_search.dart';
 import 'package:focubili/models/video_preview.dart';
 import 'package:focubili/services/bilibili_service.dart';
+import 'support/app_test_harness.dart';
 
 /// 记录用户搜索请求并返回一条带认证的公开用户结果。
 class _UserSearchJsonRequest {
@@ -137,7 +138,7 @@ void main() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     final _FakeUserSearchService userService = _FakeUserSearchService();
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: SearchPage(
           service: _EmptyVideoSearchService(),
           userSearchService: userService,

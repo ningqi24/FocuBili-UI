@@ -7,6 +7,7 @@ import 'package:webview_flutter_platform_interface/webview_flutter_platform_inte
 
 import 'package:focubili/features/profile/official_web_login_page.dart';
 import 'package:focubili/services/bilibili_request_policy.dart';
+import 'support/app_test_harness.dart';
 
 /// 用真实登录页面配合平台接口替身，验证初始化能到达官方地址而不读取账号。
 void main() {
@@ -42,7 +43,7 @@ void main() {
   ]) {
     /// macOS 模拟上游同步异常，iOS 与 Android 必须保留白色背景配置。
     testWidgets('$target 初始化后加载官方登录地址', (tester) async {
-      await tester.pumpWidget(const MaterialApp(home: OfficialWebLoginPage()));
+      await tester.pumpWidget(appTestApp(home: OfficialWebLoginPage()));
       await tester.pumpAndSettle();
 
       final controller = platform.controllers.single;
@@ -67,7 +68,7 @@ void main() {
   /// 加载失败后仍可重建控制器并重试；不会把所有初始化错误吞掉。
   testWidgets('macOS 初始化加载失败后可重试', (tester) async {
     platform.failNextLoad = true;
-    await tester.pumpWidget(const MaterialApp(home: OfficialWebLoginPage()));
+    await tester.pumpWidget(appTestApp(home: OfficialWebLoginPage()));
     await tester.pumpAndSettle();
     expect(find.text('登录网页暂时不可用'), findsOneWidget);
     expect(platform.controllers, hasLength(1));

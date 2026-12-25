@@ -9,6 +9,7 @@ import '../../services/following_group_service.dart';
 import '../../services/cache_lifecycle.dart';
 import '../common/following_group_avatar.dart';
 import 'user_profile_page.dart';
+import '../../core/ui/ui.dart';
 
 /// 当前账号的本机分组编辑与只读导入入口。
 class FollowingGroupsPage extends StatefulWidget {
@@ -250,7 +251,9 @@ class _FollowingGroupsPageState extends State<FollowingGroupsPage> {
       ),
     );
     // 等待退出动画卸载输入框后再释放控制器。
-    await Future<void>.delayed(const Duration(milliseconds: 300));
+    await Future<void>.delayed(
+      const Duration(milliseconds: 300), // token-allow: 等弹窗退出动画
+    );
     controller.dispose();
     if (!mounted || name == null || name.isEmpty) return;
     await _save(
@@ -439,11 +442,11 @@ class _FollowingGroupsPageState extends State<FollowingGroupsPage> {
 
   /// 删除分组前确认，只删除本地容器，不取消关注成员。
   Future<void> _delete(FollowingGroup group) async {
-    final yes = await showDialog<bool>(
+    final yes = await showAppGlassDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text('删除“${group.name}”？'),
-        content: const Text('不会取消关注其中的 UP 主。'),
+      builder: (context) => AppGlassAlertDialog(
+        title: '删除“${group.name}”？',
+        content: '不会取消关注其中的 UP 主。',
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),

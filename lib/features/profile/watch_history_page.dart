@@ -10,6 +10,7 @@ import '../../models/video_preview.dart';
 import '../../models/watch_history_entry.dart';
 import '../../services/bilibili_service.dart';
 import '../../services/watch_history_service.dart';
+import '../../core/ui/ui.dart';
 
 /// 展示只保存在当前设备上的观看记录，不读取或同步 B 站账号历史。
 class WatchHistoryPage extends StatefulWidget {
@@ -138,11 +139,11 @@ class _WatchHistoryPageState extends State<WatchHistoryPage> {
 
   /// 询问用户是否确认删除一条记录，避免误触立即丢失本机数据。
   Future<bool> _confirmRemove(WatchHistoryEntry entry) async {
-    final bool? confirmed = await showDialog<bool>(
+    final bool? confirmed = await showAppGlassDialog<bool>(
       context: context,
-      builder: (BuildContext dialogContext) => AlertDialog(
-        title: const Text('移除观看记录'),
-        content: Text('确定移除“${entry.title}”吗？此操作只影响本机。'),
+      builder: (BuildContext dialogContext) => AppGlassAlertDialog(
+        title: '移除观看记录',
+        content: '确定移除“${entry.title}”吗？此操作只影响本机。',
         actions: <Widget>[
           TextButton(
             // 取消按钮函数关闭对话框而不修改本机记录。
@@ -162,11 +163,11 @@ class _WatchHistoryPageState extends State<WatchHistoryPage> {
 
   /// 询问用户是否确认清空当前设备上的全部观看记录。
   Future<bool> _confirmClear() async {
-    final bool? confirmed = await showDialog<bool>(
+    final bool? confirmed = await showAppGlassDialog<bool>(
       context: context,
-      builder: (BuildContext dialogContext) => AlertDialog(
-        title: const Text('清空本机观看记录'),
-        content: const Text('确定清空全部本机观看记录吗？此操作不能撤销，也不会影响 B 站账号。'),
+      builder: (BuildContext dialogContext) => AppGlassAlertDialog(
+        title: '清空本机观看记录',
+        content: '确定清空全部本机观看记录吗？此操作不能撤销，也不会影响 B 站账号。',
         actions: <Widget>[
           TextButton(
             // 取消按钮函数关闭对话框而不清空设备上的数据。
@@ -252,7 +253,10 @@ class _WatchHistoryPageState extends State<WatchHistoryPage> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(content: Text(message), duration: const Duration(seconds: 3)),
+        SnackBar(
+          content: Text(message),
+          duration: context.tokens.motion.snackBar,
+        ),
       );
   }
 
@@ -285,7 +289,7 @@ class _WatchHistoryPageState extends State<WatchHistoryPage> {
       width: 122,
       height: 76,
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: context.tokens.radii.chip,
         child: Stack(
           fit: StackFit.expand,
           children: <Widget>[
@@ -348,7 +352,7 @@ class _WatchHistoryPageState extends State<WatchHistoryPage> {
           hintText: '搜索标题、UP 主、分P或 BV 号',
           prefixIcon: const Icon(Icons.search_rounded),
           isDense: true,
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(22)),
+          border: OutlineInputBorder(borderRadius: context.tokens.radii.card),
         ),
       ),
     );
@@ -359,7 +363,10 @@ class _WatchHistoryPageState extends State<WatchHistoryPage> {
     return ColoredBox(
       color: Theme.of(context).colorScheme.surfaceContainerHighest,
       child: const Center(
-        child: Icon(Icons.play_arrow_rounded, color: Colors.black45),
+        child: Icon(
+          Icons.play_arrow_rounded,
+          color: AppMediaPalette.placeholderIcon,
+        ),
       ),
     );
   }
@@ -368,14 +375,16 @@ class _WatchHistoryPageState extends State<WatchHistoryPage> {
   Widget _buildThumbnailBadge(String text) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.72),
-        borderRadius: BorderRadius.circular(4),
+        color: AppMediaPalette.badgeSoft,
+        borderRadius: context.tokens.radii.xs,
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
         child: Text(
           text,
-          style: const TextStyle(color: Colors.white, fontSize: 11),
+          style: Theme.of(
+            context,
+          ).textTheme.labelSmall?.copyWith(color: AppMediaPalette.onMedia),
         ),
       ),
     );

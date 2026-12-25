@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 
+import '../../theme/tokens.dart';
+
 typedef _FavoriteDrag = ({Object owner, String id});
 
 /// Previews local favorite order in the existing adaptive list. The viewport,
@@ -318,9 +320,9 @@ class AppFavoriteReorderState extends State<AppFavoriteReorder> {
                     child: DecoratedBox(
                       key: ValueKey('app-favorite-reorder-gap-$id'),
                       decoration: BoxDecoration(
-                        color: scheme.primary.withValues(alpha: .08),
+                        color: context.tokens.colors.accentSoft,
                         border: Border.all(color: scheme.primary, width: 2),
-                        borderRadius: BorderRadius.circular(22),
+                        borderRadius: context.tokens.radii.card,
                       ),
                     ),
                   ),

@@ -2,6 +2,8 @@ import 'package:focubili/features/common/app_network_image.dart';
 import 'package:focubili/features/common/favorite_folder_privacy_badge.dart';
 import 'package:flutter/material.dart';
 
+import '../../theme/tokens.dart';
+
 /// 为账号收藏与本机收藏提供同一套自适应封面、名称和数量布局。
 class FavoriteFolderCard extends StatelessWidget {
   /// 接收收藏夹资料及可选管理操作，保持本机与账号收藏的操作边界。
@@ -43,7 +45,7 @@ class FavoriteFolderCard extends StatelessWidget {
       final width = ((constraints.maxWidth - 24) * .30).clamp(72.0, 112.0);
       final largeText = MediaQuery.textScalerOf(context).scale(14) > 18;
       return Card(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+        shape: RoundedRectangleBorder(borderRadius: context.tokens.radii.card),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: available ? onTap : null,
@@ -55,7 +57,7 @@ class FavoriteFolderCard extends StatelessWidget {
                   width: width,
                   height: width * 5 / 8,
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: context.tokens.radii.xs,
                     child: Stack(
                       fit: StackFit.expand,
                       children: [

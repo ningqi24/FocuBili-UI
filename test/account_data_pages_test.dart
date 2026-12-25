@@ -10,6 +10,7 @@ import 'package:focubili/models/video_preview.dart';
 import 'package:focubili/services/bilibili_account_data_service.dart';
 import 'package:focubili/services/bilibili_auth_service.dart';
 import 'package:focubili/services/bilibili_service.dart';
+import 'support/app_test_harness.dart';
 
 /// 提供固定已登录状态和测试 Cookie 的会话替身，不访问 Android WebView。
 class _TestSessionProvider implements BilibiliAccountSessionProvider {
@@ -110,7 +111,7 @@ BilibiliAccountDataService _accountService(
 
 /// 为页面测试创建能处理播放器命名路由的最小 MaterialApp 宿主。
 Widget _host(Widget child) {
-  return MaterialApp(
+  return appTestApp(
     home: child,
     onGenerateRoute: (RouteSettings settings) {
       if (settings.name == AppRoutes.player) {

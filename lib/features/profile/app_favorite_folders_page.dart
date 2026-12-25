@@ -15,6 +15,7 @@ import 'app_favorite_detail_page.dart';
 import 'app_favorite_import_page.dart';
 import 'favorite_folder_card.dart';
 import 'app_favorite_video_tile.dart';
+import '../../core/ui/ui.dart';
 
 /// 保存收藏夹管理菜单的两个明确动作。
 enum _FolderMenuAction { export, rename, delete }
@@ -129,16 +130,14 @@ class _AppFavoriteFoldersPageState extends State<AppFavoriteFoldersPage> {
     try {
       final backup = await widget.fileService.pickBackup();
       if (backup == null || !mounted) return;
-      final confirmed = await showDialog<bool>(
+      final confirmed = await showAppGlassDialog<bool>(
         context: context,
-        builder: (dialogContext) => AlertDialog(
-          title: const Text('导入软件收藏夹'),
-          content: SingleChildScrollView(
-            child: Text(
+        builder: (dialogContext) => AppGlassAlertDialog(
+          title: '导入软件收藏夹',
+          scrollable: true,
+          content:
               '文件包含 ${backup.folders.length} 个收藏夹、${backup.itemCount} 条收藏。\n\n'
               '相同标识或同名收藏夹将合并，同一收藏夹内重复视频会跳过，保留已有收藏。',
-            ),
-          ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
@@ -309,11 +308,11 @@ class _AppFavoriteFoldersPageState extends State<AppFavoriteFoldersPage> {
   /// 确认后删除软件收藏夹及其中的全部视频。
   Future<void> _deleteFolder(AppFavoriteFolder folder) async {
     try {
-      final bool? confirmed = await showDialog<bool>(
+      final bool? confirmed = await showAppGlassDialog<bool>(
         context: context,
-        builder: (BuildContext dialogContext) => AlertDialog(
-          title: const Text('删除软件收藏夹'),
-          content: Text('将删除“${folder.name}”及其中收藏的全部视频，且无法恢复。'),
+        builder: (BuildContext dialogContext) => AppGlassAlertDialog(
+          title: '删除软件收藏夹',
+          content: '将删除“${folder.name}”及其中收藏的全部视频，且无法恢复。',
           actions: <Widget>[
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
@@ -437,7 +436,7 @@ class _AppFavoriteFoldersPageState extends State<AppFavoriteFoldersPage> {
                         ),
                   isDense: true,
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(22),
+                    borderRadius: context.tokens.radii.card,
                   ),
                 ),
               ),

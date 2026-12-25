@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import '../../core/layout/adaptive_layout.dart';
 import '../../core/layout/floating_bottom_bar_inset.dart';
 import '../../core/router/app_router.dart';
-import '../../core/theme/app_theme.dart';
 import '../../core/ui/ui.dart';
 import '../../core/widgets/editable_card_board.dart';
 import '../../models/focus_session.dart';
@@ -173,11 +172,11 @@ class _ProfilePageState extends State<ProfilePage> {
 
   /// 询问用户是否确认切换账号，避免一次误触就删除当前 B 站会话。
   Future<bool> _confirmAccountSwitch() async {
-    final bool? confirmed = await showDialog<bool>(
+    final bool? confirmed = await showAppGlassDialog<bool>(
       context: context,
-      builder: (BuildContext dialogContext) => AlertDialog(
-        title: const Text('切换账号'),
-        content: const Text('将清除当前 B 站登录状态并打开官方网页登录。'),
+      builder: (BuildContext dialogContext) => AppGlassAlertDialog(
+        title: '切换账号',
+        content: '将清除当前 B 站登录状态并打开官方网页登录。',
         actions: <Widget>[
           TextButton(
             // 取消按钮函数关闭确认框且不改动现有登录状态。
@@ -253,7 +252,10 @@ class _ProfilePageState extends State<ProfilePage> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(content: Text(message), duration: const Duration(seconds: 3)),
+        SnackBar(
+          content: Text(message),
+          duration: context.tokens.motion.snackBar,
+        ),
       );
   }
 
@@ -415,7 +417,7 @@ class _ProfilePageState extends State<ProfilePage> {
   Widget _buildAvatar({double radius = 30, Key? key}) {
     final String avatarUrl = _session.account?.avatarUrl ?? '';
     // 头像使用中性凹槽底色，不加彩色描边圆环。
-    final Color background = AppTheme.sunkenOf(context);
+    final Color background = context.tokens.colors.surfaceSunken;
     final Color foreground = Theme.of(context).colorScheme.onSurfaceVariant;
     if (avatarUrl.isEmpty) {
       return CircleAvatar(
@@ -509,8 +511,7 @@ class _ProfilePageState extends State<ProfilePage> {
     if (totalMinutes < 60) {
       return '$totalMinutes m';
     }
-    final double hours =
-        duration.inMilliseconds / const Duration(hours: 1).inMilliseconds;
+    final double hours = duration.inMilliseconds / Duration.millisecondsPerHour;
     return '${hours.toStringAsFixed(1)}h';
   }
 
@@ -520,11 +521,11 @@ class _ProfilePageState extends State<ProfilePage> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         AppTiltCard(
-          borderRadius: AppRadius.cardAll,
+          borderRadius: context.tokens.radii.card,
           child: AppCard(
             key: const Key('profile-account-card'),
             variant: AppCardVariant.raised,
-            padding: const EdgeInsets.all(AppSpacing.lg),
+            padding: context.tokens.spacing.cardRoomy,
             child: Builder(
               builder: (BuildContext context) => Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -552,10 +553,12 @@ class _ProfilePageState extends State<ProfilePage> {
                                       _accountTitle(),
                                       maxLines: 2,
                                       overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                        fontSize: 18,
-                                        fontWeight: FontWeight.w600,
-                                      ),
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .titleMedium
+                                          ?.copyWith(
+                                            fontWeight: FontWeight.w600,
+                                          ),
                                     ),
                                     const SizedBox(height: 4),
                                     Text(
@@ -598,7 +601,7 @@ class _ProfilePageState extends State<ProfilePage> {
                           );
                         },
                   ),
-                  const SizedBox(height: AppSpacing.lg),
+                  const SizedBox(height: 16),
                   _buildWeeklyStats(),
                 ],
               ),
@@ -831,7 +834,7 @@ class _ProfileTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final ColorScheme colors = Theme.of(context).colorScheme;
     final Widget row = AppPressScale(
-      borderRadius: AppRadius.cardAll,
+      borderRadius: context.tokens.radii.card,
       onTap: onTap,
       child: AppCard(
         variant: AppCardVariant.raised,
@@ -839,19 +842,19 @@ class _ProfileTile extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 52),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+            padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Row(
               children: <Widget>[
                 Container(
                   width: 30,
                   height: 30,
                   decoration: BoxDecoration(
-                    color: AppTheme.sunkenOf(context),
-                    borderRadius: AppRadius.smAll,
+                    color: context.tokens.colors.surfaceSunken,
+                    borderRadius: context.tokens.radii.chip,
                   ),
                   child: Icon(icon, size: 18, color: colors.onSurfaceVariant),
                 ),
-                const SizedBox(width: AppSpacing.md),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     title,

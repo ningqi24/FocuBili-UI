@@ -6,6 +6,7 @@ import 'package:focubili/services/app_behavior_preferences_service.dart';
 import 'package:focubili/services/bilibili_auth_service.dart';
 import 'package:focubili/services/bilibili_interaction_service.dart';
 import 'package:focubili/services/cache_lifecycle.dart';
+import 'support/app_test_harness.dart';
 
 class _CookieStore implements BilibiliCookieStore {
   @override
@@ -68,7 +69,7 @@ void main() {
   });
 
   Widget host(BilibiliInteractionService service, {VoidCallback? onResult}) =>
-      MaterialApp(
+      appTestApp(
         home: Builder(
           builder: (context) => Scaffold(
             body: Center(

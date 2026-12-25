@@ -10,6 +10,7 @@ import 'package:focubili/services/app_favorites_file_service.dart';
 import 'package:focubili/services/app_favorites_service.dart';
 
 import 'app_favorites_backup_test.dart' show sample;
+import 'support/app_test_harness.dart';
 
 /// 模拟系统选择文件和取消另存为，不打开测试宿主的真实文件窗口。
 class MemoryFiles extends AppFavoritesFileService {
@@ -93,7 +94,7 @@ void main() {
       final files = MemoryFiles()..selected = sample();
       final favorites = MemoryFavorites();
       await tester.pumpWidget(
-        MaterialApp(
+        appTestApp(
           home: AppFavoriteFoldersPage(
             favoritesService: favorites,
             fileService: files,
@@ -137,7 +138,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     final files = MemoryFiles()..selected = sample();
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(
             context,
@@ -162,7 +163,7 @@ void main() {
     final files = MemoryFiles();
     final favorites = MemoryFavorites(sample());
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: AppFavoriteFoldersPage(
           favoritesService: favorites,
           fileService: files,
@@ -200,7 +201,7 @@ void main() {
   testWidgets('文件选择期间禁用重复入口，取消后恢复', (tester) async {
     final files = MemoryFiles()..pending = Completer<AppFavoritesBackup?>();
     await tester.pumpWidget(
-      MaterialApp(home: AppFavoriteFoldersPage(fileService: files)),
+      appTestApp(home: AppFavoriteFoldersPage(fileService: files)),
     );
     await tester.pumpAndSettle();
     await choose(tester, 'import-app-favorites-file');

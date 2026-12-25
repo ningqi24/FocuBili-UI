@@ -24,6 +24,7 @@ import '../learning/learning_add_sheet.dart';
 import '../subscriptions/subscription_updates_page.dart';
 import '../../services/watch_history_service.dart';
 import 'collection_detail_page.dart';
+import '../../core/ui/ui.dart';
 
 /// 用户主页只展示公开资料、投稿、专栏和 UGC 合集，不提供私信入口。
 class UserProfilePage extends StatefulWidget {
@@ -459,7 +460,7 @@ class _UserProfilePageState extends State<UserProfilePage>
             ],
           ),
           AnimatedCrossFade(
-            duration: const Duration(milliseconds: 180),
+            duration: context.tokens.motion.enter,
             crossFadeState: _videoSearchExpanded
                 ? CrossFadeState.showSecond
                 : CrossFadeState.showFirst,
@@ -482,7 +483,7 @@ class _UserProfilePageState extends State<UserProfilePage>
                   ),
                   isDense: true,
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(22),
+                    borderRadius: context.tokens.radii.card,
                   ),
                 ),
               ),
@@ -680,7 +681,10 @@ class _UserProfilePageState extends State<UserProfilePage>
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(content: Text(message), duration: const Duration(seconds: 3)),
+        SnackBar(
+          content: Text(message),
+          duration: context.tokens.motion.snackBar,
+        ),
       );
   }
 
@@ -772,7 +776,9 @@ class _UserProfilePageState extends State<UserProfilePage>
       children: <Widget>[
         Text(
           value,
-          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+          style: Theme.of(
+            context,
+          ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
         ),
         const SizedBox(height: 2),
         Text(label, style: Theme.of(context).textTheme.bodySmall),
@@ -1108,8 +1114,9 @@ class _UserProfilePageState extends State<UserProfilePage>
       final double contentHeight = descriptionHeight.clamp(96, double.infinity);
       return kToolbarHeight + kTextTabBarHeight + contentHeight + 34;
     }
-    // 手机先放头像统计行再放文字区，并保留 2dp 字体取整余量避免不同渲染器产生单像素溢出。
-    return 242 + descriptionHeight;
+    // 手机先放头像统计行再放文字区，并保留字体取整余量避免不同渲染器产生单像素溢出
+    // （titleLarge 统计数字比旧 20px 高约 4dp）。
+    return 248 + descriptionHeight;
   }
 
   /// 创建横向投稿列表项，左侧使用 16:9 封面，右侧显示标题、日期和公开统计。
@@ -1132,8 +1139,8 @@ class _UserProfilePageState extends State<UserProfilePage>
           context,
         ).colorScheme.onSurfaceVariant;
         return Material(
-          color: Colors.transparent,
-          borderRadius: BorderRadius.circular(12),
+          color: context.tokens.colors.transparent,
+          borderRadius: context.tokens.radii.chip,
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             key: Key('creator-video-${item.bvid}'),
@@ -1146,7 +1153,7 @@ class _UserProfilePageState extends State<UserProfilePage>
                 children: <Widget>[
                   ClipRRect(
                     key: Key('creator-video-thumbnail-${item.bvid}'),
-                    borderRadius: BorderRadius.circular(11),
+                    borderRadius: context.tokens.radii.chip,
                     child: Stack(
                       children: <Widget>[
                         _buildImage(
@@ -1169,8 +1176,8 @@ class _UserProfilePageState extends State<UserProfilePage>
                             child: DecoratedBox(
                               key: Key('creator-video-parts-${item.bvid}'),
                               decoration: BoxDecoration(
-                                color: Colors.black87,
-                                borderRadius: BorderRadius.circular(5),
+                                color: AppMediaPalette.badge,
+                                borderRadius: context.tokens.radii.xs,
                               ),
                               child: Padding(
                                 padding: const EdgeInsets.symmetric(
@@ -1179,11 +1186,11 @@ class _UserProfilePageState extends State<UserProfilePage>
                                 ),
                                 child: Text(
                                   '$partCount集',
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.w600,
-                                  ),
+                                  style: Theme.of(context).textTheme.labelSmall
+                                      ?.copyWith(
+                                        color: AppMediaPalette.onMedia,
+                                        fontWeight: FontWeight.w600,
+                                      ),
                                 ),
                               ),
                             ),
@@ -1193,8 +1200,8 @@ class _UserProfilePageState extends State<UserProfilePage>
                           bottom: 5,
                           child: DecoratedBox(
                             decoration: BoxDecoration(
-                              color: Colors.black87,
-                              borderRadius: BorderRadius.circular(5),
+                              color: AppMediaPalette.badge,
+                              borderRadius: context.tokens.radii.xs,
                             ),
                             child: Padding(
                               padding: const EdgeInsets.symmetric(
@@ -1203,21 +1210,19 @@ class _UserProfilePageState extends State<UserProfilePage>
                               ),
                               child: Text(
                                 _formatDuration(item.duration),
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 11,
-                                ),
+                                style: Theme.of(context).textTheme.labelSmall
+                                    ?.copyWith(color: AppMediaPalette.onMedia),
                               ),
                             ),
                           ),
                         ),
                         if (opening)
-                          const Positioned.fill(
+                          Positioned.fill(
                             child: ColoredBox(
-                              color: Colors.black38,
-                              child: Center(
+                              color: AppMediaPalette.loadingScrim,
+                              child: const Center(
                                 child: CircularProgressIndicator(
-                                  color: Colors.white,
+                                  color: AppMediaPalette.onMedia,
                                   strokeWidth: 2,
                                 ),
                               ),
@@ -1339,7 +1344,7 @@ class _UserProfilePageState extends State<UserProfilePage>
           children: <Widget>[
             if (item.coverUrl.isNotEmpty) ...<Widget>[
               ClipRRect(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: context.tokens.radii.chip,
                 child: _buildImage(
                   item.coverUrl,
                   width: 116,
@@ -1413,14 +1418,13 @@ class _UserProfilePageState extends State<UserProfilePage>
                         vertical: 3,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.black54,
-                        borderRadius: BorderRadius.circular(8),
+                        color: AppMediaPalette.scrim,
+                        borderRadius: context.tokens.radii.xs,
                       ),
                       child: Text(
                         '${item.totalCount} 支视频',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 11,
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          color: AppMediaPalette.onMedia,
                         ),
                       ),
                     ),

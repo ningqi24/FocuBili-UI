@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import '../../theme/tokens.dart';
 import '../../core/theme/app_text_scale.dart';
 import '../../services/app_text_scale_service.dart';
 import 'app_text_scale_controller.dart';
@@ -78,16 +77,12 @@ class _AppTextSizePageState extends State<AppTextSizePage> {
                       Text(
                         '让每一次观看，都有所收获。',
                         key: const Key('ui-text-size-preview'),
-                        style: TextStyle(
-                          fontSize: context.tokens.sizes.bodyLarge,
-                        ),
+                        style: Theme.of(context).textTheme.bodyLarge,
                       ),
                       const SizedBox(height: 8),
                       Text(
                         'Aa 0123456789 · 默认 100% 保留系统字号',
-                        style: TextStyle(
-                          fontSize: context.tokens.sizes.labelMedium,
-                        ),
+                        style: Theme.of(context).textTheme.bodySmall,
                       ),
                     ],
                   ),

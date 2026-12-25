@@ -12,6 +12,7 @@ import 'package:focubili/services/bilibili_cookie_store.dart';
 import 'package:focubili/services/media_cache_service.dart';
 import 'package:focubili/services/native_playback_service.dart';
 import 'package:focubili/services/player_overlay_service.dart';
+import 'support/app_test_harness.dart';
 
 /// 验证统一平台检测、能力表和服务装配不会把未来平台误当成 Android。
 void main() {
@@ -224,13 +225,13 @@ void main() {
     );
 
     await tester.pumpWidget(
-      MaterialApp(home: SystemCapabilitiesPage(platformServices: services)),
+      appTestApp(home: SystemCapabilitiesPage(platformServices: services)),
     );
     expect(find.text('未知平台 的系统能力尚未接入'), findsOneWidget);
     expect(find.textContaining('精确闹钟'), findsNothing);
 
     await tester.pumpWidget(
-      MaterialApp(home: LoginPage(platformServices: services)),
+      appTestApp(home: LoginPage(platformServices: services)),
     );
     expect(find.text('未知平台 暂不支持账号登录'), findsOneWidget);
     expect(find.text('使用 Cookie 登录'), findsNothing);
