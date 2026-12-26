@@ -1,0 +1,1047 @@
+import 'dart:async';
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:webview_flutter_platform_interface/webview_flutter_platform_interface.dart';
+
+import 'package:focubili/core/ui/ui.dart';
+import 'package:focubili/features/profile/favorite_videos_page.dart';
+import 'package:focubili/features/profile/login_page.dart';
+import 'package:focubili/features/profile/official_web_login_page.dart';
+import 'package:focubili/features/profile/profile_page.dart';
+import 'package:focubili/features/profile/user_profile_page.dart';
+import 'package:focubili/models/account_collection.dart';
+import 'package:focubili/models/public_profile.dart';
+import 'package:focubili/models/video_preview.dart';
+import 'package:focubili/models/watch_history_entry.dart';
+import 'package:focubili/platform/app_platform.dart';
+import 'package:focubili/platform/platform_services.dart';
+import 'package:focubili/services/bilibili_account_data_service.dart';
+import 'package:focubili/services/bilibili_auth_service.dart';
+import 'package:focubili/services/bilibili_interaction_service.dart';
+import 'package:focubili/services/bilibili_public_content_service.dart';
+import 'package:focubili/services/bilibili_service.dart';
+import 'package:focubili/services/dashboard_layout_service.dart';
+import 'package:focubili/services/watch_history_service.dart';
+import 'package:focubili/theme/theme.dart';
+
+import 'subscription_compact_ui_test.dart'
+    show captureSubscriptionUi, loadBetaReviewFonts;
+import 'support/app_test_harness.dart';
+
+/// 合成半透明角标叠在指定底色上的颜色。
+Color _composite(Color foreground, Color background) {
+  final double alpha = foreground.a + background.a * (1 - foreground.a);
+  return Color.fromARGB(
+    255,
+    (((foreground.r * foreground.a +
+                    background.r * background.a * (1 - foreground.a)) /
+                alpha) *
+            255)
+        .round(),
+    (((foreground.g * foreground.a +
+                    background.g * background.a * (1 - foreground.a)) /
+                alpha) *
+            255)
+        .round(),
+    (((foreground.b * foreground.a +
+                    background.b * background.a * (1 - foreground.a)) /
+                alpha) *
+            255)
+        .round(),
+  );
+}
+
+double _contrastRatio(Color a, Color b) {
+  final double la = a.computeLuminance();
+  final double lb = b.computeLuminance();
+  final double lighter = la > lb ? la : lb;
+  final double darker = la > lb ? lb : la;
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+bool get _captureEnabled =>
+    const String.fromEnvironment('BETA3_CAPTURE_DIR').isNotEmpty;
+
+/// 设置测试视口尺寸并自动恢复。
+void _setViewport(WidgetTester tester, Size size) {
+  tester.view.devicePixelRatio = 1;
+  tester.view.physicalSize = size;
+  addTearDown(tester.view.resetDevicePixelRatio);
+  addTearDown(tester.view.resetPhysicalSize);
+}
+
+/// 在 appTestApp 上叠加中文字体与字号比例，保证截图中文字形真实渲染。
+Widget Function(BuildContext, Widget?) _reviewBuilder(double textScale) {
+  return (BuildContext context, Widget? child) {
+    final ThemeData theme = Theme.of(context);
+    return MediaQuery(
+      data: MediaQuery.of(context).copyWith(
+        disableAnimations: true,
+        textScaler: TextScaler.linear(textScale),
+      ),
+      child: Theme(
+        data: theme.copyWith(
+          textTheme: theme.textTheme.apply(
+            fontFamily: 'BetaReview',
+            fontFamilyFallback: const <String>['BetaReview'],
+          ),
+          primaryTextTheme: theme.primaryTextTheme.apply(
+            fontFamily: 'BetaReview',
+            fontFamilyFallback: const <String>['BetaReview'],
+          ),
+        ),
+        child: child!,
+      ),
+    );
+  };
+}
+
+Widget _reviewHost({
+  required GlobalKey key,
+  required Widget home,
+  required ThemeMode themeMode,
+  double textScale = 1,
+}) {
+  return RepaintBoundary(
+    key: key,
+    child: appTestApp(
+      debugShowCheckedModeBanner: false,
+      themeMode: themeMode,
+      builder: _reviewBuilder(textScale),
+      home: home,
+    ),
+  );
+}
+
+Future<void> _settleWithImages(WidgetTester tester) async {
+  await tester.pumpAndSettle();
+  if (!_captureEnabled) return;
+  await tester.runAsync(
+    () => Future<void>.delayed(const Duration(milliseconds: 200)),
+  );
+  bool imagesReady() {
+    final Iterable<RawImage> images = tester.widgetList<RawImage>(
+      find.byType(RawImage),
+    );
+    return images.isNotEmpty &&
+        images.every((RawImage image) => image.image != null);
+  }
+
+  for (var i = 0; i < 40 && !imagesReady(); i++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    await tester.pump();
+  }
+  await tester.pump();
+}
+
+Future<void> _capture(
+  WidgetTester tester,
+  GlobalKey key,
+  String name, {
+  bool settle = true,
+}) async {
+  await captureSubscriptionUi(tester, key, name, settle: settle);
+}
+
+Future<Uint8List> _renderCover(int width, int height, int seed) async {
+  final recorder = ui.PictureRecorder();
+  final canvas = Canvas(recorder);
+  const palette = <Color>[
+    Color(0xFF3D6E7E),
+    Color(0xFFC46A4A),
+    Color(0xFF5E6BA8),
+    Color(0xFF5F8A5B),
+    Color(0xFF8A5A86),
+    Color(0xFFB08A3E),
+  ];
+  final Color base = palette[seed % palette.length];
+  canvas.drawColor(base, BlendMode.src);
+  final Paint accent = Paint()
+    ..color = const Color(0xFFFFFFFF).withValues(alpha: 0.72);
+  canvas.drawCircle(
+    Offset(width * (0.25 + (seed % 3) * 0.2), height * 0.42),
+    height * 0.32,
+    accent,
+  );
+  final Paint light = Paint()
+    ..color = const Color(0xFFFFE6B8).withValues(alpha: 0.85);
+  canvas.drawRect(
+    Rect.fromLTWH(width * 0.12, height * 0.55, width * 0.58, height * 0.22),
+    light,
+  );
+  final ui.Picture picture = recorder.endRecording();
+  final ui.Image image = await picture.toImage(width, height);
+  final ByteData? bytes = await image.toByteData(
+    format: ui.ImageByteFormat.png,
+  );
+  image.dispose();
+  picture.dispose();
+  return bytes!.buffer.asUint8List();
+}
+
+/// 假 HTTP：同时服务图片解码、二维码生成与扫码轮询接口。
+class _FixtureHttpOverrides extends HttpOverrides {
+  _FixtureHttpOverrides(this.images);
+  final Map<String, List<int>> images;
+
+  @override
+  HttpClient createHttpClient(SecurityContext? context) =>
+      _FixtureClient(images);
+}
+
+class _FixtureClient implements HttpClient {
+  _FixtureClient(this.images);
+  final Map<String, List<int>> images;
+
+  @override
+  Future<HttpClientRequest> getUrl(Uri url) async {
+    if (url.path == '/x/passport-login/web/qrcode/generate') {
+      return _FixtureRequest(
+        url,
+        200,
+        '{"code":0,"data":{"url":"https://passport.bilibili.com/login/scan?fixture=1","qrcode_key":"fixture-qr-key-0123456789"}}',
+      );
+    }
+    if (url.path == '/x/passport-login/web/qrcode/poll') {
+      return _FixtureRequest(
+        url,
+        200,
+        '{"code":0,"data":{"code":86101,"message":"未扫码"}}',
+      );
+    }
+    final List<int>? bytes = images[url.path];
+    if (bytes != null) {
+      return _FixtureRequest(url, 200, null, bytes: bytes);
+    }
+    return _FixtureRequest(url, 404, '{"code":-404}');
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => null;
+}
+
+class _FixtureHeaders implements HttpHeaders {
+  @override
+  String? value(String name) => null;
+
+  @override
+  List<String>? operator [](String name) => null;
+
+  @override
+  void set(String name, Object value, {bool preserveHeaderCase = false}) {}
+
+  @override
+  void add(String name, Object value, {bool preserveHeaderCase = false}) {}
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => null;
+}
+
+class _FixtureRequest implements HttpClientRequest {
+  _FixtureRequest(this._uri, this._status, this._body, {this.bytes});
+  final Uri _uri;
+  final int _status;
+  final String? _body;
+  final List<int>? bytes;
+
+  @override
+  final HttpHeaders headers = _FixtureHeaders();
+
+  @override
+  bool followRedirects = true;
+
+  @override
+  Uri get uri => _uri;
+
+  @override
+  Future<HttpClientResponse> close() async =>
+      _FixtureResponse(_status, _body, bytes: bytes);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => null;
+}
+
+class _FixtureResponse extends Stream<List<int>> implements HttpClientResponse {
+  _FixtureResponse(this.statusCode, this._body, {List<int>? bytes})
+    : _bytes = bytes ?? utf8.encode(_body ?? '');
+  final String? _body;
+  final List<int> _bytes;
+
+  @override
+  final int statusCode;
+
+  @override
+  int get contentLength => _bytes.length;
+
+  @override
+  List<Cookie> get cookies => const <Cookie>[];
+
+  @override
+  HttpHeaders get headers => _FixtureHeaders();
+
+  @override
+  HttpClientResponseCompressionState get compressionState =>
+      HttpClientResponseCompressionState.notCompressed;
+
+  @override
+  StreamSubscription<List<int>> listen(
+    void Function(List<int>)? onData, {
+    Function? onError,
+    void Function()? onDone,
+    bool? cancelOnError,
+  }) => Stream<List<int>>.value(_bytes).listen(
+    onData,
+    onError: onError,
+    onDone: onDone,
+    cancelOnError: cancelOnError,
+  );
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => null;
+}
+
+/// 已登录账号服务替身，不读取 Cookie 或网络。
+class _AccountFixture extends BilibiliAuthService {
+  @override
+  Future<BilibiliSessionState> loadCurrentSession() async =>
+      const BilibiliSessionState.active(
+        BilibiliAccount(
+          mid: 202488,
+          name: '光影学习日记',
+          avatarUrl: 'https://fixture.invalid/avatar.png',
+        ),
+      );
+
+  @override
+  Future<void> logout() async {}
+
+  @override
+  Future<void> clearBilibiliSession() async {}
+}
+
+class _FakeInteractionService implements BilibiliInteractionService {
+  @override
+  Future<bool> loadFollowingState(int mid) async => false;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _FakeVideoService implements BilibiliService {
+  @override
+  Future<VideoPreview> lookupVideo(String input) async =>
+      VideoPreview.placeholder();
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _FakePublicContentService implements BilibiliPublicContentService {
+  static const String _firstBvid = 'BV1GJ411x7h7';
+
+  @override
+  Future<CreatorProfile> loadProfile(int mid) async {
+    return const CreatorProfile(
+      mid: 7788,
+      name: '界面研习社',
+      avatarUrl: 'https://fixture.invalid/avatar.png',
+      sign: '专注 Flutter 设计令牌与交互细节，记录每周重构实践。',
+      officialDescription: 'bilibili 认证：知识领域优质UP主',
+      followingCount: 128,
+      followerCount: 45600,
+      likeCount: 128000,
+    );
+  }
+
+  @override
+  Future<CreatorContentPage<CreatorVideo>> loadVideos(
+    int mid, {
+    int page = 1,
+    String keyword = '',
+    CreatorVideoOrder order = CreatorVideoOrder.latest,
+  }) async {
+    return CreatorContentPage<CreatorVideo>(
+      items: const <CreatorVideo>[
+        CreatorVideo(
+          bvid: _firstBvid,
+          title: '从硬编码颜色到语义令牌：一次完整迁移记录',
+          coverUrl: 'https://fixture.invalid/cover-0.png',
+          duration: Duration(minutes: 18, seconds: 42),
+          partCount: 12,
+          publishedAt: DateTime(2026, 7, 15),
+          stats: VideoStats(viewCount: 128000, danmakuCount: 432),
+        ),
+        CreatorVideo(
+          bvid: 'BV1Q541167Qg',
+          title: '玻璃材质与圆角阴影的克制用法',
+          coverUrl: 'https://fixture.invalid/cover-1.png',
+          duration: Duration(minutes: 9, seconds: 5),
+          partCount: 3,
+          publishedAt: DateTime(2026, 7, 10),
+          stats: VideoStats(viewCount: 64200, danmakuCount: 210),
+        ),
+        CreatorVideo(
+          bvid: 'BV1xx411c7mD',
+          title: '播放器控制栏信息层级拆解',
+          coverUrl: 'https://fixture.invalid/cover-2.png',
+          duration: Duration(minutes: 24, seconds: 11),
+          partCount: 1,
+          publishedAt: DateTime(2026, 7, 3),
+          stats: VideoStats(viewCount: 31900, danmakuCount: 88),
+        ),
+        CreatorVideo(
+          bvid: 'BV1abcdef12',
+          title: '内容型调色板为什么不该跟随明暗主题切换',
+          coverUrl: 'https://fixture.invalid/cover-3.png',
+          duration: Duration(minutes: 15, seconds: 36),
+          partCount: 1,
+          publishedAt: DateTime(2026, 6, 28),
+          stats: VideoStats(viewCount: 22100, danmakuCount: 51),
+        ),
+      ],
+      page: page,
+      hasMore: false,
+      totalCount: 4,
+    );
+  }
+
+  @override
+  Future<CreatorContentPage<CreatorArticle>> loadArticles(
+    int mid, {
+    int page = 1,
+  }) async => const CreatorContentPage<CreatorArticle>(
+    items: <CreatorArticle>[],
+    page: 1,
+    hasMore: false,
+    totalCount: 0,
+  );
+
+  @override
+  Future<CreatorContentPage<CreatorCollection>> loadCollections(
+    int mid, {
+    int page = 1,
+  }) async => const CreatorContentPage<CreatorCollection>(
+    items: <CreatorCollection>[],
+    page: 1,
+    hasMore: false,
+    totalCount: 0,
+  );
+
+  @override
+  Future<CreatorContentPage<CreatorVideo>> loadCollectionVideos(
+    int ownerMid,
+    int collectionId, {
+    int page = 1,
+  }) async => const CreatorContentPage<CreatorVideo>(
+    items: <CreatorVideo>[],
+    page: 1,
+    hasMore: false,
+    totalCount: 0,
+  );
+}
+
+class _FakeFavoriteAccountService extends BilibiliAccountDataService {
+  @override
+  Future<AccountDataPage<FavoriteVideo>> loadFavoriteVideos(
+    int mediaId, {
+    int page = 1,
+  }) async {
+    return AccountDataPage<FavoriteVideo>.success(
+      items: const <FavoriteVideo>[
+        FavoriteVideo(
+          bvid: 'BV1GJ411x7h7',
+          title: '线性代数的几何直觉：矩阵乘法到底在做什么',
+          coverUrl: 'https://fixture.invalid/cover-0.png',
+          ownerName: '数学研习室',
+          duration: Duration(minutes: 23, seconds: 18),
+          partCount: 6,
+          favoritedAt: null,
+          playCount: 320000,
+          danmakuCount: 1820,
+          isAvailable: true,
+        ),
+        FavoriteVideo(
+          bvid: 'BV1Q541167Qg',
+          title: '从零实现番茄钟：布局、状态与通知',
+          coverUrl: 'https://fixture.invalid/cover-1.png',
+          ownerName: '一起慢慢学',
+          duration: Duration(minutes: 41, seconds: 7),
+          partCount: 1,
+          favoritedAt: null,
+          playCount: 98000,
+          danmakuCount: 530,
+          isAvailable: true,
+        ),
+        FavoriteVideo(
+          bvid: 'BV1xx411c7mD',
+          title: '缺少封面的历史收藏条目占位样式',
+          coverUrl: '',
+          ownerName: '旧频道存档',
+          duration: Duration(minutes: 7, seconds: 45),
+          partCount: 2,
+          favoritedAt: null,
+          playCount: 12000,
+          danmakuCount: 45,
+          isAvailable: true,
+        ),
+        FavoriteVideo(
+          bvid: 'BV1abcdef12',
+          title: '已失效视频保留收藏记录',
+          coverUrl: 'https://fixture.invalid/cover-4.png',
+          ownerName: '已注销用户',
+          duration: Duration(minutes: 12, seconds: 3),
+          partCount: 1,
+          favoritedAt: null,
+          playCount: 5000,
+          danmakuCount: 12,
+          isAvailable: false,
+        ),
+      ],
+      page: page,
+      hasMore: false,
+      totalCount: 4,
+    );
+  }
+}
+
+/// 提供白色背景的假 WebView 控制器与视图替身，并记录 setBackgroundColor。
+class _CaptureWebViewPlatform extends WebViewPlatform {
+  final List<_CaptureWebViewController> controllers =
+      <_CaptureWebViewController>[];
+
+  @override
+  PlatformWebViewController createPlatformWebViewController(
+    PlatformWebViewControllerCreationParams params,
+  ) {
+    final controller = _CaptureWebViewController(params);
+    controllers.add(controller);
+    return controller;
+  }
+
+  @override
+  PlatformNavigationDelegate createPlatformNavigationDelegate(
+    PlatformNavigationDelegateCreationParams params,
+  ) => _CaptureNavigationDelegate(params);
+
+  @override
+  PlatformWebViewWidget createPlatformWebViewWidget(
+    PlatformWebViewWidgetCreationParams params,
+  ) => _CaptureWebViewWidget();
+}
+
+class _CaptureWebViewController extends PlatformWebViewController {
+  _CaptureWebViewController(super.params) : super.implementation();
+  final List<Color> backgroundColors = <Color>[];
+  PlatformNavigationDelegate? delegate;
+
+  @override
+  Future<void> setJavaScriptMode(JavaScriptMode mode) async {}
+
+  @override
+  Future<void> setBackgroundColor(Color color) async {
+    backgroundColors.add(color);
+  }
+
+  @override
+  Future<String?> getUserAgent() async => 'TestWebView';
+
+  @override
+  Future<void> setUserAgent(String? value) async {}
+
+  @override
+  Future<void> setPlatformNavigationDelegate(
+    PlatformNavigationDelegate value,
+  ) async => delegate = value;
+
+  @override
+  Future<void> loadRequest(LoadRequestParams params) async {
+    (delegate as _CaptureNavigationDelegate).onProgress?.call(100);
+  }
+}
+
+class _CaptureNavigationDelegate extends PlatformNavigationDelegate {
+  _CaptureNavigationDelegate(super.params) : super.implementation();
+  ProgressCallback? onProgress;
+
+  @override
+  Future<void> setOnNavigationRequest(
+    NavigationRequestCallback callback,
+  ) async {}
+
+  @override
+  Future<void> setOnPageStarted(PageEventCallback callback) async {}
+
+  @override
+  Future<void> setOnPageFinished(PageEventCallback callback) async {}
+
+  @override
+  Future<void> setOnProgress(ProgressCallback callback) async =>
+      onProgress = callback;
+
+  @override
+  Future<void> setOnWebResourceError(WebResourceErrorCallback callback) async {}
+}
+
+class _CaptureWebViewWidget extends PlatformWebViewWidget {
+  _CaptureWebViewWidget() : super.implementation();
+
+  @override
+  Widget build(BuildContext context) => const ColoredBox(
+    key: Key('login-webview'),
+    color: AppMediaPalette.webViewBackground,
+  );
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    FlutterSecureStorage.setMockInitialValues(<String, String>{});
+  });
+
+  group('AppMediaPalette 对比度与常量（常驻断言）', () {
+    test('封面角标在白底合成后的文字对比度不低于 4.5', () {
+      for (final Color background in <Color>[
+        AppMediaPalette.badge,
+        AppMediaPalette.badgeSoft,
+        AppMediaPalette.scrim,
+      ]) {
+        final Color onWhite = _composite(
+          background,
+          AppMediaPalette.qrBackground,
+        );
+        expect(
+          _contrastRatio(AppMediaPalette.onMedia, onWhite),
+          greaterThanOrEqualTo(4.5),
+        );
+      }
+    });
+
+    test('二维码黑白底、占位圆角与 WebView 白色底固定不随主题变化', () {
+      expect(
+        _contrastRatio(
+          AppMediaPalette.qrForeground,
+          AppMediaPalette.qrBackground,
+        ),
+        greaterThan(15),
+      );
+      expect(AppMediaPalette.qrBackground, const Color(0xFFFFFFFF));
+      expect(AppMediaPalette.webViewBackground, const Color(0xFFFFFFFF));
+      expect(
+        AppMediaPalette.badgeRadius,
+        const BorderRadius.all(Radius.circular(6)),
+      );
+    });
+  });
+
+  testWidgets('个人中心 ProfilePage 明暗主题与 raised 账号摘要卡', (
+    WidgetTester tester,
+  ) async {
+    await loadBetaReviewFonts(tester);
+    final Map<String, List<int>> images = <String, List<int>>{
+      '/avatar.png': await _renderCover(160, 160, 3),
+    };
+    final HttpOverrides? previous = HttpOverrides.current;
+    HttpOverrides.global = _FixtureHttpOverrides(images);
+    addTearDown(() => HttpOverrides.global = previous);
+    _setViewport(tester, const Size(390, 844));
+
+    for (final mode in <ThemeMode>[ThemeMode.light, ThemeMode.dark]) {
+      final GlobalKey key = GlobalKey();
+      await tester.pumpWidget(
+        _reviewHost(
+          key: key,
+          themeMode: mode,
+          home: ProfilePage(
+            authService: _AccountFixture(),
+            layoutService: DashboardLayoutService(),
+          ),
+        ),
+      );
+      await _settleWithImages(tester);
+      expect(find.byKey(const Key('profile-account-card')), findsOneWidget);
+      expect(find.text('光影学习日记'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await _capture(
+        tester,
+        key,
+        mode == ThemeMode.light ? 'profile-light' : 'profile-dark',
+      );
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('玻璃确认弹窗 60% 最大高度、滚动与背景模糊明暗截图', (WidgetTester tester) async {
+    await loadBetaReviewFonts(tester);
+    _setViewport(tester, const Size(390, 844));
+    final String longText = List<String>.generate(
+      18,
+      (int i) =>
+          '第 ' +
+          (i + 1).toString() +
+          ' 条说明：清理只会移除已下载的临时封面与预览缩略图，不会删除你的学习笔记、观看记录或登录状态。重新打开视频时会按需重新加载。',
+    ).join('\n\n');
+
+    for (final mode in <ThemeMode>[ThemeMode.light, ThemeMode.dark]) {
+      final GlobalKey key = GlobalKey();
+      await tester.pumpWidget(
+        _reviewHost(
+          key: key,
+          themeMode: mode,
+          home: Scaffold(
+            appBar: AppBar(title: const Text('存储空间与缓存')),
+            body: Stack(
+              fit: StackFit.expand,
+              children: <Widget>[
+                Positioned(
+                  top: 30,
+                  left: 16,
+                  right: 90,
+                  height: 150,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF48FB1).withValues(alpha: 0.85),
+                      borderRadius: BorderRadius.circular(28),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  top: 150,
+                  right: 12,
+                  left: 70,
+                  height: 170,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF64B5F6).withValues(alpha: 0.85),
+                      borderRadius: BorderRadius.circular(28),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  top: 290,
+                  left: 40,
+                  height: 130,
+                  width: 280,
+                  child: Container(
+                    color: const Color(0xFFFFD54F).withValues(alpha: 0.8),
+                  ),
+                ),
+                ListView.builder(
+                  padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
+                  itemCount: 12,
+                  itemBuilder: (BuildContext context, int index) => Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Text(
+                          '缓存分组 ' + (index + 1).toString() + ' · 128 MB',
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                Center(
+                  child: Builder(
+                    builder: (BuildContext context) => FilledButton(
+                      key: const Key('open-glass-dialog'),
+                      onPressed: () => showAppGlassDialog<void>(
+                        context: context,
+                        builder: (BuildContext dialogContext) =>
+                            AppGlassAlertDialog(
+                              title: '清理临时图片缓存',
+                              content: longText,
+                              scrollable: true,
+                              actions: <Widget>[
+                                TextButton(
+                                  onPressed: () =>
+                                      Navigator.of(dialogContext).pop(),
+                                  child: const Text('稍后'),
+                                ),
+                                FilledButton(
+                                  onPressed: () =>
+                                      Navigator.of(dialogContext).pop(),
+                                  child: const Text('确认清理'),
+                                ),
+                              ],
+                            ),
+                      ),
+                      child: const Text('打开玻璃弹窗'),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('open-glass-dialog')));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(AppGlassAlertDialog), findsOneWidget);
+      expect(find.byType(BackdropFilter), findsWidgets);
+      final Finder scroll = find.descendant(
+        of: find.byType(AppGlassDialog),
+        matching: find.byType(SingleChildScrollView),
+      );
+      expect(scroll, findsOneWidget);
+      expect(
+        tester.getSize(scroll).height,
+        closeTo(844 * AppSizeRaw.dialogScrollMaxHeightFactor, 1),
+      );
+      expect(tester.takeException(), isNull);
+      await _capture(
+        tester,
+        key,
+        mode == ThemeMode.light ? 'glass-dialog-light' : 'glass-dialog-dark',
+      );
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('用户主页资料头、titleLarge 统计与大字号溢出检查', (WidgetTester tester) async {
+    await loadBetaReviewFonts(tester);
+    final Map<String, List<int>> images = <String, List<int>>{
+      for (var i = 0; i < 5; i++)
+        '/cover-$i.png': await _renderCover(480, 270, i),
+      '/avatar.png': await _renderCover(160, 160, 4),
+    };
+    final HttpOverrides? previous = HttpOverrides.current;
+    HttpOverrides.global = _FixtureHttpOverrides(images);
+    addTearDown(() => HttpOverrides.global = previous);
+
+    for (final mode in <ThemeMode>[ThemeMode.light, ThemeMode.dark]) {
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      final WatchHistoryService history = WatchHistoryService(
+        preferencesLoader: () async => prefs,
+      );
+      await history.record(
+        WatchHistoryEntry(
+          bvid: 'BV1GJ411x7h7',
+          title: '从硬编码颜色到语义令牌：一次完整迁移记录',
+          ownerName: '界面研习社',
+          lastPartTitle: '第一P',
+          lastPartPageNumber: 1,
+          watchedAt: DateTime(2026, 7, 16),
+          lastPosition: const Duration(minutes: 12, seconds: 34),
+        ),
+      );
+      _setViewport(tester, const Size(390, 844));
+      final GlobalKey key = GlobalKey();
+      await tester.pumpWidget(
+        _reviewHost(
+          key: key,
+          themeMode: mode,
+          home: UserProfilePage(
+            mid: 7788,
+            publicContentService: _FakePublicContentService(),
+            interactionService: _FakeInteractionService(),
+            videoService: _FakeVideoService(),
+            watchHistoryService: history,
+          ),
+        ),
+      );
+      await _settleWithImages(tester);
+      expect(find.byKey(const Key('creator-profile-header')), findsOneWidget);
+      final SliverAppBar appBar = tester.widget<SliverAppBar>(
+        find.byKey(const Key('creator-profile-app-bar')),
+      );
+      expect(appBar.expandedHeight, greaterThanOrEqualTo(248));
+      expect(find.text('12集'), findsOneWidget);
+      expect(find.text('上次看过 12:34'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await _capture(
+        tester,
+        key,
+        mode == ThemeMode.light ? 'user-profile-light' : 'user-profile-dark',
+      );
+
+      await tester.drag(
+        find.byKey(const Key('creator-video-list')),
+        const Offset(0, -150),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await _capture(
+        tester,
+        key,
+        mode == ThemeMode.light
+            ? 'user-profile-videos-light'
+            : 'user-profile-videos-dark',
+      );
+      await tester.pumpWidget(const SizedBox());
+    }
+
+    // 320px 宽 + 180% 字号：资料头与统计行不得溢出。
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    _setViewport(tester, const Size(320, 850));
+    await tester.pumpWidget(
+      _reviewHost(
+        key: GlobalKey(),
+        themeMode: ThemeMode.light,
+        textScale: 1.8,
+        home: UserProfilePage(
+          mid: 7788,
+          publicContentService: _FakePublicContentService(),
+          interactionService: _FakeInteractionService(),
+          videoService: _FakeVideoService(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('creator-profile-header')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('收藏视频列表封面角标与占位图标明暗截图', (WidgetTester tester) async {
+    await loadBetaReviewFonts(tester);
+    final Map<String, List<int>> images = <String, List<int>>{
+      for (var i = 0; i < 5; i++)
+        '/cover-${i + 1}.png': await _renderCover(320, 200, i + 1),
+    };
+    final HttpOverrides? previous = HttpOverrides.current;
+    HttpOverrides.global = _FixtureHttpOverrides(images);
+    addTearDown(() => HttpOverrides.global = previous);
+    _setViewport(tester, const Size(390, 844));
+
+    for (final mode in <ThemeMode>[ThemeMode.light, ThemeMode.dark]) {
+      final GlobalKey key = GlobalKey();
+      await tester.pumpWidget(
+        _reviewHost(
+          key: key,
+          themeMode: mode,
+          home: FavoriteVideosPage(
+            folder: const FavoriteFolder(
+              mediaId: 1001,
+              title: '设计系统与几何思维',
+              coverUrl: '',
+              mediaCount: 4,
+              isAvailable: true,
+            ),
+            accountDataService: _FakeFavoriteAccountService(),
+            bilibiliService: _FakeVideoService(),
+          ),
+        ),
+      );
+      await _settleWithImages(tester);
+      expect(find.byKey(const Key('favorite-videos-list')), findsOneWidget);
+      expect(find.text('23:18'), findsOneWidget);
+      expect(find.text('共 6 P'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await _capture(
+        tester,
+        key,
+        mode == ThemeMode.light
+            ? 'favorite-videos-light'
+            : 'favorite-videos-dark',
+      );
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('登录二维码页白底、黑前景与占位状态明暗截图', (WidgetTester tester) async {
+    await loadBetaReviewFonts(tester);
+    final HttpOverrides? previous = HttpOverrides.current;
+    HttpOverrides.global = _FixtureHttpOverrides(const <String, List<int>>{});
+    addTearDown(() => HttpOverrides.global = previous);
+    _setViewport(tester, const Size(390, 844));
+
+    for (final mode in <ThemeMode>[ThemeMode.light, ThemeMode.dark]) {
+      final GlobalKey key = GlobalKey();
+      await tester.pumpWidget(
+        _reviewHost(
+          key: key,
+          themeMode: mode,
+          home: LoginPage(
+            platformServices: PlatformServices.forPlatform(AppPlatform.windows),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('打开 B 站扫码登录'));
+      await tester.pump();
+      for (var i = 0; i < 30; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 30)),
+        );
+        await tester.pump(const Duration(milliseconds: 30));
+        if (find
+            .byKey(const Key('bilibili-login-qr-code'))
+            .evaluate()
+            .isNotEmpty) {
+          break;
+        }
+      }
+      await tester.pumpAndSettle();
+      expect(find.text('使用手机 B 站 App 扫码'), findsOneWidget);
+      expect(find.byKey(const Key('bilibili-login-qr-code')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await _capture(
+        tester,
+        key,
+        mode == ThemeMode.light ? 'login-qr-light' : 'login-qr-dark',
+        settle: false,
+      );
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+  });
+
+  testWidgets('WebView 官方登录页配置白色底（测试替身渲染）明暗截图', (WidgetTester tester) async {
+    await loadBetaReviewFonts(tester);
+    final WebViewPlatform? originalPlatform = WebViewPlatform.instance;
+    late _CaptureWebViewPlatform platform;
+    const channel = MethodChannel('com.focubili.app/device_status');
+    platform = _CaptureWebViewPlatform();
+    WebViewPlatform.instance = platform;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          channel,
+          (_) async => <String, Object>{'providerAvailable': true},
+        );
+    addTearDown(() {
+      debugDefaultTargetPlatformOverride = null;
+      WebViewPlatform.instance = originalPlatform;
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, null);
+    });
+    _setViewport(tester, const Size(390, 844));
+
+    for (final mode in <ThemeMode>[ThemeMode.light, ThemeMode.dark]) {
+      final GlobalKey key = GlobalKey();
+      await tester.pumpWidget(
+        _reviewHost(
+          key: key,
+          themeMode: mode,
+          home: const OfficialWebLoginPage(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(platform.controllers, isNotEmpty);
+      expect(platform.controllers.last.backgroundColors, <Color>[
+        AppMediaPalette.webViewBackground,
+      ]);
+      expect(find.byKey(const Key('login-webview')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await _capture(
+        tester,
+        key,
+        mode == ThemeMode.light ? 'web-login-light' : 'web-login-dark',
+      );
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+}

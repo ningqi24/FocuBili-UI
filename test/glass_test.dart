@@ -108,6 +108,77 @@ void main() {
     });
   });
 
+  group('AppGlassAlertDialog', () {
+    testWidgets('可滚动正文最大高度为屏高 0.6 且保留玻璃模糊', (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(
+        appTestApp(
+          home: Scaffold(
+            body: Builder(
+              builder: (BuildContext context) => TextButton(
+                onPressed: () => showAppGlassDialog<void>(
+                  context: context,
+                  builder: (BuildContext dialogContext) => AppGlassAlertDialog(
+                    title: '清空缓存',
+                    content: List<String>.generate(
+                      30,
+                      (int index) => '第 ${index + 1} 行缓存说明文字，用于验证长正文滚动区域。',
+                    ).join('\n'),
+                    scrollable: true,
+                    actions: <Widget>[
+                      TextButton(
+                        onPressed: () => Navigator.of(dialogContext).pop(false),
+                        child: const Text('取消'),
+                      ),
+                      FilledButton(
+                        onPressed: () => Navigator.of(dialogContext).pop(true),
+                        child: const Text('确认'),
+                      ),
+                    ],
+                  ),
+                ),
+                child: const Text('打开'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('打开'));
+      await tester.pumpAndSettle();
+      final AppSemanticTokens tokens = tester
+          .element(find.byType(AppGlassAlertDialog))
+          .tokens;
+      expect(tokens.sizes.dialogScrollMaxHeightFactor, 0.6);
+      expect(find.byType(AppGlassDialog), findsOneWidget);
+      expect(find.byType(AppGlass), findsOneWidget);
+      expect(find.byType(BackdropFilter), findsOneWidget);
+      final Finder scroll = find.descendant(
+        of: find.byType(AppGlassDialog),
+        matching: find.byType(SingleChildScrollView),
+      );
+      expect(scroll, findsOneWidget);
+      final Finder constraintFinder = find.ancestor(
+        of: scroll,
+        matching: find.byType(ConstrainedBox),
+      );
+      final List<double> finiteMaxHeights = tester
+          .widgetList<ConstrainedBox>(constraintFinder)
+          .map((ConstrainedBox box) => box.constraints.maxHeight)
+          .where((double height) => height.isFinite)
+          .toList();
+      expect(finiteMaxHeights, isNotEmpty);
+      expect(
+        finiteMaxHeights.any((double h) => (h - 844 * 0.6).abs() < 0.01),
+        isTrue,
+        reason: 'maxHeight list: $finiteMaxHeights',
+      );
+      expect(tester.takeException(), isNull);
+    });
+  });
+
   group('AppGlassSheet', () {
     testWidgets('showAppGlassSheet 渲染玻璃弹层并回传结果', (WidgetTester tester) async {
       String? result;

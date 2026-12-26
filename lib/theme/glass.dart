@@ -203,7 +203,9 @@ class AppGlassAlertDialog extends StatelessWidget {
           if (scrollable)
             ConstrainedBox(
               constraints: BoxConstraints(
-                maxHeight: MediaQuery.sizeOf(context).height * 0.6,
+                maxHeight:
+                    MediaQuery.sizeOf(context).height *
+                    context.tokens.sizes.dialogScrollMaxHeightFactor,
               ),
               child: SingleChildScrollView(child: body),
             )

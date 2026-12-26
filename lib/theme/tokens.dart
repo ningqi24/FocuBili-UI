@@ -33,6 +33,9 @@ abstract final class AppSizeRaw {
   static const double iconMd = 20;
   static const double iconLg = 24;
   static const double barTitle = 20;
+
+  /// 弹窗可滚动正文的最大高度占屏幕高度的比例（0.6）。
+  static const double dialogScrollMaxHeightFactor = 0.6;
 }
 
 /// 圆角原始值。
@@ -357,6 +360,8 @@ class AppSemanticSizes {
   double get iconMd => AppSizeRaw.iconMd;
   double get iconLg => AppSizeRaw.iconLg;
   double get barTitle => AppSizeRaw.barTitle;
+  double get dialogScrollMaxHeightFactor =>
+      AppSizeRaw.dialogScrollMaxHeightFactor;
 }
 
 /// 语义圆角。

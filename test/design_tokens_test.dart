@@ -106,6 +106,13 @@ void main() {
     });
   });
 
+  group('AppSemanticSizes', () {
+    test('弹窗可滚动正文最大高度比例统一为 0.6', () {
+      expect(AppSizeRaw.dialogScrollMaxHeightFactor, 0.6);
+      expect(const AppSemanticSizes().dialogScrollMaxHeightFactor, 0.6);
+    });
+  });
+
   group('手写 ColorScheme', () {
     test('品牌粉明暗主色来自手写令牌', () {
       expect(AppTheme.light().colorScheme.primary, AppPalette.brand);

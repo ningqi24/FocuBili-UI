@@ -173,3 +173,8 @@ profile 批次处理：`favorite_folder_card.dart` 保留 `Card` + `shape: Round
 - 玻璃：简单确认型弹窗迁移为 `showAppGlassDialog` + `AppGlassAlertDialog`（移除收藏/删除收藏夹/清空缓存/移除观看记录/清空记录/离线缓存删除/账号切换/导入确认/下载任务删除/人机验证帮助/规则说明/数据迁移确认）；输入型与复杂弹窗（收藏夹编辑、离线缓存位置、内容屏蔽编辑、分组导入选择、数据迁移选择、标签选择、下载队列外的复杂弹窗）保留不透明 `AlertDialog`/`SimpleDialog`。
 - AppBar 未切 `AppGlassScaffold`（`profile_page` 保持 `Scaffold + AppBar`，避免改变布局与既有 AppBar 断言）；账号摘要卡保持 `AppCardVariant.raised`。
 - 剩余：51 个文件 / 107 处（shared 4 / 7、player 14 / 29、subscriptions 5 / 18、focus 11 / 16、common 7 / 12、notes 3 / 11、search 4 / 9、onboarding 1 / 1、classroom 1 / 2、learning 1 / 2）。
+
+## 技术债 / 已知问题
+
+- **Apple builds CI（不阻塞 Phase 3b，Phase 5 收口前必须处理）**：`Apple builds` 工作流在基线 `60e917e` 已失败（macOS/quality 成功、iOS 失败或取消），在 profile 批提交 `96918ab` 上仍失败，属于 Phase 3b 之前已存在的基线问题。在 Phase 5 收口前需定位并修复 Apple 构建，不能把该红灯带入 Phase 5 验收。
+- **设备走查替代（CI 渲染走查）**：profile 批的视觉走查通过 GitHub Actions 的 Flutter widget test 真实引擎渲染明/暗 PNG（`test/profile_theme_capture_test.dart`，artifact `profile-theme-captures`）并人工逐张检查，辅以玻璃滚动比例、媒体角标对比度与布局溢出断言。它不等同于 Android 真机截图走查；手动 APK 安装走查仍可作为补充。
