@@ -29,6 +29,7 @@ import 'package:focubili/services/bilibili_interaction_service.dart';
 import 'package:focubili/services/bilibili_public_content_service.dart';
 import 'package:focubili/services/bilibili_service.dart';
 import 'package:focubili/services/dashboard_layout_service.dart';
+import 'package:focubili/services/image_resource_cache.dart';
 import 'package:focubili/services/watch_history_service.dart';
 import 'package:focubili/theme/theme.dart';
 
@@ -97,6 +98,26 @@ Widget Function(BuildContext, Widget?) _reviewBuilder(double textScale) {
             fontFamily: 'BetaReview',
             fontFamilyFallback: const <String>['BetaReview'],
           ),
+          textButtonTheme: TextButtonThemeData(
+            style: theme.textButtonTheme.style?.copyWith(
+              textStyle: WidgetStatePropertyAll<TextStyle>(
+                TextStyle(
+                  fontFamily: 'BetaReview',
+                  fontFamilyFallback: <String>['BetaReview'],
+                ),
+              ),
+            ),
+          ),
+          outlinedButtonTheme: OutlinedButtonThemeData(
+            style: theme.outlinedButtonTheme.style?.copyWith(
+              textStyle: WidgetStatePropertyAll<TextStyle>(
+                TextStyle(
+                  fontFamily: 'BetaReview',
+                  fontFamilyFallback: <String>['BetaReview'],
+                ),
+              ),
+            ),
+          ),
           appBarTheme: theme.appBarTheme.copyWith(
             titleTextStyle: theme.appBarTheme.titleTextStyle?.copyWith(
               fontFamily: 'BetaReview',
@@ -161,24 +182,28 @@ Future<void> _loadReviewFonts(WidgetTester tester) async {
 
 Future<void> _settleWithImages(WidgetTester tester) async {
   if (!_captureEnabled) return;
-  await _pumpFrames(tester);
-  await tester.runAsync(
-    () => Future<void>.delayed(const Duration(milliseconds: 200)),
-  );
-  await tester.pump(const Duration(milliseconds: 100));
-  bool imagesReady() {
-    final Iterable<RawImage> images = tester.widgetList<RawImage>(
-      find.byType(RawImage),
-    );
-    return images.isNotEmpty &&
-        images.every((RawImage image) => image.image != null);
-  }
-
-  for (var i = 0; i < 40 && !imagesReady(); i++) {
+  // Alternate tester.pump (FakeAsync) and runAsync delays (real IO) so cached
+  // network images decode and emit RawImage frames without reentrant pump.
+  for (var i = 0; i < 25; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 50)),
     );
-    await tester.pump(const Duration(milliseconds: 100));
+    if (i == 5) {
+      try {
+        final r = await tester.runAsync(
+          () => ImageResourceCache.instance.load(
+            'https://fixture.invalid/cover-0.png',
+          ),
+        );
+        debugPrint(
+          '[cover-probe] loaded bytes=' +
+              (r?.bytes.length.toString() ?? 'null'),
+        );
+      } catch (e) {
+        debugPrint('cover-probe load error: $e');
+      }
+    }
   }
   await tester.pump(const Duration(milliseconds: 100));
 }
