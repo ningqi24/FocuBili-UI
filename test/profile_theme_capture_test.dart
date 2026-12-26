@@ -97,8 +97,20 @@ Widget Function(BuildContext, Widget?) _reviewBuilder(double textScale) {
             fontFamily: 'BetaReview',
             fontFamilyFallback: const <String>['BetaReview'],
           ),
+          appBarTheme: theme.appBarTheme.copyWith(
+            titleTextStyle: theme.appBarTheme.titleTextStyle?.copyWith(
+              fontFamily: 'BetaReview',
+              fontFamilyFallback: const <String>['BetaReview'],
+            ),
+          ),
         ),
-        child: child!,
+        child: DefaultTextStyle(
+          style: (theme.textTheme.bodyMedium ?? const TextStyle()).copyWith(
+            fontFamily: 'BetaReview',
+            fontFamilyFallback: const <String>['BetaReview'],
+          ),
+          child: child!,
+        ),
       ),
     );
   };
@@ -660,9 +672,11 @@ void main() {
   ) async {
     if (!_captureEnabled) return;
     await loadBetaReviewFonts(tester);
-    final Map<String, List<int>> images = <String, List<int>>{
-      '/avatar.png': await _renderCover(160, 160, 3),
-    };
+    final Map<String, List<int>> images = await tester.runAsync(() async {
+      return <String, List<int>>{
+        '/avatar.png': await _renderCover(160, 160, 3),
+      };
+    });
     final HttpOverrides? previous = HttpOverrides.current;
     HttpOverrides.global = _FixtureHttpOverrides(images);
     addTearDown(() => HttpOverrides.global = previous);
@@ -822,11 +836,13 @@ void main() {
   testWidgets('用户主页资料头、titleLarge 统计与大字号溢出检查', (WidgetTester tester) async {
     if (!_captureEnabled) return;
     await loadBetaReviewFonts(tester);
-    final Map<String, List<int>> images = <String, List<int>>{
-      for (var i = 0; i < 5; i++)
-        '/cover-$i.png': await _renderCover(480, 270, i),
-      '/avatar.png': await _renderCover(160, 160, 4),
-    };
+    final Map<String, List<int>> images = await tester.runAsync(() async {
+      return <String, List<int>>{
+        for (var i = 0; i < 5; i++)
+          '/cover-$i.png': await _renderCover(480, 270, i),
+        '/avatar.png': await _renderCover(160, 160, 4),
+      };
+    });
     final HttpOverrides? previous = HttpOverrides.current;
     HttpOverrides.global = _FixtureHttpOverrides(images);
     addTearDown(() => HttpOverrides.global = previous);
@@ -919,10 +935,12 @@ void main() {
   testWidgets('收藏视频列表封面角标与占位图标明暗截图', (WidgetTester tester) async {
     if (!_captureEnabled) return;
     await loadBetaReviewFonts(tester);
-    final Map<String, List<int>> images = <String, List<int>>{
-      for (var i = 0; i < 5; i++)
-        '/cover-${i + 1}.png': await _renderCover(320, 200, i + 1),
-    };
+    final Map<String, List<int>> images = await tester.runAsync(() async {
+      return <String, List<int>>{
+        for (var i = 0; i < 5; i++)
+          '/cover-${i + 1}.png': await _renderCover(320, 200, i + 1),
+      };
+    });
     final HttpOverrides? previous = HttpOverrides.current;
     HttpOverrides.global = _FixtureHttpOverrides(images);
     addTearDown(() => HttpOverrides.global = previous);
@@ -1027,7 +1045,9 @@ void main() {
         );
     addTearDown(() {
       debugDefaultTargetPlatformOverride = null;
-      WebViewPlatform.instance = originalPlatform;
+      if (originalPlatform != null) {
+        WebViewPlatform.instance = originalPlatform;
+      }
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(channel, null);
     });
