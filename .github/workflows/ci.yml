@@ -112,7 +112,15 @@ jobs:
 
       - name: Render profile theme review captures
         if: github.event_name == 'workflow_dispatch'
-        run: flutter test --no-pub --dart-define=BETA3_CAPTURE_DIR=captures/profile-theme test/profile_theme_capture_test.dart
+        run: |
+scenarios=('个人中心 ProfilePage' '玻璃确认弹窗' '用户主页资料头' '收藏视频列表' '登录二维码页' 'WebView 官方登录页')
+          rc=0
+          for s in "${scenarios[@]}"; do
+            echo "=== running scenario: $s ==="
+            timeout 90s flutter test --no-pub --dart-define=BETA3_CAPTURE_DIR=captures/profile-theme --plain-name "$s" test/profile_theme_capture_test.dart || rc=1
+          done
+          ls -la captures/profile-theme || true
+          exit $rc
 
       - name: Upload profile theme review captures
         if: always() && github.event_name == 'workflow_dispatch'
