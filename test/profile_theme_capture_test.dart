@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -271,9 +272,8 @@ class _FixtureRequest implements HttpClientRequest {
 }
 
 class _FixtureResponse extends Stream<List<int>> implements HttpClientResponse {
-  _FixtureResponse(this.statusCode, this._body, {List<int>? bytes})
-    : _bytes = bytes ?? utf8.encode(_body ?? '');
-  final String? _body;
+  _FixtureResponse(this.statusCode, String? body, {List<int>? bytes})
+    : _bytes = bytes ?? utf8.encode(body ?? '');
   final List<int> _bytes;
 
   @override
@@ -370,7 +370,7 @@ class _FakePublicContentService implements BilibiliPublicContentService {
     CreatorVideoOrder order = CreatorVideoOrder.latest,
   }) async {
     return CreatorContentPage<CreatorVideo>(
-      items: const <CreatorVideo>[
+      items: <CreatorVideo>[
         CreatorVideo(
           bvid: _firstBvid,
           title: '从硬编码颜色到语义令牌：一次完整迁移记录',
@@ -535,7 +535,7 @@ class _CaptureWebViewPlatform extends WebViewPlatform {
   @override
   PlatformWebViewWidget createPlatformWebViewWidget(
     PlatformWebViewWidgetCreationParams params,
-  ) => _CaptureWebViewWidget();
+  ) => _CaptureWebViewWidget(params);
 }
 
 class _CaptureWebViewController extends PlatformWebViewController {
@@ -592,7 +592,7 @@ class _CaptureNavigationDelegate extends PlatformNavigationDelegate {
 }
 
 class _CaptureWebViewWidget extends PlatformWebViewWidget {
-  _CaptureWebViewWidget() : super.implementation();
+  _CaptureWebViewWidget(super.params) : super.implementation();
 
   @override
   Widget build(BuildContext context) => const ColoredBox(
@@ -687,9 +687,7 @@ void main() {
     final String longText = List<String>.generate(
       18,
       (int i) =>
-          '第 ' +
-          (i + 1).toString() +
-          ' 条说明：清理只会移除已下载的临时封面与预览缩略图，不会删除你的学习笔记、观看记录或登录状态。重新打开视频时会按需重新加载。',
+          '第 ${i + 1} 条说明：清理只会移除已下载的临时封面与预览缩略图，不会删除你的学习笔记、观看记录或登录状态。重新打开视频时会按需重新加载。',
     ).join('\n\n');
 
     for (final mode in <ThemeMode>[ThemeMode.light, ThemeMode.dark]) {
@@ -744,9 +742,7 @@ void main() {
                     child: Card(
                       child: Padding(
                         padding: const EdgeInsets.all(16),
-                        child: Text(
-                          '缓存分组 ' + (index + 1).toString() + ' · 128 MB',
-                        ),
+                        child: Text('缓存分组 ${index + 1} · 128 MB'),
                       ),
                     ),
                   ),
