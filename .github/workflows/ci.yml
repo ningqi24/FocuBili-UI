@@ -113,7 +113,7 @@ jobs:
       - name: Render profile theme review captures
         if: github.event_name == 'workflow_dispatch'
         run: |
-scenarios=('个人中心 ProfilePage' '玻璃确认弹窗' '用户主页资料头' '收藏视频列表' '登录二维码页' 'WebView 官方登录页')
+          scenarios=('个人中心 ProfilePage' '玻璃确认弹窗' '用户主页资料头' '收藏视频列表' '登录二维码页' 'WebView 官方登录页')
           rc=0
           for s in "${scenarios[@]}"; do
             echo "=== running scenario: $s ==="
