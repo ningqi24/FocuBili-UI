@@ -767,19 +767,19 @@ class _UserProfilePageState extends State<UserProfilePage>
         children: <Widget>[
           Padding(
             padding: EdgeInsets.symmetric(
-              horizontal: context.tokens.spacing.s4,
+              horizontal: context.tokens.spacing.tight,
             ),
             child: _buildStatItem(_formatCount(profile.followerCount), '粉丝'),
           ),
           Padding(
             padding: EdgeInsets.symmetric(
-              horizontal: context.tokens.spacing.s4,
+              horizontal: context.tokens.spacing.tight,
             ),
             child: _buildStatItem(_formatCount(profile.followingCount), '关注'),
           ),
           Padding(
             padding: EdgeInsets.symmetric(
-              horizontal: context.tokens.spacing.s4,
+              horizontal: context.tokens.spacing.tight,
             ),
             child: _buildStatItem(_formatCount(profile.likeCount), '获赞'),
           ),
@@ -1089,6 +1089,9 @@ class _UserProfilePageState extends State<UserProfilePage>
 
   /// 按资料的真实行数计算头部高度，避免短简介下方留下大块空白。
   double _profileHeaderExpandedHeight(BuildContext context) {
+    final String name = _profile?.name.isNotEmpty == true
+        ? _profile!.name
+        : (widget.initialName.isEmpty ? 'UP 主主页' : widget.initialName);
     final String sign = _profile?.sign.isNotEmpty == true
         ? _profile!.sign
         : widget.initialSign;
@@ -1195,7 +1198,7 @@ class _UserProfilePageState extends State<UserProfilePage>
               maxWidth:
                   (constraints.maxWidth -
                           thumbnailWidth -
-                          context.tokens.spacing.s12)
+                          context.tokens.spacing.cardPadding)
                       .clamp(80.0, 400.0),
             );
         final double dateLineHeight =
@@ -1205,7 +1208,7 @@ class _UserProfilePageState extends State<UserProfilePage>
             dateLineHeight * textScaler.scale(1) * 1.4 +
             3 +
             36 +
-            context.tokens.spacing.s8;
+            context.tokens.spacing.inline;
         final double cardHeight = thumbnailHeight > textColumnMinHeight
             ? thumbnailHeight
             : textColumnMinHeight;
