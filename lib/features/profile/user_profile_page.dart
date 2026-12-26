@@ -757,15 +757,34 @@ class _UserProfilePageState extends State<UserProfilePage>
     );
   }
 
-  /// 创建关注、粉丝、获赞三列只读统计。
+  /// 创建关注、粉丝、获赞三列只读统计，窄屏大字号按比例缩小避免横向溢出。
   Widget _buildStats(CreatorProfile profile) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-      children: <Widget>[
-        _buildStatItem(_formatCount(profile.followerCount), '粉丝'),
-        _buildStatItem(_formatCount(profile.followingCount), '关注'),
-        _buildStatItem(_formatCount(profile.likeCount), '获赞'),
-      ],
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: context.tokens.spacing.s4,
+            ),
+            child: _buildStatItem(_formatCount(profile.followerCount), '粉丝'),
+          ),
+          Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: context.tokens.spacing.s4,
+            ),
+            child: _buildStatItem(_formatCount(profile.followingCount), '关注'),
+          ),
+          Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: context.tokens.spacing.s4,
+            ),
+            child: _buildStatItem(_formatCount(profile.likeCount), '获赞'),
+          ),
+        ],
+      ),
     );
   }
 
@@ -1020,8 +1039,14 @@ class _UserProfilePageState extends State<UserProfilePage>
 
   /// 创建最多两行的 UP 简介；真实溢出时提供展开和收起，不再静默隐藏后半段。
   Widget _buildExpandableProfileSign(String sign) {
+    final TextScaler textScaler = MediaQuery.textScalerOf(context);
     final TextStyle style =
         Theme.of(context).textTheme.bodySmall ?? const TextStyle();
+    final TextStyle nameStyle =
+        Theme.of(
+          context,
+        ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800) ??
+        const TextStyle(fontWeight: FontWeight.w800);
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
         final TextPainter painter = TextPainter(
@@ -1071,17 +1096,29 @@ class _UserProfilePageState extends State<UserProfilePage>
         _profile?.officialDescription.isNotEmpty == true
         ? _profile!.officialDescription
         : widget.initialOfficialDescription;
+    final TextScaler textScaler = MediaQuery.textScalerOf(context);
     final TextStyle style =
         Theme.of(context).textTheme.bodySmall ?? const TextStyle();
+    final TextStyle nameStyle =
+        Theme.of(
+          context,
+        ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800) ??
+        const TextStyle(fontWeight: FontWeight.w800);
     final double windowWidth = MediaQuery.sizeOf(context).width;
     final bool useWideHeader = windowWidth >= 900;
     final double availableWidth = useWideHeader
         ? (windowWidth - 500).clamp(320, 760).toDouble()
         : windowWidth - 36;
+    final TextPainter namePainter = TextPainter(
+      text: TextSpan(text: name, style: nameStyle),
+      maxLines: 1,
+      textDirection: Directionality.of(context),
+      textScaler: textScaler,
+    )..layout(maxWidth: availableWidth);
     final TextPainter signPainter = TextPainter(
       text: TextSpan(text: sign, style: style),
       textDirection: Directionality.of(context),
-      textScaler: MediaQuery.textScalerOf(context),
+      textScaler: textScaler,
     )..layout(maxWidth: availableWidth);
     final TextPainter certificationPainter = TextPainter(
       text: TextSpan(text: '认证：$officialDescription', style: style),
@@ -1089,7 +1126,7 @@ class _UserProfilePageState extends State<UserProfilePage>
       textScaler: MediaQuery.textScalerOf(context),
     )..layout(maxWidth: availableWidth - 22);
 
-    double descriptionHeight = 30;
+    double descriptionHeight = namePainter.height + 6;
     if (officialDescription.isNotEmpty) {
       descriptionHeight +=
           5 + certificationPainter.height.clamp(20, double.infinity);
@@ -1103,7 +1140,7 @@ class _UserProfilePageState extends State<UserProfilePage>
           4 + (_profileSignExpanded ? signPainter.height : collapsedSignHeight);
       if (signPainter.height > signPainter.preferredLineHeight * 2 ||
           _profileSignExpanded) {
-        descriptionHeight += 30;
+        descriptionHeight += 34 * (textScaler.scale(14) / 14);
       }
     }
     if (_profileError != null) {
@@ -1114,9 +1151,12 @@ class _UserProfilePageState extends State<UserProfilePage>
       final double contentHeight = descriptionHeight.clamp(96, double.infinity);
       return kToolbarHeight + kTextTabBarHeight + contentHeight + 34;
     }
-    // 手机先放头像统计行再放文字区，并保留字体取整余量避免不同渲染器产生单像素溢出
-    // （titleLarge 统计数字比旧 20px 高约 4dp）。
-    return 248 + descriptionHeight;
+    // 手机先放头像统计行再放文字区；大字号下关注按钮与统计数字变高，按 textScaler 预留行高。
+    final double textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
+    final double topRowHeight = textScale > 1
+        ? (86 + 48 * textScale).clamp(134, double.infinity)
+        : 134;
+    return topRowHeight + 114 + descriptionHeight;
   }
 
   /// 创建横向投稿列表项，左侧使用 16:9 封面，右侧显示标题、日期和公开统计。
@@ -1138,6 +1178,37 @@ class _UserProfilePageState extends State<UserProfilePage>
         final Color onSurfaceVariant = Theme.of(
           context,
         ).colorScheme.onSurfaceVariant;
+        final TextScaler textScaler = MediaQuery.textScalerOf(context);
+        final TextPainter titlePainter =
+            TextPainter(
+              text: TextSpan(
+                text: item.title,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w600,
+                  height: 1.25,
+                ),
+              ),
+              maxLines: 2,
+              textDirection: Directionality.of(context),
+              textScaler: textScaler,
+            )..layout(
+              maxWidth:
+                  (constraints.maxWidth -
+                          thumbnailWidth -
+                          context.tokens.spacing.s12)
+                      .clamp(80.0, 400.0),
+            );
+        final double dateLineHeight =
+            Theme.of(context).textTheme.bodySmall?.fontSize ?? 12;
+        final double textColumnMinHeight =
+            titlePainter.height +
+            dateLineHeight * textScaler.scale(1) * 1.4 +
+            3 +
+            36 +
+            context.tokens.spacing.s8;
+        final double cardHeight = thumbnailHeight > textColumnMinHeight
+            ? thumbnailHeight
+            : textColumnMinHeight;
         return Material(
           color: context.tokens.colors.transparent,
           borderRadius: context.tokens.radii.chip,
@@ -1147,7 +1218,7 @@ class _UserProfilePageState extends State<UserProfilePage>
             // 投稿行点击函数查询完整详情后进入播放器。
             onTap: opening ? null : () => unawaited(_openVideo(item)),
             child: SizedBox(
-              height: thumbnailHeight,
+              height: cardHeight,
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[

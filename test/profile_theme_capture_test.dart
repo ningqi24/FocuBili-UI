@@ -144,12 +144,28 @@ Future<void> _pumpFrames(
   }
 }
 
+Future<void> _loadReviewFonts(WidgetTester tester) async {
+  await loadBetaReviewFonts(tester);
+  await tester.runAsync(() async {
+    final File file = File(
+      '/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc',
+    );
+    if (await file.exists()) {
+      final bytes = await file.readAsBytes();
+      await (FontLoader(
+        'AppSans',
+      )..addFont(Future<ByteData>.value(ByteData.sublistView(bytes)))).load();
+    }
+  });
+}
+
 Future<void> _settleWithImages(WidgetTester tester) async {
   if (!_captureEnabled) return;
   await _pumpFrames(tester);
   await tester.runAsync(
     () => Future<void>.delayed(const Duration(milliseconds: 200)),
   );
+  await tester.pump(const Duration(milliseconds: 100));
   bool imagesReady() {
     final Iterable<RawImage> images = tester.widgetList<RawImage>(
       find.byType(RawImage),
@@ -162,9 +178,9 @@ Future<void> _settleWithImages(WidgetTester tester) async {
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 50)),
     );
-    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
   }
-  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 100));
 }
 
 Future<void> _capture(
@@ -671,7 +687,7 @@ void main() {
     WidgetTester tester,
   ) async {
     if (!_captureEnabled) return;
-    await loadBetaReviewFonts(tester);
+    await _loadReviewFonts(tester);
     final Map<String, List<int>> images = (await tester.runAsync(() async {
       return <String, List<int>>{
         '/avatar.png': await _renderCover(160, 160, 3),
@@ -709,7 +725,7 @@ void main() {
 
   testWidgets('玻璃确认弹窗 60% 最大高度、滚动与背景模糊明暗截图', (WidgetTester tester) async {
     if (!_captureEnabled) return;
-    await loadBetaReviewFonts(tester);
+    await _loadReviewFonts(tester);
     _setViewport(tester, const Size(390, 844));
     final String longText = List<String>.generate(
       18,
@@ -835,7 +851,7 @@ void main() {
 
   testWidgets('用户主页资料头、titleLarge 统计与大字号溢出检查', (WidgetTester tester) async {
     if (!_captureEnabled) return;
-    await loadBetaReviewFonts(tester);
+    await _loadReviewFonts(tester);
     final Map<String, List<int>> images = (await tester.runAsync(() async {
       return <String, List<int>>{
         for (var i = 0; i < 5; i++)
@@ -913,9 +929,10 @@ void main() {
     // 320px 宽 + 180% 字号：资料头与统计行不得溢出。
     SharedPreferences.setMockInitialValues(<String, Object>{});
     _setViewport(tester, const Size(320, 850));
+    final GlobalKey narrowKey = GlobalKey();
     await tester.pumpWidget(
       _reviewHost(
-        key: GlobalKey(),
+        key: narrowKey,
         themeMode: ThemeMode.light,
         textScale: 1.8,
         home: UserProfilePage(
@@ -929,12 +946,13 @@ void main() {
     await _pumpFrames(tester);
     expect(find.byKey(const Key('creator-profile-header')), findsOneWidget);
     expect(tester.takeException(), isNull);
+    await _capture(tester, narrowKey, 'user-profile-large-text-320');
     await tester.pumpWidget(const SizedBox());
   });
 
   testWidgets('收藏视频列表封面角标与占位图标明暗截图', (WidgetTester tester) async {
     if (!_captureEnabled) return;
-    await loadBetaReviewFonts(tester);
+    await _loadReviewFonts(tester);
     final Map<String, List<int>> images = (await tester.runAsync(() async {
       return <String, List<int>>{
         for (var i = 0; i < 5; i++)
@@ -983,7 +1001,7 @@ void main() {
 
   testWidgets('登录二维码页白底、黑前景与占位状态明暗截图', (WidgetTester tester) async {
     if (!_captureEnabled) return;
-    await loadBetaReviewFonts(tester);
+    await _loadReviewFonts(tester);
     final HttpOverrides? previous = HttpOverrides.current;
     HttpOverrides.global = _FixtureHttpOverrides(const <String, List<int>>{});
     addTearDown(() => HttpOverrides.global = previous);
@@ -1032,7 +1050,7 @@ void main() {
 
   testWidgets('WebView 官方登录页配置白色底（测试替身渲染）明暗截图', (WidgetTester tester) async {
     if (!_captureEnabled) return;
-    await loadBetaReviewFonts(tester);
+    await _loadReviewFonts(tester);
     final WebViewPlatform? originalPlatform = WebViewPlatform.instance;
     late _CaptureWebViewPlatform platform;
     const channel = MethodChannel('com.focubili.app/device_status');

@@ -408,17 +408,24 @@ class _OfficialWebLoginPageState extends State<OfficialWebLoginPage>
               ),
             ),
           Expanded(
-            child: controller != null && _webViewVisible && !_initializing
-                ? _buildWebView(controller)
-                : Center(
-                    child: Text(
-                      _completed
-                          ? '登录成功'
-                          : _initializing
-                          ? '正在准备登录网页…'
-                          : '登录网页暂时不可用',
+            // 官方网页默认白色底：WebView 挂载/切换合成模式期间也铺白底，避免暗色主题下闪黑。
+            child: ColoredBox(
+              color: AppMediaPalette.webViewBackground,
+              child: controller != null && _webViewVisible && !_initializing
+                  ? _buildWebView(controller)
+                  : Center(
+                      child: Text(
+                        _completed
+                            ? '登录成功'
+                            : _initializing
+                            ? '正在准备登录网页…'
+                            : '登录网页暂时不可用',
+                        style: const TextStyle(
+                          color: AppMediaPalette.qrForeground,
+                        ),
+                      ),
                     ),
-                  ),
+            ),
           ),
           if (!_completed)
             SafeArea(
