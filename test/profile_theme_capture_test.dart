@@ -238,138 +238,15 @@ Future<Uint8List> _renderCover(int width, int height, int seed) async {
   return bytes!.buffer.asUint8List();
 }
 
-/// 假 HTTP：同时服务图片解码、二维码生成与扫码轮询接口。
-class _FixtureHttpOverrides extends HttpOverrides {
-  _FixtureHttpOverrides(this.images);
-  final Map<String, List<int>> images;
-
-  @override
-  HttpClient createHttpClient(SecurityContext? context) =>
-      _FixtureClient(images);
-}
-
-class _FixtureClient implements HttpClient {
-  _FixtureClient(this.images);
-  final Map<String, List<int>> images;
-
-  @override
-  Future<HttpClientRequest> getUrl(Uri url) async {
-    debugPrint(
-      'fixture HTTP getUrl: $url (has bytes: ${images.containsKey(url.path)})',
-    );
-    if (url.path == '/x/passport-login/web/qrcode/generate') {
-      return _FixtureRequest(
-        url,
-        200,
-        '{"code":0,"data":{"url":"https://passport.bilibili.com/login/scan?fixture=1","qrcode_key":"fixture-qr-key-0123456789"}}',
-      );
-    }
-    if (url.path == '/x/passport-login/web/qrcode/poll') {
-      return _FixtureRequest(
-        url,
-        200,
-        '{"code":0,"data":{"code":86101,"message":"未扫码"}}',
-      );
-    }
-    final List<int>? bytes = images[url.path];
-    if (bytes != null) {
-      return _FixtureRequest(url, 200, null, bytes: bytes);
-    }
-    return _FixtureRequest(url, 404, '{"code":-404}');
-  }
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => null;
-}
-
-class _FixtureHeaders implements HttpHeaders {
-  @override
-  String? value(String name) => null;
-
-  @override
-  List<String>? operator [](String name) => null;
-
-  @override
-  void set(String name, Object value, {bool preserveHeaderCase = false}) {}
-
-  @override
-  void add(String name, Object value, {bool preserveHeaderCase = false}) {}
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => null;
-}
-
-class _FixtureRequest implements HttpClientRequest {
-  _FixtureRequest(this._uri, this._status, this._body, {this.bytes});
-  final Uri _uri;
-  final int _status;
-  final String? _body;
-  final List<int>? bytes;
-
-  @override
-  final HttpHeaders headers = _FixtureHeaders();
-
-  @override
-  bool followRedirects = true;
-
-  @override
-  Uri get uri => _uri;
-
-  @override
-  Future<HttpClientResponse> close() async =>
-      _FixtureResponse(_status, _body, bytes: bytes);
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => null;
-}
-
-class _FixtureResponse extends Stream<List<int>> implements HttpClientResponse {
-  _FixtureResponse(this.statusCode, String? body, {List<int>? bytes})
-    : _bytes = bytes ?? utf8.encode(body ?? '');
-  final List<int> _bytes;
-
-  @override
-  final int statusCode;
-
-  @override
-  int get contentLength => _bytes.length;
-
-  @override
-  List<Cookie> get cookies => const <Cookie>[];
-
-  @override
-  HttpHeaders get headers => _FixtureHeaders();
-
-  @override
-  HttpClientResponseCompressionState get compressionState =>
-      HttpClientResponseCompressionState.notCompressed;
-
-  @override
-  StreamSubscription<List<int>> listen(
-    void Function(List<int>)? onData, {
-    Function? onError,
-    void Function()? onDone,
-    bool? cancelOnError,
-  }) => Stream<List<int>>.value(_bytes).listen(
-    onData,
-    onError: onError,
-    onDone: onDone,
-    cancelOnError: cancelOnError,
-  );
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => null;
-}
-
 /// 已登录账号服务替身，不读取 Cookie 或网络。
 class _AccountFixture extends BilibiliAuthService {
   @override
   Future<BilibiliSessionState> loadCurrentSession() async =>
-      const BilibiliSessionState.active(
+      BilibiliSessionState.active(
         BilibiliAccount(
           mid: 202488,
           name: '光影学习日记',
-          avatarUrl: 'https://fixture.invalid/avatar.png',
+          avatarUrl: '${_fixtureBase ?? 'https://fixture.invalid'}/avatar.png',
         ),
       );
 
@@ -402,10 +279,10 @@ class _FakePublicContentService implements BilibiliPublicContentService {
 
   @override
   Future<CreatorProfile> loadProfile(int mid) async {
-    return const CreatorProfile(
+    return CreatorProfile(
       mid: 7788,
       name: '界面研习社',
-      avatarUrl: 'https://fixture.invalid/avatar.png',
+      avatarUrl: '${_fixtureBase ?? 'https://fixture.invalid'}/avatar.png',
       sign: '专注 Flutter 设计令牌与交互细节，记录每周重构实践。',
       officialDescription: 'bilibili 认证：知识领域优质UP主',
       followingCount: 128,
@@ -426,7 +303,7 @@ class _FakePublicContentService implements BilibiliPublicContentService {
         CreatorVideo(
           bvid: _firstBvid,
           title: '从硬编码颜色到语义令牌：一次完整迁移记录',
-          coverUrl: 'https://fixture.invalid/cover-0.png',
+          coverUrl: '${_fixtureBase ?? 'https://fixture.invalid'}/cover-0.png',
           duration: Duration(minutes: 18, seconds: 42),
           partCount: 12,
           publishedAt: DateTime(2026, 7, 15),
@@ -435,7 +312,7 @@ class _FakePublicContentService implements BilibiliPublicContentService {
         CreatorVideo(
           bvid: 'BV1Q541167Qg',
           title: '玻璃材质与圆角阴影的克制用法',
-          coverUrl: 'https://fixture.invalid/cover-1.png',
+          coverUrl: '${_fixtureBase ?? 'https://fixture.invalid'}/cover-1.png',
           duration: Duration(minutes: 9, seconds: 5),
           partCount: 3,
           publishedAt: DateTime(2026, 7, 10),
@@ -444,7 +321,7 @@ class _FakePublicContentService implements BilibiliPublicContentService {
         CreatorVideo(
           bvid: 'BV1xx411c7mD',
           title: '播放器控制栏信息层级拆解',
-          coverUrl: 'https://fixture.invalid/cover-2.png',
+          coverUrl: '${_fixtureBase ?? 'https://fixture.invalid'}/cover-2.png',
           duration: Duration(minutes: 24, seconds: 11),
           partCount: 1,
           publishedAt: DateTime(2026, 7, 3),
@@ -453,7 +330,7 @@ class _FakePublicContentService implements BilibiliPublicContentService {
         CreatorVideo(
           bvid: 'BV1abcdef12',
           title: '内容型调色板为什么不该跟随明暗主题切换',
-          coverUrl: 'https://fixture.invalid/cover-3.png',
+          coverUrl: '${_fixtureBase ?? 'https://fixture.invalid'}/cover-3.png',
           duration: Duration(minutes: 15, seconds: 36),
           partCount: 1,
           publishedAt: DateTime(2026, 6, 28),
@@ -508,11 +385,11 @@ class _FakeFavoriteAccountService extends BilibiliAccountDataService {
     int page = 1,
   }) async {
     return AccountDataPage<FavoriteVideo>.success(
-      items: const <FavoriteVideo>[
+      items: <FavoriteVideo>[
         FavoriteVideo(
           bvid: 'BV1GJ411x7h7',
           title: '线性代数的几何直觉：矩阵乘法到底在做什么',
-          coverUrl: 'https://fixture.invalid/cover-0.png',
+          coverUrl: '${_fixtureBase ?? 'https://fixture.invalid'}/cover-0.png',
           ownerName: '数学研习室',
           duration: Duration(minutes: 23, seconds: 18),
           partCount: 6,
@@ -524,7 +401,7 @@ class _FakeFavoriteAccountService extends BilibiliAccountDataService {
         FavoriteVideo(
           bvid: 'BV1Q541167Qg',
           title: '从零实现番茄钟：布局、状态与通知',
-          coverUrl: 'https://fixture.invalid/cover-1.png',
+          coverUrl: '${_fixtureBase ?? 'https://fixture.invalid'}/cover-1.png',
           ownerName: '一起慢慢学',
           duration: Duration(minutes: 41, seconds: 7),
           partCount: 1,
@@ -548,7 +425,7 @@ class _FakeFavoriteAccountService extends BilibiliAccountDataService {
         FavoriteVideo(
           bvid: 'BV1abcdef12',
           title: '已失效视频保留收藏记录',
-          coverUrl: 'https://fixture.invalid/cover-4.png',
+          coverUrl: '${_fixtureBase ?? 'https://fixture.invalid'}/cover-4.png',
           ownerName: '已注销用户',
           duration: Duration(minutes: 12, seconds: 3),
           partCount: 1,
@@ -653,6 +530,42 @@ class _CaptureWebViewWidget extends PlatformWebViewWidget {
   );
 }
 
+HttpServer? _fixtureHttpServer;
+String? _fixtureBase;
+
+Future<String> _startFixtureServer(Map<String, List<int>> files) async {
+  await _fixtureHttpServer?.close(force: true);
+  final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+  _fixtureHttpServer = server;
+  _fixtureBase = 'http://127.0.0.1:${server.port}';
+  server.listen((HttpRequest req) async {
+    req.response.headers.contentType = ContentType('application', 'json');
+    req.response.headers.set('cache-control', 'max-age=3600');
+    final path = req.uri.path;
+    if (files.containsKey(path)) {
+      req.response.headers.contentType = ContentType('image', 'png');
+      req.response.add(files[path]!);
+    } else if (path == '/x/passport-login/web/qrcode/generate') {
+      req.response.write(
+        '{"code":0,"data":{"url":"https://passport.bilibili.com/login/scan?fixture=1","qrcode_key":"fixture-qr-key-0123456789"}}',
+      );
+    } else if (path == '/x/passport-login/web/qrcode/poll') {
+      req.response.write('{"code":0,"data":{"code":86101,"message":"未扫码"}}');
+    } else {
+      req.response.statusCode = 404;
+      req.response.write('{"code":-404}');
+    }
+    await req.response.close();
+  });
+  return _fixtureBase!;
+}
+
+Future<void> _stopFixtureServer() async {
+  await _fixtureHttpServer?.close(force: true);
+  _fixtureHttpServer = null;
+  _fixtureBase = null;
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -711,14 +624,12 @@ void main() {
   ) async {
     if (!_captureEnabled) return;
     await _loadReviewFonts(tester);
-    final Map<String, List<int>> images = (await tester.runAsync(() async {
-      return <String, List<int>>{
+    await tester.runAsync(() async {
+      await _startFixtureServer(<String, List<int>>{
         '/avatar.png': await _renderCover(160, 160, 3),
-      };
-    }))!;
-    final HttpOverrides? previous = HttpOverrides.current;
-    HttpOverrides.global = _FixtureHttpOverrides(images);
-    addTearDown(() => HttpOverrides.global = previous);
+      });
+    });
+    addTearDown(() => tester.runAsync(_stopFixtureServer));
     _setViewport(tester, const Size(390, 844));
 
     for (final mode in <ThemeMode>[ThemeMode.light, ThemeMode.dark]) {
@@ -875,16 +786,14 @@ void main() {
   testWidgets('用户主页资料头、titleLarge 统计与大字号溢出检查', (WidgetTester tester) async {
     if (!_captureEnabled) return;
     await _loadReviewFonts(tester);
-    final Map<String, List<int>> images = (await tester.runAsync(() async {
-      return <String, List<int>>{
+    await tester.runAsync(() async {
+      await _startFixtureServer(<String, List<int>>{
         for (var i = 0; i < 5; i++)
           '/cover-$i.png': await _renderCover(480, 270, i),
         '/avatar.png': await _renderCover(160, 160, 4),
-      };
-    }))!;
-    final HttpOverrides? previous = HttpOverrides.current;
-    HttpOverrides.global = _FixtureHttpOverrides(images);
-    addTearDown(() => HttpOverrides.global = previous);
+      });
+    });
+    addTearDown(() => tester.runAsync(_stopFixtureServer));
 
     for (final mode in <ThemeMode>[ThemeMode.light, ThemeMode.dark]) {
       SharedPreferences.setMockInitialValues(<String, Object>{});
@@ -976,15 +885,13 @@ void main() {
   testWidgets('收藏视频列表封面角标与占位图标明暗截图', (WidgetTester tester) async {
     if (!_captureEnabled) return;
     await _loadReviewFonts(tester);
-    final Map<String, List<int>> images = (await tester.runAsync(() async {
-      return <String, List<int>>{
+    await tester.runAsync(() async {
+      await _startFixtureServer(<String, List<int>>{
         for (var i = 0; i < 5; i++)
-          '/cover-${i + 1}.png': await _renderCover(320, 200, i + 1),
-      };
-    }))!;
-    final HttpOverrides? previous = HttpOverrides.current;
-    HttpOverrides.global = _FixtureHttpOverrides(images);
-    addTearDown(() => HttpOverrides.global = previous);
+          '/cover-$i.png': await _renderCover(320, 200, i + 1),
+      });
+    });
+    addTearDown(() => tester.runAsync(_stopFixtureServer));
     _setViewport(tester, const Size(390, 844));
 
     for (final mode in <ThemeMode>[ThemeMode.light, ThemeMode.dark]) {
@@ -1025,9 +932,10 @@ void main() {
   testWidgets('登录二维码页白底、黑前景与占位状态明暗截图', (WidgetTester tester) async {
     if (!_captureEnabled) return;
     await _loadReviewFonts(tester);
-    final HttpOverrides? previous = HttpOverrides.current;
-    HttpOverrides.global = _FixtureHttpOverrides(const <String, List<int>>{});
-    addTearDown(() => HttpOverrides.global = previous);
+    await tester.runAsync(
+      () => _startFixtureServer(const <String, List<int>>{}),
+    );
+    addTearDown(() => tester.runAsync(_stopFixtureServer));
     _setViewport(tester, const Size(390, 844));
 
     for (final mode in <ThemeMode>[ThemeMode.light, ThemeMode.dark]) {
@@ -1077,7 +985,7 @@ void main() {
     final WebViewPlatform? originalPlatform = WebViewPlatform.instance;
     late _CaptureWebViewPlatform platform;
     const channel = MethodChannel('com.focubili.app/device_status');
-    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
     platform = _CaptureWebViewPlatform();
     WebViewPlatform.instance = platform;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
