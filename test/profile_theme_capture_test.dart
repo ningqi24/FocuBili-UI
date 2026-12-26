@@ -189,21 +189,6 @@ Future<void> _settleWithImages(WidgetTester tester) async {
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 50)),
     );
-    if (i == 5) {
-      try {
-        final r = await tester.runAsync(
-          () => ImageResourceCache.instance.load(
-            'https://fixture.invalid/cover-0.png',
-          ),
-        );
-        debugPrint(
-          '[cover-probe] loaded bytes=' +
-              (r?.bytes.length.toString() ?? 'null'),
-        );
-      } catch (e) {
-        debugPrint('cover-probe load error: $e');
-      }
-    }
   }
   await tester.pump(const Duration(milliseconds: 100));
 }
@@ -668,9 +653,19 @@ class _CaptureWebViewWidget extends PlatformWebViewWidget {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  const pathChannel = MethodChannel('plugins.flutter.io/path_provider');
+  final messenger =
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
   setUp(() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     FlutterSecureStorage.setMockInitialValues(<String, String>{});
+    final String cacheRoot = Directory.systemTemp
+        .createTempSync('focubili_cap_')
+        .path;
+    messenger.setMockMethodCallHandler(pathChannel, (call) async => cacheRoot);
+  });
+  tearDown(() {
+    messenger.setMockMethodCallHandler(pathChannel, null);
   });
 
   group('AppMediaPalette 对比度与常量（常驻断言）', () {
@@ -1107,6 +1102,19 @@ void main() {
       );
       await _pumpFrames(tester);
       expect(platform.controllers, isNotEmpty);
+      expect(find.text('登录网页暂时不可用'), findsNothing);
+      expect(find.text('正在准备登录网页…'), findsNothing);
+      final Element wvElement = tester.element(
+        find.byKey(const Key('login-webview')),
+      );
+      final List<String> ancestors = <String>[];
+      wvElement.visitAncestorElements((Element el) {
+        ancestors.add(
+          '${el.widget.runtimeType}:${(el.renderObject?.paintBounds).toString()}',
+        );
+        return ancestors.length < 10;
+      });
+      debugPrint('wv ancestors: ${ancestors.join(' <- ')}');
       expect(platform.controllers.last.backgroundColors, <Color>[
         AppMediaPalette.webViewBackground,
       ]);
