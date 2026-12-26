@@ -137,24 +137,6 @@ jobs:
       - name: Check Beta publication tools without network or signing
         run: python3 -m unittest discover -s tool -p test_beta_release.py -v
 
-      - name: Install CJK font for profile theme captures
-        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/dev')
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y fonts-noto-cjk
-
-      - name: Render profile theme review captures
-        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/dev')
-        run: flutter test --no-pub --dart-define=BETA3_CAPTURE_DIR=captures/profile-theme test/profile_theme_capture_test.dart
-
-      - name: Upload profile theme review captures
-        if: always() && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/dev'))
-        uses: actions/upload-artifact@v4
-        with:
-          name: profile-theme-captures
-          path: captures/profile-theme
-          retention-days: 14
-          if-no-files-found: warn
 
   android:
     name: Android debug
