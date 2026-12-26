@@ -177,4 +177,4 @@ profile 批次处理：`favorite_folder_card.dart` 保留 `Card` + `shape: Round
 ## 技术债 / 已知问题
 
 - **Apple builds CI（不阻塞 Phase 3b，Phase 5 收口前必须处理）**：`Apple builds` 工作流在基线 `60e917e` 已失败（macOS/quality 成功、iOS 失败或取消），在 profile 批提交 `96918ab` 上仍失败，属于 Phase 3b 之前已存在的基线问题。在 Phase 5 收口前需定位并修复 Apple 构建，不能把该红灯带入 Phase 5 验收。
-- **设备走查替代（CI 渲染走查）**：profile 批的视觉走查通过 GitHub Actions 的 Flutter widget test 真实引擎渲染明/暗 PNG（`test/profile_theme_capture_test.dart`，artifact `profile-theme-captures`）并人工逐张检查，辅以玻璃滚动比例、媒体角标对比度与布局溢出断言。它不等同于 Android 真机截图走查；手动 APK 安装走查仍可作为补充。
+- **设备走查替代（CI 渲染走查）**：profile 批的视觉走查通过 GitHub Actions 的 Flutter widget test 真实引擎渲染明/暗 PNG（`test/profile_theme_capture_test.dart`，工作流 `Theme Captures`（手动触发），artifact `profile-theme-captures`）并人工逐张检查，辅以玻璃滚动比例、媒体角标对比度与布局溢出断言。它不等同于 Android 真机截图走查；手动 APK 安装走查仍可作为补充。

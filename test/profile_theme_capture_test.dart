@@ -121,9 +121,20 @@ Widget _reviewHost({
   );
 }
 
+/// 有界推进帧：不使用无界 pumpAndSettle，避免循环指示器触发默认 10 分钟超时。
+Future<void> _pumpFrames(
+  WidgetTester tester, [
+  int count = 25,
+  Duration step = const Duration(milliseconds: 40),
+]) async {
+  for (var i = 0; i < count; i++) {
+    await tester.pump(step);
+  }
+}
+
 Future<void> _settleWithImages(WidgetTester tester) async {
-  await tester.pumpAndSettle();
   if (!_captureEnabled) return;
+  await _pumpFrames(tester);
   await tester.runAsync(
     () => Future<void>.delayed(const Duration(milliseconds: 200)),
   );
@@ -647,6 +658,7 @@ void main() {
   testWidgets('个人中心 ProfilePage 明暗主题与 raised 账号摘要卡', (
     WidgetTester tester,
   ) async {
+    if (!_captureEnabled) return;
     await loadBetaReviewFonts(tester);
     final Map<String, List<int>> images = <String, List<int>>{
       '/avatar.png': await _renderCover(160, 160, 3),
@@ -682,6 +694,7 @@ void main() {
   });
 
   testWidgets('玻璃确认弹窗 60% 最大高度、滚动与背景模糊明暗截图', (WidgetTester tester) async {
+    if (!_captureEnabled) return;
     await loadBetaReviewFonts(tester);
     _setViewport(tester, const Size(390, 844));
     final String longText = List<String>.generate(
@@ -781,9 +794,9 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
+      await _pumpFrames(tester);
       await tester.tap(find.byKey(const Key('open-glass-dialog')));
-      await tester.pumpAndSettle();
+      await _pumpFrames(tester);
 
       expect(find.byType(AppGlassAlertDialog), findsOneWidget);
       expect(find.byType(BackdropFilter), findsWidgets);
@@ -807,6 +820,7 @@ void main() {
   });
 
   testWidgets('用户主页资料头、titleLarge 统计与大字号溢出检查', (WidgetTester tester) async {
+    if (!_captureEnabled) return;
     await loadBetaReviewFonts(tester);
     final Map<String, List<int>> images = <String, List<int>>{
       for (var i = 0; i < 5; i++)
@@ -868,7 +882,7 @@ void main() {
         find.byKey(const Key('creator-video-list')),
         const Offset(0, -150),
       );
-      await tester.pumpAndSettle();
+      await _pumpFrames(tester);
       expect(tester.takeException(), isNull);
       await _capture(
         tester,
@@ -896,13 +910,14 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await _pumpFrames(tester);
     expect(find.byKey(const Key('creator-profile-header')), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });
 
   testWidgets('收藏视频列表封面角标与占位图标明暗截图', (WidgetTester tester) async {
+    if (!_captureEnabled) return;
     await loadBetaReviewFonts(tester);
     final Map<String, List<int>> images = <String, List<int>>{
       for (var i = 0; i < 5; i++)
@@ -949,6 +964,7 @@ void main() {
   });
 
   testWidgets('登录二维码页白底、黑前景与占位状态明暗截图', (WidgetTester tester) async {
+    if (!_captureEnabled) return;
     await loadBetaReviewFonts(tester);
     final HttpOverrides? previous = HttpOverrides.current;
     HttpOverrides.global = _FixtureHttpOverrides(const <String, List<int>>{});
@@ -966,7 +982,7 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
+      await _pumpFrames(tester);
       await tester.tap(find.text('打开 B 站扫码登录'));
       await tester.pump();
       for (var i = 0; i < 30; i++) {
@@ -981,7 +997,7 @@ void main() {
           break;
         }
       }
-      await tester.pumpAndSettle();
+      await _pumpFrames(tester);
       expect(find.text('使用手机 B 站 App 扫码'), findsOneWidget);
       expect(find.byKey(const Key('bilibili-login-qr-code')), findsOneWidget);
       expect(tester.takeException(), isNull);
@@ -997,6 +1013,7 @@ void main() {
   });
 
   testWidgets('WebView 官方登录页配置白色底（测试替身渲染）明暗截图', (WidgetTester tester) async {
+    if (!_captureEnabled) return;
     await loadBetaReviewFonts(tester);
     final WebViewPlatform? originalPlatform = WebViewPlatform.instance;
     late _CaptureWebViewPlatform platform;
@@ -1025,7 +1042,7 @@ void main() {
           home: const OfficialWebLoginPage(),
         ),
       );
-      await tester.pumpAndSettle();
+      await _pumpFrames(tester);
       expect(platform.controllers, isNotEmpty);
       expect(platform.controllers.last.backgroundColors, <Color>[
         AppMediaPalette.webViewBackground,

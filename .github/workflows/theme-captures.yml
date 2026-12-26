@@ -1,0 +1,50 @@
+name: Theme Captures
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: focubili-theme-captures-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: '3.44.6'
+
+jobs:
+  captures:
+    name: Profile theme renders
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Install CJK font for profile theme captures
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-noto-cjk
+
+      - name: Render profile theme review captures
+        run: flutter test --no-pub --dart-define=BETA3_CAPTURE_DIR=captures/profile-theme test/profile_theme_capture_test.dart
+
+      - name: Upload profile theme review captures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: profile-theme-captures
+          path: captures/profile-theme
+          retention-days: 14
+          if-no-files-found: warn
