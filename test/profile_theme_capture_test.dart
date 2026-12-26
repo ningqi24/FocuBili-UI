@@ -254,6 +254,9 @@ class _FixtureClient implements HttpClient {
 
   @override
   Future<HttpClientRequest> getUrl(Uri url) async {
+    debugPrint(
+      'fixture HTTP getUrl: $url (has bytes: ${images.containsKey(url.path)})',
+    );
     if (url.path == '/x/passport-login/web/qrcode/generate') {
       return _FixtureRequest(
         url,
@@ -1074,6 +1077,7 @@ void main() {
     final WebViewPlatform? originalPlatform = WebViewPlatform.instance;
     late _CaptureWebViewPlatform platform;
     const channel = MethodChannel('com.focubili.app/device_status');
+    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
     platform = _CaptureWebViewPlatform();
     WebViewPlatform.instance = platform;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
