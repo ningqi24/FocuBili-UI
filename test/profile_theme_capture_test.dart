@@ -238,6 +238,90 @@ Future<Uint8List> _renderCover(int width, int height, int seed) async {
   return bytes!.buffer.asUint8List();
 }
 
+class _QrHttpOverrides extends HttpOverrides {
+  @override
+  HttpClient createHttpClient(SecurityContext? context) => _QrClient();
+}
+
+class _QrClient implements HttpClient {
+  @override
+  Future<HttpClientRequest> getUrl(Uri url) async {
+    if (url.path == '/x/passport-login/web/qrcode/generate') {
+      return _QrRequest(
+        200,
+        '{"code":0,"data":{"url":"https://passport.bilibili.com/login/scan?fixture=1","qrcode_key":"fixture-qr-key-0123456789"}}',
+      );
+    }
+    if (url.path == '/x/passport-login/web/qrcode/poll') {
+      return _QrRequest(
+        200,
+        '{"code":0,"data":{"code":86101,"message":"未扫码"}}',
+      );
+    }
+    return _QrRequest(404, '{"code":-404}');
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => null;
+}
+
+class _QrHeaders implements HttpHeaders {
+  @override
+  String? value(String name) => null;
+  @override
+  List<String>? operator [](String name) => null;
+  @override
+  void set(String name, Object value, {bool preserveHeaderCase = false}) {}
+  @override
+  void add(String name, Object value, {bool preserveHeaderCase = false}) {}
+  @override
+  dynamic noSuchMethod(Invocation invocation) => null;
+}
+
+class _QrRequest implements HttpClientRequest {
+  _QrRequest(this._status, this._body);
+  final int _status;
+  final String _body;
+  @override
+  final HttpHeaders headers = _QrHeaders();
+  @override
+  bool followRedirects = true;
+  @override
+  Future<HttpClientResponse> close() async => _QrResponse(_status, _body);
+  @override
+  dynamic noSuchMethod(Invocation invocation) => null;
+}
+
+class _QrResponse extends Stream<List<int>> implements HttpClientResponse {
+  _QrResponse(this.statusCode, this._body);
+  final String _body;
+  @override
+  final int statusCode;
+  @override
+  int get contentLength => utf8.encode(_body).length;
+  @override
+  List<Cookie> get cookies => const <Cookie>[];
+  @override
+  HttpHeaders get headers => _QrHeaders();
+  @override
+  HttpClientResponseCompressionState get compressionState =>
+      HttpClientResponseCompressionState.notCompressed;
+  @override
+  StreamSubscription<List<int>> listen(
+    void Function(List<int>)? onData, {
+    Function? onError,
+    void Function()? onDone,
+    bool? cancelOnError,
+  }) => Stream<List<int>>.value(utf8.encode(_body)).listen(
+    onData,
+    onError: onError,
+    onDone: onDone,
+    cancelOnError: cancelOnError,
+  );
+  @override
+  dynamic noSuchMethod(Invocation invocation) => null;
+}
+
 /// 已登录账号服务替身，不读取 Cookie 或网络。
 class _AccountFixture extends BilibiliAuthService {
   @override
@@ -530,10 +614,16 @@ class _CaptureWebViewWidget extends PlatformWebViewWidget {
   );
 }
 
+/// 恢复真实 HttpClient，使回环夹具服务器可被 ImageResourceCache 访问。
+class _RealNetwork extends HttpOverrides {}
+
 HttpServer? _fixtureHttpServer;
 String? _fixtureBase;
+HttpOverrides? _previousHttpOverrides;
 
 Future<String> _startFixtureServer(Map<String, List<int>> files) async {
+  _previousHttpOverrides ??= HttpOverrides.current;
+  HttpOverrides.global = _RealNetwork();
   await _fixtureHttpServer?.close(force: true);
   final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
   _fixtureHttpServer = server;
@@ -564,6 +654,8 @@ Future<void> _stopFixtureServer() async {
   await _fixtureHttpServer?.close(force: true);
   _fixtureHttpServer = null;
   _fixtureBase = null;
+  HttpOverrides.global = _previousHttpOverrides;
+  _previousHttpOverrides = null;
 }
 
 void main() {
@@ -932,10 +1024,9 @@ void main() {
   testWidgets('登录二维码页白底、黑前景与占位状态明暗截图', (WidgetTester tester) async {
     if (!_captureEnabled) return;
     await _loadReviewFonts(tester);
-    await tester.runAsync(
-      () => _startFixtureServer(const <String, List<int>>{}),
-    );
-    addTearDown(() => tester.runAsync(_stopFixtureServer));
+    final HttpOverrides? previous = HttpOverrides.current;
+    HttpOverrides.global = _QrHttpOverrides();
+    addTearDown(() => HttpOverrides.global = previous);
     _setViewport(tester, const Size(390, 844));
 
     for (final mode in <ThemeMode>[ThemeMode.light, ThemeMode.dark]) {
@@ -979,65 +1070,56 @@ void main() {
     }
   });
 
-  testWidgets('WebView 官方登录页配置白色底（测试替身渲染）明暗截图', (WidgetTester tester) async {
-    if (!_captureEnabled) return;
-    await _loadReviewFonts(tester);
-    final WebViewPlatform? originalPlatform = WebViewPlatform.instance;
-    late _CaptureWebViewPlatform platform;
-    const channel = MethodChannel('com.focubili.app/device_status');
-    debugDefaultTargetPlatformOverride = TargetPlatform.android;
-    platform = _CaptureWebViewPlatform();
-    WebViewPlatform.instance = platform;
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-          channel,
-          (_) async => <String, Object>{'providerAvailable': true},
-        );
-    addTearDown(() {
-      debugDefaultTargetPlatformOverride = null;
-      if (originalPlatform != null) {
-        WebViewPlatform.instance = originalPlatform;
-      }
+  testWidgets(
+    'WebView 官方登录页配置白色底（测试替身渲染）明暗截图',
+    (WidgetTester tester) async {
+      if (!_captureEnabled) return;
+      await _loadReviewFonts(tester);
+      final WebViewPlatform? originalPlatform = WebViewPlatform.instance;
+      late _CaptureWebViewPlatform platform;
+      const channel = MethodChannel('com.focubili.app/device_status');
+      platform = _CaptureWebViewPlatform();
+      WebViewPlatform.instance = platform;
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(channel, null);
-    });
-    _setViewport(tester, const Size(390, 844));
-
-    for (final mode in <ThemeMode>[ThemeMode.light, ThemeMode.dark]) {
-      final GlobalKey key = GlobalKey();
-      await tester.pumpWidget(
-        _reviewHost(
-          key: key,
-          themeMode: mode,
-          home: const OfficialWebLoginPage(),
-        ),
-      );
-      await _pumpFrames(tester);
-      expect(platform.controllers, isNotEmpty);
-      expect(find.text('登录网页暂时不可用'), findsNothing);
-      expect(find.text('正在准备登录网页…'), findsNothing);
-      final Element wvElement = tester.element(
-        find.byKey(const Key('login-webview')),
-      );
-      final List<String> ancestors = <String>[];
-      wvElement.visitAncestorElements((Element el) {
-        ancestors.add(
-          '${el.widget.runtimeType}:${(el.renderObject?.paintBounds).toString()}',
-        );
-        return ancestors.length < 10;
+          .setMockMethodCallHandler(
+            channel,
+            (_) async => <String, Object>{'providerAvailable': true},
+          );
+      addTearDown(() {
+        if (originalPlatform != null) {
+          WebViewPlatform.instance = originalPlatform;
+        }
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(channel, null);
       });
-      debugPrint('wv ancestors: ${ancestors.join(' <- ')}');
-      expect(platform.controllers.last.backgroundColors, <Color>[
-        AppMediaPalette.webViewBackground,
-      ]);
-      expect(find.byKey(const Key('login-webview')), findsOneWidget);
-      expect(tester.takeException(), isNull);
-      await _capture(
-        tester,
-        key,
-        mode == ThemeMode.light ? 'web-login-light' : 'web-login-dark',
-      );
-      await tester.pumpWidget(const SizedBox());
-    }
-  });
+      _setViewport(tester, const Size(390, 844));
+
+      for (final mode in <ThemeMode>[ThemeMode.light, ThemeMode.dark]) {
+        final GlobalKey key = GlobalKey();
+        await tester.pumpWidget(
+          _reviewHost(
+            key: key,
+            themeMode: mode,
+            home: const OfficialWebLoginPage(),
+          ),
+        );
+        await _pumpFrames(tester);
+        expect(platform.controllers, isNotEmpty);
+        expect(find.text('登录网页暂时不可用'), findsNothing);
+        expect(find.text('正在准备登录网页…'), findsNothing);
+        expect(platform.controllers.last.backgroundColors, <Color>[
+          AppMediaPalette.webViewBackground,
+        ]);
+        expect(find.byKey(const Key('login-webview')), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        await _capture(
+          tester,
+          key,
+          mode == ThemeMode.light ? 'web-login-light' : 'web-login-dark',
+        );
+        await tester.pumpWidget(const SizedBox());
+      }
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.android),
+  );
 }
