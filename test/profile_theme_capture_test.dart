@@ -99,24 +99,37 @@ Widget Function(BuildContext, Widget?) _reviewBuilder(double textScale) {
             fontFamilyFallback: const <String>['BetaReview'],
           ),
           textButtonTheme: TextButtonThemeData(
-            style: theme.textButtonTheme.style?.copyWith(
-              textStyle: WidgetStatePropertyAll<TextStyle>(
-                TextStyle(
-                  fontFamily: 'BetaReview',
-                  fontFamilyFallback: <String>['BetaReview'],
+            style: (theme.textButtonTheme.style ?? const ButtonStyle())
+                .copyWith(
+                  textStyle: const WidgetStatePropertyAll<TextStyle>(
+                    TextStyle(
+                      fontFamily: 'BetaReview',
+                      fontFamilyFallback: <String>['BetaReview'],
+                    ),
+                  ),
                 ),
-              ),
-            ),
+          ),
+          filledButtonTheme: FilledButtonThemeData(
+            style: (theme.filledButtonTheme.style ?? const ButtonStyle())
+                .copyWith(
+                  textStyle: const WidgetStatePropertyAll<TextStyle>(
+                    TextStyle(
+                      fontFamily: 'BetaReview',
+                      fontFamilyFallback: <String>['BetaReview'],
+                    ),
+                  ),
+                ),
           ),
           outlinedButtonTheme: OutlinedButtonThemeData(
-            style: theme.outlinedButtonTheme.style?.copyWith(
-              textStyle: WidgetStatePropertyAll<TextStyle>(
-                TextStyle(
-                  fontFamily: 'BetaReview',
-                  fontFamilyFallback: <String>['BetaReview'],
+            style: (theme.outlinedButtonTheme.style ?? const ButtonStyle())
+                .copyWith(
+                  textStyle: const WidgetStatePropertyAll<TextStyle>(
+                    TextStyle(
+                      fontFamily: 'BetaReview',
+                      fontFamilyFallback: <String>['BetaReview'],
+                    ),
+                  ),
                 ),
-              ),
-            ),
           ),
           appBarTheme: theme.appBarTheme.copyWith(
             titleTextStyle: theme.appBarTheme.titleTextStyle?.copyWith(
