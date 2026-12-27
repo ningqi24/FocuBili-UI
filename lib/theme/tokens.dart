@@ -103,6 +103,9 @@ abstract final class AppMotionRaw {
   /// 播放器合集/底部面板滑入（320ms）。
   static const Duration panel = Duration(milliseconds: 320);
 
+  /// 笔记面板等紧凑抽屉滑入（280ms）。
+  static const Duration panelQuick = Duration(milliseconds: 280);
+
   /// 播放器快进/快退反馈动画（650ms）。
   static const Duration feedbackAnim = Duration(milliseconds: 650);
 
@@ -503,6 +506,7 @@ class AppSemanticMotion {
   Duration get overlay => AppMotionRaw.overlay;
   Duration get controls => AppMotionRaw.controls;
   Duration get panel => AppMotionRaw.panel;
+  Duration get panelQuick => AppMotionRaw.panelQuick;
   Duration get feedbackAnim => AppMotionRaw.feedbackAnim;
   Duration get chapterFill => AppMotionRaw.chapterFill;
   Curve get linear => AppMotionRaw.linear;

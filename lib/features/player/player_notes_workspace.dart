@@ -4,7 +4,7 @@ part of 'player_page.dart';
 mixin _PlayerNotesWorkspace on State<PlayerPage> {
   /// 读取播放栏比例，让全屏笔记入口与其他操作保持同样大小。
   PlaybackPreferences get _playbackPreferences;
-  Duration get _notesPanelAnimationDuration => context.tokens.motion.controls;
+  Duration get _notesPanelAnimationDuration => context.tokens.motion.panelQuick;
   static const Duration _noteAutoSaveDelay = Duration(
     milliseconds: 800, // token-allow: 逻辑时长，笔记自动保存防抖
   );
