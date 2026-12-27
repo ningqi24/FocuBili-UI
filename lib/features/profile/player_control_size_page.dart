@@ -408,7 +408,7 @@ class _PlayerControlSizePageState extends State<PlayerControlSizePage> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Row(
+                    Row(
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
                         Text(

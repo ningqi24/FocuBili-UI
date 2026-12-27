@@ -29,7 +29,6 @@ import 'package:focubili/services/bilibili_interaction_service.dart';
 import 'package:focubili/services/bilibili_public_content_service.dart';
 import 'package:focubili/services/bilibili_service.dart';
 import 'package:focubili/services/dashboard_layout_service.dart';
-import 'package:focubili/services/image_resource_cache.dart';
 import 'package:focubili/services/watch_history_service.dart';
 import 'package:focubili/theme/theme.dart';
 

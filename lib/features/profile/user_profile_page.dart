@@ -1039,14 +1039,8 @@ class _UserProfilePageState extends State<UserProfilePage>
 
   /// 创建最多两行的 UP 简介；真实溢出时提供展开和收起，不再静默隐藏后半段。
   Widget _buildExpandableProfileSign(String sign) {
-    final TextScaler textScaler = MediaQuery.textScalerOf(context);
     final TextStyle style =
         Theme.of(context).textTheme.bodySmall ?? const TextStyle();
-    final TextStyle nameStyle =
-        Theme.of(
-          context,
-        ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800) ??
-        const TextStyle(fontWeight: FontWeight.w800);
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
         final TextPainter painter = TextPainter(
@@ -1099,14 +1093,8 @@ class _UserProfilePageState extends State<UserProfilePage>
         _profile?.officialDescription.isNotEmpty == true
         ? _profile!.officialDescription
         : widget.initialOfficialDescription;
-    final TextScaler textScaler = MediaQuery.textScalerOf(context);
     final TextStyle style =
         Theme.of(context).textTheme.bodySmall ?? const TextStyle();
-    final TextStyle nameStyle =
-        Theme.of(
-          context,
-        ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800) ??
-        const TextStyle(fontWeight: FontWeight.w800);
     final double windowWidth = MediaQuery.sizeOf(context).width;
     final bool useWideHeader = windowWidth >= 900;
     final double availableWidth = useWideHeader

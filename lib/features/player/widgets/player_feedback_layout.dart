@@ -429,7 +429,7 @@ class PlayerNoticeCard extends StatelessWidget {
             : Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Flexible(child: _buildText()),
+                  Flexible(child: _buildText(context)),
                   const SizedBox(width: 8),
                   TextButton(
                     onPressed: onAction,
