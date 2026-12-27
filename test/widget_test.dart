@@ -53,6 +53,7 @@ import 'package:focubili/models/player_overlay_data.dart';
 import 'package:focubili/platform/app_platform.dart';
 import 'package:focubili/platform/platform_services.dart';
 import 'support/app_test_harness.dart';
+import 'package:focubili/core/theme/app_theme.dart';
 
 /// 提供可手动推进的时间，让播放器专注测试不必真实等待一分钟。
 class _PlayerFocusTestClock {
@@ -1084,7 +1085,7 @@ void main() {
     await notes.saveNote(_flagNote('异分P', 10, cid: 137649200));
     await notes.saveNote(_flagNote('异BV', 20, bvid: 'BVother'));
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           interactionService: _FakePlayerInteractionService(),
           video: _createCollectionVideo(),
@@ -1124,7 +1125,7 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(920, 2000));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           interactionService: _FakePlayerInteractionService(),
           video: _createCollectionVideo(),
@@ -1179,7 +1180,7 @@ void main() {
     final notes = _DelayedFlagNotes();
     await notes.saveNote(_flagNote('第二P笔记', 80, cid: 137649200));
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           interactionService: _FakePlayerInteractionService(),
           video: _createCollectionVideo(),
@@ -1199,7 +1200,7 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     await const PlaybackPreferencesService().saveShowNoteTimeMarkers(false);
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           interactionService: _FakePlayerInteractionService(),
           video: _createCollectionVideo(),
@@ -1385,7 +1386,7 @@ void main() {
   /// 验证 Android 登录页展示官方手机号入口，并允许切换到 Cookie 表单。
   testWidgets('Android 登录页提供官方登录和Cookie入口', (WidgetTester tester) async {
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: LoginPage(
           platformServices: PlatformServices.forPlatform(AppPlatform.android),
         ),
@@ -1407,7 +1408,7 @@ void main() {
   /// 验证 Windows 登录页保留扫码和 Cookie，并把不稳定的密码入口明确标记为待开发。
   testWidgets('Windows 登录页提供扫码密码和Cookie入口', (WidgetTester tester) async {
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: LoginPage(
           platformServices: PlatformServices.forPlatform(AppPlatform.windows),
         ),
@@ -1441,7 +1442,7 @@ void main() {
   /// 验证尚未接入的平台展示安全说明，不误用 Android 登录入口。
   testWidgets('Linux 登录页提供扫码和安全 Cookie 入口', (WidgetTester tester) async {
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: LoginPage(
           platformServices: PlatformServices.forPlatform(AppPlatform.linux),
         ),
@@ -1464,7 +1465,7 @@ void main() {
     final _RecordingWatchHistoryService historyService =
         _RecordingWatchHistoryService();
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: _createMultiPartVideo(),
           playbackService: playbackService,
@@ -1515,7 +1516,7 @@ void main() {
   /// 验证画面空白处单击只隐藏控制层，不会触发中央播放按钮。
   testWidgets('播放器单击只切换控制层，不直接切换播放状态', (WidgetTester tester) async {
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: VideoPreview.placeholder(),
           playbackService: _FakePlaybackService(),
@@ -1540,7 +1541,7 @@ void main() {
   testWidgets('播放器支持桌面键盘快捷键', (WidgetTester tester) async {
     final _FakePlaybackService service = _FakePlaybackService();
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: VideoPreview.placeholder(),
           playbackService: service,
@@ -1577,7 +1578,7 @@ void main() {
   /// 验证 Windows 桌面视频后端会渲染自身画面，并隐藏当前无法实现的画中画入口。
   testWidgets('桌面播放器隐藏不支持的画中画入口', (WidgetTester tester) async {
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: VideoPreview.placeholder(),
           playbackService: _FakeDesktopPlaybackService(),
@@ -1619,7 +1620,7 @@ void main() {
           .setMockMethodCallHandler(windowChannel, null);
     });
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: VideoPreview.placeholder(),
           playbackService: _FakeDesktopPlaybackService(),
@@ -1717,7 +1718,7 @@ void main() {
           .setMockMethodCallHandler(experienceChannel, null);
     });
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: VideoPreview.placeholder(),
           playbackService: _FakeDesktopPlaybackService(),
@@ -1745,7 +1746,7 @@ void main() {
   testWidgets('桌面播放器恢复历史位置时遮住零秒画面', (WidgetTester tester) async {
     final _FakeDesktopPlaybackService service = _FakeDesktopPlaybackService();
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: VideoPreview.placeholder(),
           playbackService: service,
@@ -1775,7 +1776,7 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(450, 700));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: _createCollectionVideo(),
           playbackService: _FakePlaybackService(),
@@ -1804,7 +1805,7 @@ void main() {
   /// 验证画面右侧双击会触发五秒快进手势。
   testWidgets('播放器右侧双击会快进五秒', (WidgetTester tester) async {
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: VideoPreview.placeholder(),
           playbackService: _FakePlaybackService(),
@@ -1877,7 +1878,7 @@ void main() {
       emitLoadingDuringSeek: true,
     );
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: video,
           playbackService: playbackService,
@@ -1917,7 +1918,7 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(1080, 2400));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: VideoPreview.placeholder(),
           playbackService: _FakePlaybackService(),
@@ -1951,7 +1952,7 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final _FakePlaybackService service = _FakePlaybackService();
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: VideoPreview.placeholder(),
           playbackService: service,
@@ -1982,7 +1983,7 @@ void main() {
       preferencesLoader: () async => preferences,
     );
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: VideoPreview.placeholder(),
           playbackService: _FakePlaybackService(),
@@ -2039,7 +2040,7 @@ void main() {
       preferencesLoader: () async => preferences,
     );
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: _createMultiPartVideo(),
           playbackService: _FakePlaybackService(),
@@ -2096,7 +2097,7 @@ void main() {
       partCid: video.initialPart.cid,
     );
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: video,
           playbackService: _FakePlaybackService(),
@@ -2123,7 +2124,7 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final _FakePlaybackService service = _FakePlaybackService();
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: VideoPreview.placeholder(),
           playbackService: service,
@@ -2155,7 +2156,7 @@ void main() {
     final _FakePlaybackService service = _FakePlaybackService();
 
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: VideoPreview.placeholder(),
           playbackService: service,
@@ -2190,7 +2191,7 @@ void main() {
     final _FakePlaybackService service = _FakePlaybackService();
 
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: VideoPreview.placeholder(),
           playbackService: service,
@@ -2216,7 +2217,7 @@ void main() {
       rejectQuality: true,
     );
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: VideoPreview.placeholder(),
           playbackService: service,
@@ -2249,7 +2250,7 @@ void main() {
       addTearDown(() => tester.binding.setSurfaceSize(null));
       final service = _FakePlaybackService(rejectQuality: true);
       await tester.pumpWidget(
-        MaterialApp(
+        appTestApp(
           home: PlayerPage(
             video: _createMultiPartVideo(),
             appPlatform: platform,
@@ -2282,7 +2283,7 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final service = _FakeGuestPlaybackService();
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: _createMultiPartVideo(),
           playbackService: service,
@@ -2315,7 +2316,7 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final _FakePlaybackService service = _FakePlaybackService();
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: _createMultiPartVideo(),
           playbackService: service,
@@ -2366,7 +2367,7 @@ void main() {
   testWidgets('播放加载时不显示可点击重试按钮', (WidgetTester tester) async {
     final _FakePlaybackService service = _FakePlaybackService();
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: VideoPreview.placeholder(),
           playbackService: service,
@@ -2390,8 +2391,8 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final _FakePlaybackService service = _FakePlaybackService();
     await tester.pumpWidget(
-      MaterialApp(
-        theme: ThemeData(splashFactory: NoSplash.splashFactory),
+      appTestApp(
+        theme: AppTheme.light().copyWith(splashFactory: NoSplash.splashFactory),
         home: PlayerPage(
           video: _createMultiPartVideo(),
           playbackService: service,
@@ -2436,7 +2437,7 @@ void main() {
     );
     final _FakePlaybackService service = _FakePlaybackService();
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: _createMultiPartVideo(),
           playbackService: service,
@@ -2476,7 +2477,7 @@ void main() {
       frameCapturePath: null,
     );
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: video,
           playbackService: service,
@@ -2516,7 +2517,7 @@ void main() {
     );
     final _FakePlaybackService playbackService = _FakePlaybackService();
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: video,
           playbackService: playbackService,
@@ -2549,7 +2550,7 @@ void main() {
     await controller.initialize();
     final _FakePlaybackService playbackService = _FakePlaybackService();
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: video,
           playbackService: playbackService,
@@ -2616,7 +2617,7 @@ void main() {
     final VideoPreview video = _createMultiPartVideo();
     final _FakePlaybackService playbackService = _FakePlaybackService();
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: video,
           playbackService: playbackService,
@@ -2657,7 +2658,7 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final _FakePlaybackService service = _FakePlaybackService();
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           interactionService: _FakePlayerInteractionService(),
           video: _createMultiPartVideo(),
@@ -2724,7 +2725,7 @@ void main() {
     await focus.initialize();
     addTearDown(focus.dispose);
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: _createMultiPartVideo(),
           playbackService: service,
@@ -2829,8 +2830,12 @@ void main() {
       final notes = VideoNoteService();
       await notes.saveNote(_flagNote('起点笔记', 0));
       await tester.pumpWidget(
-        MaterialApp(
-          theme: ThemeData(fontFamily: 'PlayerNarrowLayout'),
+        appTestApp(
+          theme: AppTheme.light().copyWith(
+            textTheme: AppTheme.light().textTheme.apply(
+              fontFamily: 'PlayerNarrowLayout',
+            ),
+          ),
           builder: (context, child) => MediaQuery(
             data: MediaQuery.of(
               context,
@@ -2931,7 +2936,7 @@ void main() {
       ],
     );
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(video: video, playbackService: _FakePlaybackService()),
       ),
     );
@@ -2997,7 +3002,7 @@ void main() {
       ],
     );
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: video,
           playbackService: _FakePlaybackService(),
@@ -3059,7 +3064,7 @@ void main() {
       ],
     );
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: video,
           playbackService: _FakePlaybackService(),
@@ -3104,7 +3109,7 @@ void main() {
       ],
     );
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: video,
           playbackService: _FakePlaybackService(),
@@ -3176,7 +3181,7 @@ void main() {
       ],
     );
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: video,
           playbackService: _FakePlaybackService(),
@@ -3292,7 +3297,7 @@ void main() {
     final _FakePlaybackService playbackService = _FakePlaybackService();
 
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: _createCollectionVideo(),
           playbackService: playbackService,
@@ -3336,7 +3341,7 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(1080, 2400));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: _createCollectionVideo(),
           playbackService: _FakePlaybackService(),
@@ -3386,7 +3391,7 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           interactionService: _FakePlayerInteractionService(),
           video: _createCollectionVideo(),
@@ -3500,7 +3505,7 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(1080, 2400));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           interactionService: _FakePlayerInteractionService(),
           video: _createCollectionVideo(),
@@ -3559,7 +3564,7 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(920, 2000));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           interactionService: _FakePlayerInteractionService(),
           video: _createCollectionVideo(),
@@ -3681,7 +3686,7 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(1200, 800));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: VideoPreview.placeholder(),
           playbackService: playbackService,
@@ -3718,7 +3723,7 @@ void main() {
       ),
     );
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           interactionService: _FakePlayerInteractionService(),
           video: _createCollectionVideo(),
@@ -3745,7 +3750,7 @@ void main() {
       duration: const Duration(minutes: 25),
     );
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: _createCollectionVideo(),
           playbackService: playbackService,
@@ -3770,7 +3775,7 @@ void main() {
     final _CollectionSwitchVideoService videoService =
         _CollectionSwitchVideoService();
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: _createCollectionVideo(),
           interactionService: _FakePlayerInteractionService(),
@@ -3808,7 +3813,7 @@ void main() {
       ),
     );
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: _createMultiPartVideo(),
           playbackService: service,
@@ -3846,7 +3851,7 @@ void main() {
     );
 
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: video,
           playbackService: playbackService,
@@ -3890,7 +3895,7 @@ void main() {
     );
 
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: video,
           playbackService: playbackService,
@@ -3933,7 +3938,7 @@ void main() {
     );
 
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: video,
           playbackService: playbackService,
@@ -3978,7 +3983,7 @@ void main() {
     );
 
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: video,
           playbackService: playbackService,
@@ -3999,7 +4004,7 @@ void main() {
     final _RecordingWatchHistoryService historyService =
         _RecordingWatchHistoryService();
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: VideoPreview.placeholder(),
           playbackService: playbackService,
@@ -4027,7 +4032,7 @@ void main() {
       ),
     );
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: VideoPreview.placeholder(),
           playbackService: service,
@@ -4045,7 +4050,7 @@ void main() {
   testWidgets('长按播放画面临时切换三倍速', (WidgetTester tester) async {
     final _FakePlaybackService service = _FakePlaybackService();
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: VideoPreview.placeholder(),
           playbackService: service,
@@ -4084,7 +4089,7 @@ void main() {
     await learningListService.addVideo(video, part: video.parts.first);
     final _FakePlaybackService service = _FakePlaybackService();
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: video,
           playbackService: service,
@@ -4155,7 +4160,7 @@ void main() {
     expect(await learning.loadEntries(), hasLength(2));
     final playback = _FakePlaybackService();
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: video,
           playbackService: playback,
@@ -4213,7 +4218,7 @@ void main() {
     final _CollectionSwitchVideoService videoService =
         _CollectionSwitchVideoService();
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: firstVideo,
           playbackService: playbackService,
@@ -4264,7 +4269,7 @@ void main() {
     await learningListService.addVideo(video, part: video.initialPart);
     final _FakePlaybackService service = _FakePlaybackService();
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: video,
           playbackService: service,
@@ -4299,7 +4304,7 @@ void main() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     final _FakePlaybackService service = _FakePlaybackService();
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: VideoPreview.placeholder(),
           playbackService: service,
@@ -4329,7 +4334,7 @@ void main() {
     await learningListService.addVideo(video, part: video.initialPart);
     final _FakePlaybackService service = _FakePlaybackService();
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: video,
           playbackService: service,
@@ -4389,7 +4394,7 @@ void main() {
           ),
         );
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           interactionService: _FakePlayerInteractionService(),
           video: VideoPreview.placeholder(),
@@ -4546,7 +4551,7 @@ void main() {
           ),
         );
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: VideoPreview.placeholder(),
           playbackService: playbackService,
@@ -4660,7 +4665,7 @@ void main() {
           ),
         );
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: VideoPreview.placeholder(),
           playbackService: playbackService,
@@ -4695,7 +4700,7 @@ void main() {
     final _FakePlaybackService service = _FakePlaybackService();
     final _FakeVideoShotService videoShotService = _FakeVideoShotService();
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: VideoPreview.placeholder(),
           playbackService: service,
@@ -4731,7 +4736,7 @@ void main() {
       duration: const Duration(hours: 4),
     );
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: VideoPreview.placeholder(),
           playbackService: service,
@@ -4756,7 +4761,7 @@ void main() {
   testWidgets('取消横向拖动不会写入预览进度', (WidgetTester tester) async {
     final _FakePlaybackService service = _FakePlaybackService();
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: VideoPreview.placeholder(),
           playbackService: service,
@@ -4782,7 +4787,7 @@ void main() {
   testWidgets('暂停时控制栏保持显示，播放时才自动隐藏', (WidgetTester tester) async {
     final _FakePlaybackService service = _FakePlaybackService();
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: VideoPreview.placeholder(),
           playbackService: service,
@@ -4807,7 +4812,7 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final _FakePlaybackService service = _FakePlaybackService();
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         builder: (BuildContext context, Widget? child) {
           return MediaQuery(
             data: MediaQuery.of(context).copyWith(
@@ -4864,7 +4869,7 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(1080, 2400));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: _createLongPartTitleVideo(),
           playbackService: _FakePlaybackService(),
@@ -4886,7 +4891,7 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(1080, 2400));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: VideoPreview.placeholder(),
           playbackService: _FakePlaybackService(),
@@ -4915,7 +4920,7 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(920, 2000));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         builder: (BuildContext context, Widget? child) {
           return MediaQuery(
             data: MediaQuery.of(context).copyWith(
@@ -4962,7 +4967,7 @@ void main() {
       duration: const Duration(minutes: 25),
     );
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: VideoPreview.placeholder(),
           playbackService: _FakePlaybackService(),
@@ -5044,7 +5049,7 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     SharedPreferences.setMockInitialValues(<String, Object>{});
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: VideoPreview.placeholder(),
           playbackService: _FakePlaybackService(),
@@ -5076,7 +5081,7 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     SharedPreferences.setMockInitialValues(<String, Object>{});
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: VideoPreview.placeholder(),
           playbackService: _FakePlaybackService(),
@@ -5121,7 +5126,7 @@ void main() {
       completeOnPartEnd: true,
     );
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: video,
           playbackService: playbackService,
@@ -5184,7 +5189,7 @@ void main() {
     );
 
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: video,
           playbackService: playbackService,
@@ -5367,8 +5372,12 @@ void main() {
       await tester.pumpWidget(
         RepaintBoundary(
           key: const Key('subtitle-layout-capture'),
-          child: MaterialApp(
-            theme: ThemeData(fontFamily: 'SubtitleLayout'),
+          child: appTestApp(
+            theme: AppTheme.light().copyWith(
+              textTheme: AppTheme.light().textTheme.apply(
+                fontFamily: 'SubtitleLayout',
+              ),
+            ),
             builder: (context, child) => MediaQuery(
               data: MediaQuery.of(context).copyWith(
                 textScaler: TextScaler.linear(layout.scale),
@@ -5557,7 +5566,7 @@ void main() {
       cuesResult: subtitleCues,
     );
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: _createCollectionVideo(),
           playbackService: playback,
@@ -5614,7 +5623,7 @@ void main() {
             ++reads == 1 ? pendingCues.future : currentCues,
       );
       await tester.pumpWidget(
-        MaterialApp(
+        appTestApp(
           home: PlayerPage(
             video: _createCollectionVideo(),
             playbackService: playback,
@@ -5667,7 +5676,7 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final service = _FakeListeningPlaybackService();
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: VideoPreview.placeholder(),
           playbackService: service,
@@ -5727,7 +5736,7 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final service = _FakeListeningPlaybackService();
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: VideoPreview.placeholder(),
           playbackService: service,
@@ -5792,7 +5801,7 @@ void main() {
     );
     final service = _FakePlaybackService();
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: VideoPreview.placeholder(),
           playbackService: service,
@@ -5844,7 +5853,7 @@ void main() {
     await preferences.savePlaybackActionAnimation(false);
     final quietService = _FakePlaybackService();
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: VideoPreview.placeholder(),
           playbackService: quietService,
@@ -5873,7 +5882,7 @@ void main() {
       cuesResult: subtitleCues,
     );
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: _createMultiPartVideo(),
           playbackService: _FakePlaybackService(),
@@ -5918,7 +5927,7 @@ void main() {
       ),
     );
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: _createMultiPartVideo(),
           playbackService: _FakePlaybackService(
@@ -5971,7 +5980,7 @@ void main() {
         ),
       );
       await tester.pumpWidget(
-        MaterialApp(
+        appTestApp(
           home: PlayerPage(
             video: VideoPreview(
               bvid: testBvid,
@@ -6039,7 +6048,7 @@ void main() {
       ),
     );
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: _createMultiPartVideo(),
           playbackService: _FakePlaybackService(),
@@ -6078,7 +6087,7 @@ void main() {
         cuesLoader: (cid) => pendingCues.future,
       );
       await tester.pumpWidget(
-        MaterialApp(
+        appTestApp(
           home: PlayerPage(
             video: _createMultiPartVideo(),
             playbackService: playback,
@@ -6145,7 +6154,7 @@ void main() {
       ),
     );
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: VideoPreview.placeholder(),
           playbackService: _FakePlaybackService(),
@@ -6235,7 +6244,7 @@ void main() {
       ),
     );
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: VideoPreview.placeholder(),
           playbackService: _FakePlaybackService(),
@@ -6276,7 +6285,7 @@ void main() {
     );
     final _FakePlaybackService playbackService = _FakePlaybackService();
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: VideoPreview.placeholder(),
           playbackService: playbackService,
@@ -6357,7 +6366,7 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(420, 500));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         builder: (BuildContext context, Widget? child) {
           return MediaQuery(
             data: MediaQuery.of(
@@ -6390,7 +6399,7 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final _FakePlaybackService service = _FakePlaybackService();
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: VideoPreview.placeholder(),
           playbackService: service,
@@ -6423,7 +6432,7 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(1080, 2400));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: VideoPreview.placeholder(),
           playbackService: _FakePlaybackService(),
@@ -6465,7 +6474,7 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(390, 700));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: VideoPreview.placeholder(),
           playbackService: _FakePlaybackService(),
@@ -6522,7 +6531,7 @@ void main() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     final _FakePlaybackService service = _FakePlaybackService();
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: VideoPreview.placeholder(),
           playbackService: service,
@@ -6548,7 +6557,7 @@ void main() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     final _FakePlaybackService service = _FakePlaybackService();
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: VideoPreview.placeholder(),
           playbackService: service,
@@ -6589,7 +6598,7 @@ void main() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     final _FakePlaybackService service = _FakePlaybackService();
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: VideoPreview.placeholder(),
           playbackService: service,
@@ -6630,7 +6639,7 @@ void main() {
   testWidgets('播放器校验并应用自定义定时时长', (WidgetTester tester) async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: VideoPreview.placeholder(),
           playbackService: _FakePlaybackService(),
@@ -6665,7 +6674,7 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(1080, 2400));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: VideoPreview.placeholder(),
           playbackService: _FakePlaybackService(),
@@ -6704,7 +6713,7 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final _FakePlaybackService service = _FakePlaybackService();
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: VideoPreview.placeholder(),
           playbackService: service,
@@ -6742,7 +6751,7 @@ void main() {
     await preferencesService.saveDoubleTapSeekEnabled(false);
     final _FakePlaybackService service = _FakePlaybackService();
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: VideoPreview.placeholder(),
           playbackService: service,
@@ -6784,7 +6793,7 @@ void main() {
     );
     final _FakePlaybackService playbackService = _FakePlaybackService();
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: _createCollectionVideo(),
           playbackService: playbackService,
@@ -6841,7 +6850,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     addTearDown(tester.view.resetPhysicalSize);
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: _createCollectionVideo(),
           playbackService: _FakePlaybackService(textureId: 42),

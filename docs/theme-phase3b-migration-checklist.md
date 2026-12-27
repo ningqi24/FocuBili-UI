@@ -43,7 +43,7 @@
 - [x] `test/wbi_playback_test.dart` (1)
 - [x] `test/windows_system_capabilities_page_test.dart` (1)
 
-### shared — 11 文件 / 29 处（本批迁 4 文件 / 6 处，剩余 1 文件 / 3 处：`subscription_compact_ui_test` 留 subscriptions 批）
+### shared — 11 文件 / 29 处（全部划掉）
 
 - [x] `test/app_text_scale_test.dart` (2) — profile, search
 - [x] `test/cache_review_probe_test.dart` (3) — common, profile
@@ -51,7 +51,7 @@
 - [x] `test/player_v18_visual_test.dart` (2) — notes, player
 - [x] `test/refactor_r3_feedback_test.dart` (4) — player, profile
 - [x] `test/refactor_ui_test.dart` (4→0) — player, profile：设置页与收藏夹两处已在 profile 批换 appTestApp，PlayerPage 两处随本批换完
-- [ ] `test/subscription_compact_ui_test.dart` (3) — player, subscriptions
+- [x] `test/subscription_compact_ui_test.dart` (3) — player, subscriptions：因内嵌 `PlayerPage`（`playerBuilder`）提前随 player 批整体迁移，3 处全部换 `appTestApp`
 - [~] `test/subscription_release_test.dart` (7→6) — focus, profile, subscriptions：渲染 `UserProfilePage` 的那处已换 `appTestApp`，其余 6 处留 subscriptions 批
 - [x] `test/user_search_test.dart` (1) — profile, search
 - [x] `test/v151_theme_and_surface_test.dart` (1) — player, profile
@@ -180,7 +180,7 @@ profile 批次处理：`favorite_folder_card.dart` 保留 `Card` + `shape: Round
 - 新增 `lib/theme/palettes/player.dart`（`AppPlayerPalette`，内容型播放器调色板）：仅用于播放器画面叠加层、听视频深底、互动分支、章节/字幕预览与 A-B 重复浮层等播放器内容区域，不随明暗主题变化；跨媒体共享的角标/遮罩色复用 `AppMediaPalette`（`onMedia`、`scrim`、`badge`、`loadingScrim`、`placeholderBackground`）。
 - 扩展 `lib/theme/tokens.dart`：`radii.micro(4)/controlSmall(8)/panelSmall(12)`、`sizes.playerMicro(9)/playerCaptionSmall(10)/playerCaption(11)/playerLabel(12)/playerLabelLarge(13)/playerBody(14)/playerTitle(16)/playerHeading(17)/playerDisplay(20)`、`motion.exitFast(80ms)/overlay(180ms)/controls(260ms)/panel(320ms)/feedbackAnim(650ms)/chapterFill(900ms)/linear/easeOut/easeIn/easeOutCubic/easeInCubic`、`opacity.selection/selectionStrong/noteSelected/noteIdle/surfaceElevated/panel/scrollbar/chapterActive/chapterIdle`。
 - `token-allow`：本批新增 27 处（累计 35 处），全部为逻辑时长（控制栏自动隐藏 5s、临时提示 3s、状态栏时钟 1min、长按倍速 700ms、跳转确认 5s、进度偏差容限 1s、弹幕帧时钟 1h、弹幕预加载阈值 30s/回看 5s、睡眠倒计时 1s、标题滚动节奏 900ms/650ms、等待播放器渲染目标帧 80ms/50ms、笔记自动保存防抖 800ms、控制栏隐藏释放延迟 180ms、手势判定窗口 150ms/300ms、消息停留默认 4s/6s/3s/1s 等）。
-- 测试壳：player 组 14 个文件 29 处 + shared 的 `player_control_size_test`(1)、`player_v18_visual_test`(2)、`v151_theme_and_surface_test`(1) 全部换 `appTestApp`；`refactor_ui_test` PlayerPage 剩余 2 处换完（4→0）。`appTestApp` 新增向后兼容参数 `navigatorKey`/`theme`/`darkTheme`（`pumpAppTestWidget` 同步）。player 批后按 checklist 口径实际剩余 **34 个文件 / 74 处**（shared 1 / 3、player 0 / 0、subscriptions 5 / 18、focus 11 / 16、common 7 / 12、notes 3 / 11、search 4 / 9、onboarding 1 / 1、classroom 1 / 2、learning 1 / 2）；比“只迁 player 组 29 处”的 37 / 78 多迁了 shared 3 文件 4 处，另加 `refactor_ui_test` 2 处（该文件已引用 `appTestApp`，不计入剩余口径）。`subscription_compact_ui_test`（3 处，player/subscriptions）按 feature 归入 subscriptions 批。
+- 测试壳：player 组 14 个文件 29 处 + shared 的 `player_control_size_test`(1)、`player_v18_visual_test`(2)、`v151_theme_and_surface_test`(1) 全部换 `appTestApp`；`refactor_ui_test` PlayerPage 剩余 2 处换完（4→0）。`appTestApp` 新增向后兼容参数 `navigatorKey`/`theme`/`darkTheme`（`pumpAppTestWidget` 同步）。player 批后按 checklist 口径实际剩余 **34 个文件 / 74 处**（shared 1 / 3、player 0 / 0、subscriptions 5 / 18、focus 11 / 16、common 7 / 12、notes 3 / 11、search 4 / 9、onboarding 1 / 1、classroom 1 / 2、learning 1 / 2）；比“只迁 player 组 29 处”的 37 / 78 多迁了 shared 3 文件 4 处，另加 `refactor_ui_test` 2 处（该文件已引用 `appTestApp`，不计入剩余口径）。`subscription_compact_ui_test`（3 处，player/subscriptions）因其 `playerBuilder` 内嵌 `PlayerPage`、依赖 `AppSemanticTokens`，本批一并迁移（shared 组清零）。此外 `test/widget_test.dart`（checklist 口径排除）中大量裸 `MaterialApp` 内嵌 `PlayerPage` 导致缺 token 断言失败，已将其 111 处 `MaterialApp` 全部换成 `appTestApp`（3 处自定义 `ThemeData` 改为 `AppTheme.light().copyWith(...)` 以保留 token）；`windows_playback_brightness_safety_test` 的亮度覆盖层源码断言同步为 `AppPlayerPalette.canvasBlack` + `Color.lerp`。以上后的最终剩余：**33 个文件 / 71 处**（shared 0 / 0、player 0 / 0、subscriptions 5 / 18、focus 11 / 16、common 7 / 12、notes 3 / 11、search 4 / 9、onboarding 1 / 1、classroom 1 / 2、learning 1 / 2）。
 
 ## 技术债 / 已知问题
 

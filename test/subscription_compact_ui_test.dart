@@ -22,6 +22,7 @@ import 'subscription_service_test.dart' show Content;
 import 'subscription_performance_probe_test.dart'
     show CountingSnapshots, feedFixture, feedFixtureClock;
 import 'refactor_r3_feedback_test.dart' show video, FeedbackPlayback;
+import 'support/app_test_harness.dart';
 
 class _Videos implements BilibiliService {
   final calls = <String>[];
@@ -228,7 +229,7 @@ void main() {
         final key = GlobalKey();
         Widget host(Widget child) => RepaintBoundary(
           key: key,
-          child: MaterialApp(
+          child: appTestApp(
             debugShowCheckedModeBanner: false,
             theme:
                 (config.$3 == Brightness.dark
@@ -310,7 +311,7 @@ void main() {
       addTearDown(service.dispose);
       await service.initialize();
       await tester.pumpWidget(
-        MaterialApp(
+        appTestApp(
           home: Scaffold(
             body: SubscriptionHomeCard(
               service: service,
@@ -375,7 +376,7 @@ void main() {
     addTearDown(service.dispose);
     await service.initialize();
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: Scaffold(body: SubscriptionHomeCard(service: service)),
       ),
     );
