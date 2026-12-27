@@ -1095,6 +1095,12 @@ class _UserProfilePageState extends State<UserProfilePage>
         : widget.initialOfficialDescription;
     final TextStyle style =
         Theme.of(context).textTheme.bodySmall ?? const TextStyle();
+    final TextScaler textScaler = MediaQuery.textScalerOf(context);
+    final TextStyle nameStyle =
+        Theme.of(
+          context,
+        ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800) ??
+        const TextStyle(fontWeight: FontWeight.w800);
     final double windowWidth = MediaQuery.sizeOf(context).width;
     final bool useWideHeader = windowWidth >= 900;
     final double availableWidth = useWideHeader
