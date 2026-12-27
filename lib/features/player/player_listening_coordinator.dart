@@ -42,7 +42,7 @@ extension _PlayerListeningView on _PlayerPageState {
   /// 独立铺满播放画面并保持居中，字幕和临时通知不改变其布局。
   Widget _buildListeningSurface() => ColoredBox(
     key: const Key('audio-only-surface'),
-    color: const Color(0xff17131b),
+    color: AppPlayerPalette.audioOnlyBackground,
     child: Center(
       child: Padding(
         padding: const EdgeInsets.all(8),
@@ -53,26 +53,32 @@ extension _PlayerListeningView on _PlayerPageState {
             children: [
               const Icon(
                 Icons.headphones_rounded,
-                color: Colors.white70,
+                color: AppPlayerPalette.onMediaMuted,
                 size: 36,
               ),
               const SizedBox(height: 8),
-              const Text(
+              Text(
                 '听视频',
-                style: TextStyle(color: Colors.white, fontSize: 17),
+                style: TextStyle(
+                  color: AppMediaPalette.onMedia,
+                  fontSize: context.tokens.sizes.playerHeading,
+                ),
               ),
               const SizedBox(height: 4),
-              const Text(
+              Text(
                 '仅音频 · 不加载画面',
-                style: TextStyle(color: Colors.white60, fontSize: 11),
+                style: TextStyle(
+                  color: AppPlayerPalette.onMediaSubtle,
+                  fontSize: context.tokens.sizes.playerCaption,
+                ),
               ),
               const SizedBox(height: 8),
               Text(
                 _listeningProgress(),
                 key: const Key('listening-time-progress'),
-                style: const TextStyle(
-                  color: Colors.white70,
-                  fontSize: 14,
+                style: TextStyle(
+                  color: AppPlayerPalette.onMediaMuted,
+                  fontSize: context.tokens.sizes.playerBody,
                   fontFeatures: [FontFeature.tabularFigures()],
                 ),
               ),

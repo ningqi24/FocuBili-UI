@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:focubili/features/player/widgets/player_note_tile.dart';
+import 'support/app_test_harness.dart';
 
 /// 构建真实受限尺寸与大字体环境，独立验证笔记列表而不启动播放器服务。
 Future<void> _pumpNoteList(
@@ -11,7 +12,7 @@ Future<void> _pumpNoteList(
   await tester.binding.setSurfaceSize(viewport);
   addTearDown(() => tester.binding.setSurfaceSize(null));
   await tester.pumpWidget(
-    MaterialApp(
+    appTestApp(
       home: MediaQuery(
         data: MediaQueryData(
           size: viewport,

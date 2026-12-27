@@ -122,9 +122,12 @@ class _SleepTimerStatusPanelState extends State<_SleepTimerStatusPanel> {
   @override
   void initState() {
     super.initState();
-    _refresh = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted) setState(() {});
-    });
+    _refresh = Timer.periodic(
+      const Duration(seconds: 1), // token-allow: 逻辑时长，睡眠倒计时刷新间隔
+      (_) {
+        if (mounted) setState(() {});
+      },
+    );
   }
 
   /// 关闭窗口即释放显示计时器。
@@ -141,7 +144,7 @@ class _SleepTimerStatusPanelState extends State<_SleepTimerStatusPanel> {
     child: DecoratedBox(
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: context.tokens.radii.panelSmall,
       ),
       child: Padding(
         padding: const EdgeInsets.all(12),

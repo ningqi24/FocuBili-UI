@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_text_scale.dart';
+import '../../../theme/palettes/player.dart';
+import '../../../core/ui/ui.dart';
 
 /// Displays the same caption style on the video and in the appearance preview.
 class PlayerSubtitleCaption extends StatelessWidget {
@@ -22,8 +24,8 @@ class PlayerSubtitleCaption extends StatelessWidget {
     opacity: opacity,
     child: DecoratedBox(
       decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.62),
-        borderRadius: BorderRadius.circular(8),
+        color: AppPlayerPalette.overlayScrim,
+        borderRadius: context.tokens.radii.controlSmall,
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
@@ -35,10 +37,12 @@ class PlayerSubtitleCaption extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           textAlign: TextAlign.center,
           style: TextStyle(
-            color: Colors.white,
+            color: AppMediaPalette.onMedia,
             fontSize: fontSize,
             height: 1.28,
-            shadows: const <Shadow>[Shadow(color: Colors.black, blurRadius: 3)],
+            shadows: const <Shadow>[
+              Shadow(color: AppPlayerPalette.canvasBlack, blurRadius: 3),
+            ],
           ),
         ),
       ),

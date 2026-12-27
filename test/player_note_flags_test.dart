@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:focubili/features/player/widgets/player_timeline.dart';
 import 'package:focubili/models/video_note.dart';
+import 'support/app_test_harness.dart';
 
 /// 为旗标测试创建一个有稳定身份与时间的本机笔记。
 VideoNote _note(
@@ -52,7 +53,7 @@ void main() {
     final clicked = <List<VideoNote>>[];
     var sliderChanges = 0;
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: MediaQuery(
           data: const MediaQueryData(
             padding: EdgeInsets.only(left: 32, right: 20),
@@ -114,7 +115,7 @@ void main() {
   testWidgets('密集时间点通过共享选择入口全部可达', (tester) async {
     List<VideoNote>? clicked;
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: Scaffold(
           body: SizedBox(
             width: 200,

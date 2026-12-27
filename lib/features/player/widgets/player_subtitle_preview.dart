@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'player_feedback_layout.dart';
 import 'player_subtitle_caption.dart';
+import '../../../theme/palettes/player.dart';
+import '../../../core/ui/ui.dart';
 
 /// The actual player surface, not the window or the source video's resolution.
 @immutable
@@ -68,13 +70,13 @@ class PlayerSubtitlePreview extends StatelessWidget {
       aspectRatio: viewport.size.aspectRatio,
       child: ClipRRect(
         key: const Key('subtitle-preview-frame'),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: context.tokens.radii.chip,
         child: FittedBox(
           fit: BoxFit.contain,
           child: SizedBox.fromSize(
             size: viewport.size,
             child: ColoredBox(
-              color: Colors.black,
+              color: AppPlayerPalette.canvasBlack,
               child: Stack(
                 fit: StackFit.expand,
                 children: [
@@ -140,7 +142,10 @@ class _LessonStill extends CustomPainter {
         ..shader = const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF34585B), Color(0xFF19363B)],
+          colors: [
+            AppPlayerPalette.subtitlePreviewStageTop,
+            AppPlayerPalette.subtitlePreviewStageBottom,
+          ],
         ).createShader(bounds),
     );
     // Draw at a constant reference scale with no dependence on the sheet.
@@ -152,7 +157,7 @@ class _LessonStill extends CustomPainter {
     final hw = w / (2 * scale), hh = h / scale;
     final ink = Paint()
       ..strokeWidth = .6
-      ..color = const Color(0x22D9E6CD);
+      ..color = AppPlayerPalette.subtitlePreviewGrid;
     for (double x = 0; x <= hw; x += 20) {
       canvas.drawLine(Offset(x, -hh), Offset(x, hh), ink);
       if (x != 0) canvas.drawLine(Offset(-x, -hh), Offset(-x, hh), ink);
@@ -160,11 +165,11 @@ class _LessonStill extends CustomPainter {
     for (double y = -100; y <= 100; y += 20) {
       canvas.drawLine(Offset(-hw, y), Offset(hw, y), ink);
     }
-    ink.color = const Color(0x668FAFA7);
+    ink.color = AppPlayerPalette.subtitlePreviewGuide;
     canvas.drawLine(Offset(-hw, 20), Offset(hw, 20), ink);
     canvas.drawLine(Offset(-60, -hh), Offset(-60, hh), ink);
     ink
-      ..color = const Color(0xFFACDCCF)
+      ..color = AppPlayerPalette.subtitlePreviewCurve
       ..strokeWidth = 1.8
       ..style = PaintingStyle.stroke;
     canvas.drawPath(
@@ -175,7 +180,7 @@ class _LessonStill extends CustomPainter {
     );
     // Tangent at t=.5 of the quadratic above.
     ink
-      ..color = const Color(0xFFE1BB80)
+      ..color = AppPlayerPalette.subtitlePreviewTangent
       ..strokeWidth = 1.1;
     canvas.drawLine(
       const Offset(-107.5, 24.75),

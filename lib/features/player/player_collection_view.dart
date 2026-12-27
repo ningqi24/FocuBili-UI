@@ -152,8 +152,8 @@ extension _PlayerCollectionView on _PlayerPageState {
       }
       _collectionPreviewScrollController.animateTo(
         target,
-        duration: const Duration(milliseconds: 320),
-        curve: Curves.easeOutCubic,
+        duration: context.tokens.motion.panel,
+        curve: context.tokens.motion.easeOutCubic,
       );
     });
   }
@@ -169,9 +169,11 @@ extension _PlayerCollectionView on _PlayerPageState {
     final ColorScheme colors = Theme.of(context).colorScheme;
     return Material(
       color: current
-          ? colors.primaryContainer.withValues(alpha: 0.32)
-          : Colors.transparent,
-      borderRadius: BorderRadius.circular(12),
+          ? colors.primaryContainer.withValues(
+              alpha: context.tokens.opacity.selection,
+            )
+          : context.tokens.colors.transparent,
+      borderRadius: context.tokens.radii.panelSmall,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         key: Key('collection-preview-${entry.bvid}'),
@@ -185,7 +187,7 @@ extension _PlayerCollectionView on _PlayerPageState {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               ClipRRect(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: context.tokens.radii.chip,
                 child: Stack(
                   children: <Widget>[
                     _buildDetailImage(
@@ -209,8 +211,8 @@ extension _PlayerCollectionView on _PlayerPageState {
                       bottom: 5,
                       child: DecoratedBox(
                         decoration: BoxDecoration(
-                          color: Colors.black87,
-                          borderRadius: BorderRadius.circular(5),
+                          color: AppMediaPalette.badge,
+                          borderRadius: context.tokens.radii.micro,
                         ),
                         child: Padding(
                           padding: const EdgeInsets.symmetric(
@@ -219,9 +221,9 @@ extension _PlayerCollectionView on _PlayerPageState {
                           ),
                           child: Text(
                             _formatCollectionDuration(entry.duration),
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 11,
+                            style: TextStyle(
+                              color: AppMediaPalette.onMedia,
+                              fontSize: context.tokens.sizes.playerCaption,
                             ),
                           ),
                         ),
@@ -230,11 +232,11 @@ extension _PlayerCollectionView on _PlayerPageState {
                     if (current)
                       const Positioned.fill(
                         child: ColoredBox(
-                          color: Colors.black45,
+                          color: AppPlayerPalette.scrimMedium,
                           child: Center(
                             child: Text(
                               '正在播放',
-                              style: TextStyle(color: Colors.white),
+                              style: TextStyle(color: AppMediaPalette.onMedia),
                             ),
                           ),
                         ),
@@ -242,10 +244,10 @@ extension _PlayerCollectionView on _PlayerPageState {
                     else if (opening)
                       const Positioned.fill(
                         child: ColoredBox(
-                          color: Colors.black38,
+                          color: AppMediaPalette.loadingScrim,
                           child: Center(
                             child: CircularProgressIndicator(
-                              color: Colors.white,
+                              color: AppMediaPalette.onMedia,
                               strokeWidth: 2,
                             ),
                           ),

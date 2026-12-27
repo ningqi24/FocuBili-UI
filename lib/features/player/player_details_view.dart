@@ -683,7 +683,7 @@ extension _PlayerDetailsView on _PlayerPageState {
             key: const Key('copy-bvid'),
             // BV 文字长按函数只复制 BV 号，旁边显示的 AV 号不会混入剪贴板。
             onLongPress: () => unawaited(_copyBvid()),
-            borderRadius: BorderRadius.circular(6),
+            borderRadius: context.tokens.radii.xs,
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 4),
               child: Text(

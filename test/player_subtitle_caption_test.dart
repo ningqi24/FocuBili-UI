@@ -2,12 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:focubili/features/player/widgets/player_subtitle_caption.dart';
+import 'support/app_test_harness.dart';
 
 /// 验证字幕显示组件按给定字号/透明度渲染文本，并带黑色半透明底。
 void main() {
   testWidgets('renders caption text with provided font size', (tester) async {
     await tester.pumpWidget(
-      const MaterialApp(
+      appTestApp(
         home: Scaffold(
           body: Center(
             child: PlayerSubtitleCaption(
@@ -34,7 +35,7 @@ void main() {
 
   testWidgets('truncates long caption to at most three lines', (tester) async {
     await tester.pumpWidget(
-      const MaterialApp(
+      appTestApp(
         home: Scaffold(
           body: Center(
             child: SizedBox(

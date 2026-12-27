@@ -4,10 +4,10 @@ part of 'player_page.dart';
 mixin _PlayerNotesWorkspace on State<PlayerPage> {
   /// 读取播放栏比例，让全屏笔记入口与其他操作保持同样大小。
   PlaybackPreferences get _playbackPreferences;
-  static const Duration _notesPanelAnimationDuration = Duration(
-    milliseconds: 280,
+  Duration get _notesPanelAnimationDuration => context.tokens.motion.controls;
+  static const Duration _noteAutoSaveDelay = Duration(
+    milliseconds: 800, // token-allow: 逻辑时长，笔记自动保存防抖
   );
-  static const Duration _noteAutoSaveDelay = Duration(milliseconds: 800);
 
   final TextEditingController _noteTitleController = TextEditingController();
   final TextEditingController _noteBodyController = TextEditingController();
@@ -301,10 +301,14 @@ mixin _PlayerNotesWorkspace on State<PlayerPage> {
           .inMilliseconds
           .abs();
       if (_playbackSnapshot.phase == PlaybackPhase.ready && difference <= 350) {
-        await Future<void>.delayed(const Duration(milliseconds: 80));
+        await Future<void>.delayed(
+          const Duration(milliseconds: 80), // token-allow: 逻辑时长，等待播放器渲染目标帧
+        );
         return;
       }
-      await Future<void>.delayed(const Duration(milliseconds: 50));
+      await Future<void>.delayed(
+        const Duration(milliseconds: 50), // token-allow: 逻辑时长，等待播放器渲染目标帧
+      );
     }
   }
 
@@ -690,11 +694,11 @@ mixin _PlayerNotesWorkspace on State<PlayerPage> {
             height: measurePlayerNoteText(
               context,
               note.title,
-              PlayerNoteTile.listTitleStyle,
+              PlayerNoteTile.listTitleStyle(context),
             ).height.ceilToDouble(),
             child: _AutoScrollingText(
               text: note.title,
-              style: PlayerNoteTile.listTitleStyle,
+              style: PlayerNoteTile.listTitleStyle(context),
             ),
           ),
         );
@@ -723,12 +727,16 @@ mixin _PlayerNotesWorkspace on State<PlayerPage> {
         key: const Key('fullscreen-video-notes-slide'),
         offset: _notesOpen ? Offset.zero : const Offset(1.08, 0),
         duration: _notesPanelAnimationDuration,
-        curve: _notesOpen ? Curves.easeOutCubic : Curves.easeInCubic,
+        curve: _notesOpen
+            ? context.tokens.motion.easeOutCubic
+            : context.tokens.motion.easeInCubic,
         child: Material(
           key: const Key('fullscreen-video-notes-material'),
           elevation: 18,
-          color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.9),
-          borderRadius: BorderRadius.circular(18),
+          color: Theme.of(context).colorScheme.surface.withValues(
+            alpha: context.tokens.opacity.surfaceElevated,
+          ),
+          borderRadius: context.tokens.radii.section,
           clipBehavior: Clip.antiAlias,
           child: SafeArea(
             top: false,
@@ -827,10 +835,10 @@ mixin _PlayerNotesWorkspace on State<PlayerPage> {
       child: Align(
         alignment: Alignment(0, size.sideControlAlignmentY),
         child: Material(
-          color: Colors.black.withValues(alpha: 0.58),
-          borderRadius: BorderRadius.circular(22),
+          color: AppPlayerPalette.sideControlScrim,
+          borderRadius: context.tokens.radii.card,
           child: InkWell(
-            borderRadius: BorderRadius.circular(22),
+            borderRadius: context.tokens.radii.card,
             // 全屏记笔记按钮函数打开工作区并锁定当前播放时间点。
             onTap: () => unawaited(_openVideoNotes()),
             child: Padding(
@@ -843,15 +851,15 @@ mixin _PlayerNotesWorkspace on State<PlayerPage> {
                 children: <Widget>[
                   Icon(
                     Icons.edit_note_rounded,
-                    color: Colors.white,
+                    color: AppMediaPalette.onMedia,
                     size: 20 * size.scale,
                   ),
                   SizedBox(width: 5 * size.scale),
                   Text(
                     '记笔记',
                     style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 14 * size.scale,
+                      color: AppMediaPalette.onMedia,
+                      fontSize: context.tokens.sizes.playerBody * size.scale,
                     ),
                   ),
                 ],

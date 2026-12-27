@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:focubili/features/profile/player_control_size_page.dart';
 import 'package:focubili/features/player/widgets/player_control_widgets.dart';
 import 'package:focubili/services/playback_preferences_service.dart';
+import 'support/app_test_harness.dart';
 
 /// 核验大比例下真实点击面积、窄屏换行和保存/默认恢复。
 void main() {
@@ -14,7 +15,7 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     const service = PlaybackPreferencesService();
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: Builder(
           builder: (context) => Scaffold(
             body: FilledButton(

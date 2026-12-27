@@ -11,7 +11,7 @@ extension _PlayerFeedbackView on _PlayerPageState {
     final double sheetHeight = frame.frameHeight * frame.sheetRows * scale;
     return ClipRRect(
       key: const Key('video-shot-frame'),
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: context.tokens.radii.controlSmall,
       child: ClipRect(
         child: SizedBox(
           width: displayWidth,
@@ -31,7 +31,7 @@ extension _PlayerFeedbackView on _PlayerPageState {
                   fit: BoxFit.fill,
                   errorWidget:
                       (BuildContext context, String url, Object error) =>
-                          const ColoredBox(color: Colors.black26),
+                          const ColoredBox(color: AppPlayerPalette.scrimSubtle),
                 ),
               ),
             ],
@@ -56,13 +56,13 @@ extension _PlayerFeedbackView on _PlayerPageState {
       child: IgnorePointer(
         child: AnimatedOpacity(
           opacity: _seekFeedback == null ? 0 : 1,
-          duration: const Duration(milliseconds: 160),
+          duration: context.tokens.motion.enter,
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: DecoratedBox(
               decoration: BoxDecoration(
-                color: Colors.black87,
-                borderRadius: BorderRadius.circular(14),
+                color: AppMediaPalette.badge,
+                borderRadius: context.tokens.radii.control,
               ),
               child: Padding(
                 padding: const EdgeInsets.all(8),
@@ -76,14 +76,14 @@ extension _PlayerFeedbackView on _PlayerPageState {
                         height: 22,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: Colors.white,
+                          color: AppMediaPalette.onMedia,
                         ),
                       ),
                       const SizedBox(height: 6),
                     ],
                     Text(
                       _seekFeedback ?? '',
-                      style: const TextStyle(color: Colors.white),
+                      style: const TextStyle(color: AppMediaPalette.onMedia),
                     ),
                   ],
                 ),
@@ -151,7 +151,7 @@ extension _PlayerFeedbackView on _PlayerPageState {
       ignoring: !visible,
       child: AnimatedOpacity(
         opacity: visible ? 1 : 0,
-        duration: const Duration(milliseconds: 180),
+        duration: context.tokens.motion.overlay,
         child: child,
       ),
     );

@@ -5,7 +5,9 @@ enum _VerticalAdjustmentMode { none, brightness, volume }
 
 /// 封装播放器画面的双击、长按、横滑、竖滑规则以及短暂反馈状态。
 mixin _PlayerGestureCoordinator on State<PlayerPage>, _PlayerPlaybackSession {
-  static const Duration _gestureFeedbackDuration = Duration(seconds: 3);
+  static const Duration _gestureFeedbackDuration = Duration(
+    seconds: 3, // token-allow: 逻辑时长，手势反馈停留
+  );
   static const double _fullscreenBottomGestureExclusionHeight = 72;
   static const double _fullscreenTopGestureExclusionHeight = 56;
   static const double _fullscreenHorizontalGestureSideExclusionWidth = 48;
@@ -167,9 +169,12 @@ mixin _PlayerGestureCoordinator on State<PlayerPage>, _PlayerPlaybackSession {
       _playbackActionPlaying = playing;
       _playbackActionSequence++;
     });
-    _playbackActionTimer = Timer(const Duration(milliseconds: 700), () {
-      if (mounted) setState(() => _playbackActionPlaying = null);
-    });
+    _playbackActionTimer = Timer(
+      const Duration(milliseconds: 700), // token-allow: 逻辑时长，长按倍速触发等待
+      () {
+        if (mounted) setState(() => _playbackActionPlaying = null);
+      },
+    );
   }
 
   /// 累计 1.2 秒内同方向的快进快退；反向操作或超时开始新一轮。
@@ -185,7 +190,7 @@ mixin _PlayerGestureCoordinator on State<PlayerPage>, _PlayerPlaybackSession {
       _doubleTapFeedbackSequence++;
       _seekFeedback = null;
     });
-    _doubleTapFeedbackTimer = Timer(const Duration(milliseconds: 1200), () {
+    _doubleTapFeedbackTimer = Timer(context.tokens.motion.feedbackHold, () {
       if (mounted) setState(() => _doubleTapSeekSeconds = 0);
     });
   }

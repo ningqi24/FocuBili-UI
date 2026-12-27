@@ -2,13 +2,14 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:focubili/features/player/widgets/fullscreen_video_transform.dart';
+import 'support/app_test_harness.dart';
 
 /// Builds a picture surface with real tap/drag recognizers to catch multitouch conflicts.
 Widget surface({
   bool enabled = true,
   VoidCallback? onTap,
   GestureDragUpdateCallback? onDrag,
-}) => MaterialApp(
+}) => appTestApp(
   home: Center(
     child: SizedBox(
       width: 400,

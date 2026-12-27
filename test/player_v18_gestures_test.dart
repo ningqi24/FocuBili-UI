@@ -9,6 +9,7 @@ import 'package:focubili/features/player/widgets/player_action_feedback.dart';
 import 'package:focubili/services/native_playback_service.dart';
 import 'player_action_feedback_test.dart' show GesturePlayback, doubleTap;
 import 'refactor_r3_feedback_test.dart' show video;
+import 'support/app_test_harness.dart';
 
 class _LevelsPlayback extends GesturePlayback {
   final levels = <double>[];
@@ -30,7 +31,7 @@ void main() {
   testWidgets('松开长按后迟到的倍速回包不能把UI改回三倍速', (tester) async {
     final playback = _DelayedSpeedPlayback();
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(video: video, playbackService: playback),
       ),
     );
@@ -55,7 +56,7 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
       final playback = _LevelsPlayback();
       await tester.pumpWidget(
-        MaterialApp(
+        appTestApp(
           home: PlayerPage(video: video, playbackService: playback),
         ),
       );
@@ -89,7 +90,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     final playback = _LevelsPlayback();
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(video: video, playbackService: playback),
       ),
     );
@@ -148,7 +149,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     final playback = _LevelsPlayback();
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(video: video, playbackService: playback),
       ),
     );
@@ -182,7 +183,7 @@ void main() {
     await const PlaybackPreferencesService().saveLongPressPlaybackSpeed(2.5);
     final playback = _LevelsPlayback();
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(video: video, playbackService: playback),
       ),
     );
@@ -206,7 +207,7 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
       final playback = _LevelsPlayback();
       await tester.pumpWidget(
-        MaterialApp(
+        appTestApp(
           home: PlayerPage(video: video, playbackService: playback),
         ),
       );

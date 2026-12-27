@@ -2,7 +2,9 @@ part of 'player_page.dart';
 
 /// 封装播放器会话初始化、状态快照同步、续播恢复、清晰度确认和失败重试。
 mixin _PlayerPlaybackSession on State<PlayerPage> {
-  static const Duration _sessionTransientHintDuration = Duration(seconds: 3);
+  static const Duration _sessionTransientHintDuration = Duration(
+    seconds: 3, // token-allow: 逻辑时长，会话临时提示停留
+  );
 
   /// 以下由 AB 复读协调器实现：会话只负责在合适时机调用。
   bool _observeAbRepeatSnapshot(
@@ -729,11 +731,13 @@ mixin _PlayerPlaybackSession on State<PlayerPage> {
     if (delta < const Duration(milliseconds: -250)) {
       return true;
     }
-    if (previous.phase != PlaybackPhase.ready &&
-        delta > const Duration(seconds: 1)) {
+    const Duration driftTolerance = Duration(
+      seconds: 1, // token-allow: 逻辑时长，进度偏差容限
+    );
+    if (previous.phase != PlaybackPhase.ready && delta > driftTolerance) {
       return true;
     }
-    return delta > const Duration(seconds: 3);
+    return delta > const Duration(seconds: 3); // token-allow: 逻辑时长，提示去重窗口
   }
 
   /// 把新的播放失败写入脱敏问题诊断，不记录视频标识、地址、Cookie 或响应正文。

@@ -11,6 +11,7 @@ import 'package:focubili/services/desktop_player_overlay_service.dart';
 import 'package:focubili/services/subtitle_diagnostic_log.dart';
 
 import 'fixtures/subtitle_wbi_navigation.dart';
+import 'support/app_test_harness.dart';
 
 const _bvid = 'BV1GJ411x7h7';
 
@@ -48,7 +49,7 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(1080, 2400));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: Scaffold(
           body: PlayerSubtitleSheet(
             videoLabel: 'fixture',

@@ -96,6 +96,8 @@ import 'widgets/player_subtitle_sheet.dart';
 import 'widgets/player_action_feedback.dart';
 import 'widgets/player_feedback_layout.dart';
 import 'widgets/player_notice_controller.dart';
+import '../../theme/palettes/player.dart';
+import '../../core/ui/ui.dart';
 
 part 'player_collection_sheet.dart';
 part 'player_layout_widgets.dart';

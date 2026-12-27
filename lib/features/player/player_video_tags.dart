@@ -110,7 +110,7 @@ class PlayerVideoTags extends StatelessWidget {
             onPressed: session.reveal,
             style: TextButton.styleFrom(
               foregroundColor: theme.colorScheme.onSurfaceVariant,
-              backgroundColor: Colors.transparent,
+              backgroundColor: context.tokens.colors.transparent,
               minimumSize: const Size(48, 48),
               visualDensity: VisualDensity.standard,
               padding: const EdgeInsetsDirectional.only(end: 8),

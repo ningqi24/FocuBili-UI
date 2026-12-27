@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../models/playback_preferences.dart';
 import '../../../models/playback_buffer_range.dart';
 import 'player_timeline.dart';
+import '../../../core/ui/ui.dart';
 
 /// 播放器与设置预览共用的实际尺寸，文字、图标和命中区域按同一比例增长。
 class PlayerControlSize {
@@ -64,7 +65,7 @@ class PlayerControlLabel extends StatelessWidget {
           child: Text(
             text,
             style: TextStyle(
-              color: Colors.white,
+              color: AppMediaPalette.onMedia,
               fontSize: size.labelFont,
               height: 1,
             ),
@@ -86,7 +87,7 @@ class PlayerCompactIconButton extends IconButton {
     double scale = 1,
   }) : super(
          onPressed: onPressed,
-         icon: Icon(icon, color: Colors.white),
+         icon: Icon(icon, color: AppMediaPalette.onMedia),
          tooltip: tooltip,
          iconSize: PlayerControlSize(scale).icon,
          padding: EdgeInsets.zero,

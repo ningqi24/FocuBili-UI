@@ -3,6 +3,7 @@ part of 'player_page.dart';
 /// 封装播放器内学习清单、观看记录、完播进度和跨视频继续学习流程。
 mixin _PlayerLearningCoordinator on State<PlayerPage>, _PlayerPlaybackSession {
   static const Duration _watchHistoryProgressSaveInterval = Duration(
+    // token-allow: 逻辑时长，观看进度保存间隔
     seconds: 15,
   );
 

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../models/ab_repeat_range.dart';
+import '../../../theme/palettes/player.dart';
+import '../../../core/ui/ui.dart';
 
 /// Edits chapter-local points. Opening or dismissing the sheet does not seek.
 class PlayerAbRepeatSheet extends StatefulWidget {
@@ -152,7 +154,7 @@ class _PlayerAbRepeatSheetState extends State<PlayerAbRepeatSheet> {
   /// 紧凑编辑器不添加遮罩，进度条和画面仍能操作。
   Widget _inlineEditor(BuildContext context) => Material(
     color: Theme.of(context).colorScheme.surface,
-    borderRadius: BorderRadius.circular(12),
+    borderRadius: context.tokens.radii.panelSmall,
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       child: Column(
@@ -233,11 +235,12 @@ class _PlayerAbRepeatSheetState extends State<PlayerAbRepeatSheet> {
           .clamp(34.0, 82.0)
           .toDouble();
 
-  BoxDecoration _floatingTile(Color color) => BoxDecoration(
-    color: color,
-    borderRadius: BorderRadius.circular(10),
-    border: Border.all(color: const Color(0x22C2D9FF)),
-  );
+  BoxDecoration _floatingTile(BuildContext context, Color color) =>
+      BoxDecoration(
+        color: color,
+        borderRadius: context.tokens.radii.chip,
+        border: Border.all(color: AppPlayerPalette.abRepeatTileBorder),
+      );
 
   Widget _floatingPoint(
     BuildContext context,
@@ -246,7 +249,7 @@ class _PlayerAbRepeatSheetState extends State<PlayerAbRepeatSheet> {
   ) {
     final time = controller.text;
     final label = time.isEmpty ? '标记' : time;
-    const accent = Color(0xFFBDDAFF);
+    const accent = AppPlayerPalette.abRepeatAccent;
     return Expanded(
       child: Tooltip(
         message: '$point · $label',
@@ -262,7 +265,7 @@ class _PlayerAbRepeatSheetState extends State<PlayerAbRepeatSheet> {
               PlayerAbRepeatSheet.floatingToolbarHeight(context) - 4,
             ),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(11),
+              borderRadius: context.tokens.radii.chip,
             ),
             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           ),
@@ -270,7 +273,10 @@ class _PlayerAbRepeatSheetState extends State<PlayerAbRepeatSheet> {
             height: _floatingTileHeight(context),
             padding: const EdgeInsets.symmetric(horizontal: 4),
             decoration: _floatingTile(
-              time.isEmpty ? const Color(0x12BFD6FE) : const Color(0x2199BAFF),
+              context,
+              time.isEmpty
+                  ? AppPlayerPalette.abRepeatTileIdle
+                  : AppPlayerPalette.abRepeatTileActive,
             ),
             child: Row(
               children: [
@@ -285,7 +291,7 @@ class _PlayerAbRepeatSheetState extends State<PlayerAbRepeatSheet> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      color: Color(0xFFF2F6FF),
+                      color: AppPlayerPalette.abRepeatLabel,
                       fontFeatures: [FontFeature.tabularFigures()],
                     ),
                   ),
@@ -318,7 +324,10 @@ class _PlayerAbRepeatSheetState extends State<PlayerAbRepeatSheet> {
               height: _floatingTileHeight(context),
               alignment: Alignment.center,
               decoration: _floatingTile(
-                primary ? const Color(0x2A8FB8FF) : const Color(0x1EBCD3FF),
+                context,
+                primary
+                    ? AppPlayerPalette.abRepeatActionPrimary
+                    : AppPlayerPalette.abRepeatActionSelected,
               ),
               child: Icon(icon),
             )
@@ -328,10 +337,10 @@ class _PlayerAbRepeatSheetState extends State<PlayerAbRepeatSheet> {
       onPressed: onPressed,
       style: IconButton.styleFrom(
         foregroundColor: primary
-            ? const Color(0xFFABD0FF)
-            : const Color(0xE6ECF2FF),
+            ? AppPlayerPalette.abRepeatActionPrimaryIcon
+            : AppPlayerPalette.abRepeatActionIcon,
         padding: EdgeInsets.zero,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
+        shape: RoundedRectangleBorder(borderRadius: context.tokens.radii.chip),
       ),
     ),
   );
@@ -422,7 +431,10 @@ class _PlayerAbRepeatSheetState extends State<PlayerAbRepeatSheet> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Divider(color: Color(0x39D6E5FF), height: 8),
+                const Divider(
+                  color: AppPlayerPalette.abRepeatDivider,
+                  height: 8,
+                ),
                 if (_editingTimes) ...[
                   _point('A', _a),
                   const SizedBox(height: 5),

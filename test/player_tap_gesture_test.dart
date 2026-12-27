@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:focubili/features/player/widgets/player_tap_gesture.dart';
+import 'support/app_test_harness.dart';
 
 /// 验证轻微位移双击、正常拖动、单击和取消不会彼此串成操作。
 void main() {
@@ -9,7 +10,7 @@ void main() {
     var double = 0;
     var drag = 0;
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: MediaQuery(
           data: const MediaQueryData(
             gestureSettings: playerTouchGestureSettings,

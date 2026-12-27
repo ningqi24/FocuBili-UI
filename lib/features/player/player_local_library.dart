@@ -130,7 +130,7 @@ extension _PlayerLocalLibrary on _PlayerPageState {
     String message, {
     required String actionLabel,
     required VoidCallback onAction,
-    Duration duration = const Duration(seconds: 4),
+    Duration duration = const Duration(seconds: 4), // token-allow: 逻辑时长，消息默认停留
   }) {
     if (_fullscreen ||
         AdaptiveLayout.usesWorkspace(MediaQuery.sizeOf(context))) {

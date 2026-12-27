@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../../theme/palettes/player.dart';
+import '../../../core/ui/ui.dart';
 
 /// 以紧凑卡片展示学习清单任务完播后的明确完成和继续学习操作。
 class PlaybackCompletionOverlay extends StatelessWidget {
@@ -54,11 +56,11 @@ class PlaybackCompletionOverlay extends StatelessWidget {
       child: Material(
         key: const Key('playback-completion-prompt'),
         elevation: 10,
-        color: Colors.black.withValues(alpha: 0.84),
-        shadowColor: Colors.black54,
+        color: AppPlayerPalette.completionScrim,
+        shadowColor: AppMediaPalette.scrim,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(22),
-          side: const BorderSide(color: Colors.white12),
+          borderRadius: context.tokens.radii.card,
+          side: const BorderSide(color: AppPlayerPalette.hairlineOnMedia),
         ),
         clipBehavior: Clip.antiAlias,
         child: Padding(
@@ -72,7 +74,7 @@ class PlaybackCompletionOverlay extends StatelessWidget {
                     learningFinished || markedCompleted
                         ? Icons.task_alt_rounded
                         : Icons.check_circle_outline_rounded,
-                    color: Colors.white,
+                    color: AppMediaPalette.onMedia,
                     size: 28,
                   ),
                   const SizedBox(width: 10),
@@ -85,9 +87,9 @@ class PlaybackCompletionOverlay extends StatelessWidget {
                           _title(),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 16,
+                          style: TextStyle(
+                            color: AppMediaPalette.onMedia,
+                            fontSize: context.tokens.sizes.playerTitle,
                             height: 1.15,
                             fontWeight: FontWeight.w800,
                           ),
@@ -97,9 +99,9 @@ class PlaybackCompletionOverlay extends StatelessWidget {
                           _description(),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Colors.white70,
-                            fontSize: 12.5,
+                          style: TextStyle(
+                            color: AppPlayerPalette.onMediaMuted,
+                            fontSize: context.tokens.sizes.playerLabel,
                             height: 1.25,
                           ),
                         ),
@@ -118,8 +120,10 @@ class PlaybackCompletionOverlay extends StatelessWidget {
                         child: OutlinedButton.icon(
                           key: const Key('mark-learning-complete'),
                           style: OutlinedButton.styleFrom(
-                            foregroundColor: Colors.white,
-                            side: const BorderSide(color: Colors.white38),
+                            foregroundColor: AppMediaPalette.onMedia,
+                            side: const BorderSide(
+                              color: AppPlayerPalette.onMediaDisabled,
+                            ),
                             padding: const EdgeInsets.symmetric(horizontal: 10),
                             visualDensity: VisualDensity.compact,
                           ),
@@ -132,7 +136,7 @@ class PlaybackCompletionOverlay extends StatelessWidget {
                                   dimension: 16,
                                   child: CircularProgressIndicator(
                                     strokeWidth: 2,
-                                    color: Colors.white,
+                                    color: AppMediaPalette.onMedia,
                                   ),
                                 )
                               : Icon(
@@ -166,7 +170,7 @@ class PlaybackCompletionOverlay extends StatelessWidget {
                                   dimension: 16,
                                   child: CircularProgressIndicator(
                                     strokeWidth: 2,
-                                    color: Colors.white,
+                                    color: AppMediaPalette.onMedia,
                                   ),
                                 )
                               : const Icon(Icons.play_arrow_rounded, size: 19),

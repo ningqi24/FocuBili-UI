@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import '../../../theme/palettes/player.dart';
+import '../../../core/ui/ui.dart';
 
 /// 播放或暂停标志从大到小淡出，整个反馈层不接收指针事件。
 class PlayerActionFeedback extends StatelessWidget {
@@ -20,8 +22,8 @@ class PlayerActionFeedback extends StatelessWidget {
           child: Center(
             child: TweenAnimationBuilder<double>(
               tween: Tween(begin: 0, end: 1),
-              duration: const Duration(milliseconds: 650),
-              curve: Curves.easeOutCubic,
+              duration: context.tokens.motion.feedbackAnim,
+              curve: context.tokens.motion.easeOutCubic,
               builder: (context, progress, child) => Opacity(
                 opacity: (1 - (progress - 0.35) / 0.65).clamp(0, 1),
                 child: Transform.scale(
@@ -31,14 +33,14 @@ class PlayerActionFeedback extends StatelessWidget {
               ),
               child: DecoratedBox(
                 decoration: const BoxDecoration(
-                  color: Colors.black45,
+                  color: AppPlayerPalette.scrimMedium,
                   shape: BoxShape.circle,
                 ),
                 child: Padding(
                   padding: const EdgeInsets.all(14),
                   child: Icon(
                     playing ? Icons.play_arrow_rounded : Icons.pause_rounded,
-                    color: Colors.white,
+                    color: AppMediaPalette.onMedia,
                     size: 52,
                   ),
                 ),
@@ -77,7 +79,7 @@ class PlayerSeekFeedback extends StatelessWidget {
             : constraints.maxHeight;
         return TweenAnimationBuilder<double>(
           tween: Tween(begin: 0, end: 1),
-          duration: const Duration(milliseconds: 1100),
+          duration: context.tokens.motion.feedbackHold,
           builder: (context, progress, child) => Opacity(
             opacity: (1 - (progress - 0.7) / 0.3).clamp(0, 1),
             child: Align(
@@ -89,7 +91,7 @@ class PlayerSeekFeedback extends StatelessWidget {
                 height: height.isFinite ? height : null,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.28),
+                    color: AppPlayerPalette.feedbackScrim,
                     borderRadius: BorderRadius.horizontal(
                       left: seconds > 0
                           ? Radius.elliptical(
@@ -126,9 +128,9 @@ class PlayerSeekFeedback extends StatelessWidget {
                             const SizedBox(height: 8),
                             Text(
                               '${seconds > 0 ? '快进' : '快退'} ${seconds.abs()} 秒',
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 14,
+                              style: TextStyle(
+                                color: AppMediaPalette.onMedia,
+                                fontSize: context.tokens.sizes.playerBody,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -177,7 +179,11 @@ class _MovingTrianglesPainter extends CustomPainter {
       canvas.drawPath(
         path,
         Paint()
-          ..color = Colors.white.withValues(alpha: 0.25 + (1 - phase) * 0.75),
+          ..color = Color.lerp(
+            AppMediaPalette.onMedia,
+            AppPlayerPalette.feedbackArrowFaded,
+            phase,
+          )!,
       );
     }
     canvas.restore();

@@ -8,6 +8,7 @@ import 'package:focubili/services/app_favorites_service.dart';
 import 'package:focubili/services/playback_video_surface.dart';
 import 'review_pr24_regression_test.dart'
     show ReviewLocalPlayback, ReviewOfflineLibrary;
+import 'support/app_test_harness.dart';
 
 /// Models Windows, where a Widget surface replaces an Android texture ID.
 class WidgetSurfacePlayback extends ReviewLocalPlayback
@@ -60,7 +61,7 @@ void main() {
   ) async {
     final service = WidgetSurfacePlayback();
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: ReviewOfflineLibrary.record.toPreview(),
           forceOffline: true,

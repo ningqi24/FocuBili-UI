@@ -76,7 +76,7 @@ class _FullscreenVideoTransformState extends State<FullscreenVideoTransform> {
       }
       _tapCandidate =
           event.timeStamp - _firstDownAt! <=
-              const Duration(milliseconds: 150) &&
+              const Duration(milliseconds: 150) && // token-allow: 逻辑时长，多指点击判定窗口
           _positions.entries.every(
             (entry) =>
                 (entry.value - _origins[entry.key]!).distance <= kTouchSlop,
@@ -134,9 +134,11 @@ class _FullscreenVideoTransformState extends State<FullscreenVideoTransform> {
       _beginPair();
     } else if (_positions.isEmpty && _usingTwoFingers) {
       setState(() {
+        const Duration doubleTapWindow = Duration(
+          milliseconds: 300, // token-allow: 逻辑时长，双指点击判定窗口
+        );
         if (_tapCandidate &&
-            event.timeStamp - _firstDownAt! <=
-                const Duration(milliseconds: 300)) {
+            event.timeStamp - _firstDownAt! <= doubleTapWindow) {
           _finishPairTap(event.timeStamp);
         } else {
           _lastTapAt = null;

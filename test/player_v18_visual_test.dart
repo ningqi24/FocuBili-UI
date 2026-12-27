@@ -12,6 +12,8 @@ import 'package:focubili/features/player/player_page.dart';
 import 'package:focubili/services/playback_video_surface.dart';
 import 'refactor_r3_feedback_test.dart' show FeedbackPlayback, video;
 import 'player_action_feedback_test.dart' show doubleTap;
+import 'package:focubili/core/theme/app_theme.dart';
+import 'support/app_test_harness.dart';
 
 const _captureDir = String.fromEnvironment('PLAYER_CAPTURE_DIR');
 
@@ -128,9 +130,11 @@ void main() {
       final body = TextEditingController(text: '完整保留上半部和下半部画面。');
       final capture = GlobalKey();
       await tester.pumpWidget(
-        MaterialApp(
-          theme: ThemeData(
-            fontFamily: _captureDir.isEmpty ? null : 'PlayerReview',
+        appTestApp(
+          theme: AppTheme.light().copyWith(
+            textTheme: AppTheme.light().textTheme.apply(
+              fontFamily: _captureDir.isEmpty ? null : 'PlayerReview',
+            ),
           ),
           home: Scaffold(
             body: RepaintBoundary(
@@ -199,9 +203,11 @@ void main() {
       final capture = GlobalKey();
       final playback = _SurfacePlayback();
       await tester.pumpWidget(
-        MaterialApp(
-          theme: ThemeData(
-            fontFamily: _captureDir.isEmpty ? null : 'PlayerReview',
+        appTestApp(
+          theme: AppTheme.light().copyWith(
+            textTheme: AppTheme.light().textTheme.apply(
+              fontFamily: _captureDir.isEmpty ? null : 'PlayerReview',
+            ),
           ),
           home: RepaintBoundary(
             key: capture,

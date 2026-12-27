@@ -8,6 +8,7 @@ export 'color_schemes.dart';
 export 'component_themes.dart';
 export 'glass.dart';
 export 'palettes/media.dart';
+export 'palettes/player.dart';
 export 'tokens.dart';
 export 'theme_bootstrap.dart';
 export 'typography.dart';

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/ui/ui.dart';
 
 /// A compact icon-over-label action shared by the four player library controls.
 class PlayerLibraryAction extends StatelessWidget {
@@ -30,7 +31,9 @@ class PlayerLibraryAction extends StatelessWidget {
         foregroundColor: selected
             ? Theme.of(context).colorScheme.primary
             : Theme.of(context).colorScheme.onSurface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        shape: RoundedRectangleBorder(
+          borderRadius: context.tokens.radii.controlSmall,
+        ),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -46,7 +49,7 @@ class PlayerLibraryAction extends StatelessWidget {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 12),
+            style: TextStyle(fontSize: context.tokens.sizes.playerLabel),
           ),
         ],
       ),

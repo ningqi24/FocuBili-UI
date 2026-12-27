@@ -8,6 +8,7 @@ import '../../../models/player_overlay_data.dart';
 import '../../../core/theme/app_text_scale.dart';
 import '../../../services/local_export_service.dart';
 import '../../../services/subtitle_export_service.dart';
+import '../../../core/ui/ui.dart';
 
 /// 在同一个面板选择字幕、刷新失败请求与预览字号，不把网络失败藏在短提示里。
 class PlayerSubtitleSheet extends StatefulWidget {
@@ -271,15 +272,15 @@ class _PlayerSubtitleSheetState extends State<PlayerSubtitleSheet> {
                       ),
                       width: double.infinity,
                       decoration: BoxDecoration(
-                        color: Colors.black87,
-                        borderRadius: BorderRadius.circular(8),
+                        color: AppMediaPalette.badge,
+                        borderRadius: context.tokens.radii.controlSmall,
                       ),
                       child: Text(
                         '这是字幕预览',
                         textScaler: AppTextScaleScope.subtitleScalerOf(context),
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          color: Colors.white,
+                          color: AppMediaPalette.onMedia,
                           fontSize: _fontSize,
                           height: 1.28,
                         ),
@@ -334,12 +335,13 @@ class _PlayerSubtitleSheetState extends State<PlayerSubtitleSheet> {
                                     color: Theme.of(
                                       context,
                                     ).colorScheme.secondaryContainer,
-                                    borderRadius: BorderRadius.circular(5),
+                                    borderRadius: context.tokens.radii.micro,
                                   ),
                                   child: Text(
                                     'AI',
                                     style: TextStyle(
-                                      fontSize: 11,
+                                      fontSize:
+                                          context.tokens.sizes.playerCaption,
                                       fontWeight: FontWeight.w600,
                                       color: Theme.of(
                                         context,
@@ -407,7 +409,9 @@ class _PlayerSubtitleSheetState extends State<PlayerSubtitleSheet> {
                             padding: const EdgeInsets.all(16),
                             child: SelectableText(
                               widget.diagnosticReport!(),
-                              style: const TextStyle(fontSize: 11),
+                              style: TextStyle(
+                                fontSize: context.tokens.sizes.playerCaption,
+                              ),
                             ),
                           ),
                           TextButton.icon(

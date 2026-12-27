@@ -20,19 +20,27 @@ MaterialApp appTestApp({
   TransitionBuilder? builder,
   NavigatorObserver? navigatorObserver,
   List<NavigatorObserver>? navigatorObservers,
+  GlobalKey<NavigatorState>? navigatorKey,
+  ThemeData? theme,
+  ThemeData? darkTheme,
   bool debugShowCheckedModeBanner = true,
 }) {
   final ThemeMode effectiveMode = initialTheme?.mode ?? themeMode;
   final Color? effectiveSeed = initialTheme?.seedColor ?? seedColor;
-  final ThemeData light = effectiveSeed == null
-      ? AppTheme.light()
-      : AppTheme.light(seedColor: effectiveSeed);
-  final ThemeData dark = effectiveSeed == null
-      ? AppTheme.dark()
-      : AppTheme.dark(seedColor: effectiveSeed);
+  final ThemeData light =
+      theme ??
+      (effectiveSeed == null
+          ? AppTheme.light()
+          : AppTheme.light(seedColor: effectiveSeed));
+  final ThemeData dark =
+      darkTheme ??
+      (effectiveSeed == null
+          ? AppTheme.dark()
+          : AppTheme.dark(seedColor: effectiveSeed));
   return MaterialApp(
     title: title ?? 'FocuBili-UI Test',
     debugShowCheckedModeBanner: debugShowCheckedModeBanner,
+    navigatorKey: navigatorKey,
     theme: light,
     darkTheme: dark,
     themeMode: effectiveMode,
@@ -58,6 +66,9 @@ Future<void> pumpAppTestWidget(
   TransitionBuilder? builder,
   NavigatorObserver? navigatorObserver,
   List<NavigatorObserver>? navigatorObservers,
+  GlobalKey<NavigatorState>? navigatorKey,
+  ThemeData? theme,
+  ThemeData? darkTheme,
   bool debugShowCheckedModeBanner = true,
 }) async {
   await tester.pumpWidget(
@@ -70,6 +81,9 @@ Future<void> pumpAppTestWidget(
       builder: builder,
       navigatorObserver: navigatorObserver,
       navigatorObservers: navigatorObservers,
+      navigatorKey: navigatorKey,
+      theme: theme,
+      darkTheme: darkTheme,
       debugShowCheckedModeBanner: debugShowCheckedModeBanner,
     ),
   );

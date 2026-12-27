@@ -9,6 +9,7 @@ mixin _PlayerOverlayCoordinator
         _PlayerViewportCoordinator {
   static const String _subtitleOffValue = '__focubili_subtitle_off__';
   static const Duration _danmakuNextSegmentPreloadThreshold = Duration(
+    // token-allow: 逻辑时长，下一段弹幕预加载阈值
     seconds: 30,
   );
   static const int _maximumCachedDanmakuSegments = 3;
@@ -54,7 +55,7 @@ mixin _PlayerOverlayCoordinator
   void _initializePlayerOverlayCoordinator({required TickerProvider vsync}) {
     _danmakuFrameController = AnimationController(
       vsync: vsync,
-      duration: const Duration(hours: 1),
+      duration: const Duration(hours: 1), // token-allow: 逻辑时长，弹幕帧时钟周期
     );
     _playerOverlayService =
         widget.playerOverlayService ?? createDefaultPlayerOverlayService();
@@ -669,8 +670,10 @@ mixin _PlayerOverlayCoordinator
       Duration.zero,
       (value, cue) => cue.to > value ? cue.to : value,
     );
-    if (duration > Duration.zero &&
-        maxEnd > duration + const Duration(seconds: 5)) {
+    const Duration cueLookback = Duration(
+      seconds: 5, // token-allow: 逻辑时长，弹幕段回看窗口
+    );
+    if (duration > Duration.zero && maxEnd > duration + cueLookback) {
       SubtitleDiagnosticLog.instance.record(
         bvid: bvid,
         cid: cid,
@@ -753,12 +756,15 @@ mixin _PlayerOverlayCoordinator
     if (_subtitleCuesLoading &&
         _subtitleCues.isEmpty &&
         !_playbackSnapshot.isInPictureInPicture) {
-      return const IgnorePointer(
+      return IgnorePointer(
         child: Center(
           child: Text(
             '正在加载字幕…',
             key: Key('subtitle-loading'),
-            style: TextStyle(color: Colors.white70, fontSize: 13),
+            style: TextStyle(
+              color: AppPlayerPalette.onMediaMuted,
+              fontSize: context.tokens.sizes.playerLabelLarge,
+            ),
           ),
         ),
       );
@@ -774,8 +780,8 @@ mixin _PlayerOverlayCoordinator
         child: Center(
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: Colors.black.withValues(alpha: 0.62),
-              borderRadius: BorderRadius.circular(8),
+              color: AppPlayerPalette.overlayScrim,
+              borderRadius: context.tokens.radii.controlSmall,
             ),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
@@ -787,11 +793,11 @@ mixin _PlayerOverlayCoordinator
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: Colors.white,
+                  color: AppMediaPalette.onMedia,
                   fontSize: _playbackPreferences.subtitleFontSize,
                   height: 1.28,
                   shadows: const <Shadow>[
-                    Shadow(color: Colors.black, blurRadius: 3),
+                    Shadow(color: AppPlayerPalette.canvasBlack, blurRadius: 3),
                   ],
                 ),
               ),
@@ -861,10 +867,10 @@ mixin _PlayerOverlayCoordinator
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
-                      const Text(
+                      Text(
                         '弹幕设置',
                         style: TextStyle(
-                          fontSize: 20,
+                          fontSize: context.tokens.sizes.playerDisplay,
                           fontWeight: FontWeight.bold,
                         ),
                       ),

@@ -359,19 +359,22 @@ mixin _PlayerAbRepeatCoordinator
         final epoch = _abRepeatEpoch;
         // A backend may finish a seek without delivering a usable position.
         // Do not hammer it with retries or leave an indefinitely stale loop.
-        _abRepeatSeekAckTimer ??= Timer(const Duration(seconds: 5), () {
-          _abRepeatSeekAckTimer = null;
-          final current = _playbackSnapshot;
-          if (_validAbRepeat(epoch, range) &&
-              _abRepeatAwaitingPosition &&
-              !_abRepeatUserPaused &&
-              (current.phase == PlaybackPhase.ended ||
-                  (current.phase == PlaybackPhase.ready &&
-                      current.isPlaying))) {
-            _clearAbRepeat();
-            _showTransientSnackBar('未能确认区间回跳，已关闭 A–B 循环');
-          }
-        });
+        _abRepeatSeekAckTimer ??= Timer(
+          const Duration(seconds: 5), // token-allow: 逻辑时长，跳转确认等待上限
+          () {
+            _abRepeatSeekAckTimer = null;
+            final current = _playbackSnapshot;
+            if (_validAbRepeat(epoch, range) &&
+                _abRepeatAwaitingPosition &&
+                !_abRepeatUserPaused &&
+                (current.phase == PlaybackPhase.ended ||
+                    (current.phase == PlaybackPhase.ready &&
+                        current.isPlaying))) {
+              _clearAbRepeat();
+              _showTransientSnackBar('未能确认区间回跳，已关闭 A–B 循环');
+            }
+          },
+        );
       }
       return ended;
     }

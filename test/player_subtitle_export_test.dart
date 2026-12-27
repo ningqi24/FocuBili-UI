@@ -7,6 +7,7 @@ import 'package:focubili/features/player/widgets/player_subtitle_sheet.dart';
 import 'package:focubili/models/player_overlay_data.dart';
 import 'package:focubili/platform/app_platform.dart';
 import 'package:focubili/services/local_export_service.dart';
+import 'support/app_test_harness.dart';
 
 /// 验证字幕面板的「导出时间轴」：只有提供条目加载能力时才出现，且不泄露失败细节。
 void main() {
@@ -33,7 +34,7 @@ void main() {
   Widget host({
     Future<SubtitleCueLoadResult> Function(SubtitleTrack)? loadCues,
     LocalExportService exportService = const LocalExportService(),
-  }) => MaterialApp(
+  }) => appTestApp(
     home: Scaffold(
       body: PlayerSubtitleSheet(
         videoLabel: '视频',

@@ -56,7 +56,10 @@ extension _PlayerControlsView on _PlayerPageState {
             fixedSize: Size.square(size.moreButton),
             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           ),
-          icon: const Icon(Icons.more_vert_rounded, color: Colors.white),
+          icon: const Icon(
+            Icons.more_vert_rounded,
+            color: AppMediaPalette.onMedia,
+          ),
           onPressed: () => unawaited(_openPlayerTools()),
         ),
       ),
@@ -76,8 +79,8 @@ extension _PlayerControlsView on _PlayerPageState {
                   ? _currentPart.title
                   : _activeVideo.title,
               style: TextStyle(
-                color: Colors.white,
-                fontSize: 14 * size.scale,
+                color: AppMediaPalette.onMedia,
+                fontSize: context.tokens.sizes.playerBody * size.scale,
                 fontWeight: FontWeight.w600,
               ),
             )
@@ -138,7 +141,7 @@ extension _PlayerControlsView on _PlayerPageState {
     final bool selected = part.cid == _currentPart.cid;
     final ColorScheme colors = Theme.of(context).colorScheme;
     final TextStyle labelStyle = TextStyle(
-      fontSize: 12,
+      fontSize: context.tokens.sizes.playerLabel,
       color: selected ? colors.onPrimaryContainer : colors.onSurface,
     );
     return ChoiceChip(
@@ -244,10 +247,10 @@ extension _PlayerControlsView on _PlayerPageState {
     final ColorScheme colors = Theme.of(context).colorScheme;
     return Material(
       color: selected ? colors.primaryContainer : AppTheme.sunkenOf(context),
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: context.tokens.radii.chip,
       child: InkWell(
         key: Key('part-${part.pageNumber}'),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: context.tokens.radii.chip,
         // 分P卡片函数保存旧进度并打开用户选择的新分P。
         onTap: () => unawaited(_changePart(part)),
         child: Padding(
@@ -261,7 +264,7 @@ extension _PlayerControlsView on _PlayerPageState {
                 style: TextStyle(
                   color: selected ? colors.onPrimaryContainer : null,
                   fontWeight: FontWeight.w600,
-                  fontSize: 13,
+                  fontSize: context.tokens.sizes.playerLabelLarge,
                 ),
               ),
               const SizedBox(height: 3),
@@ -271,7 +274,7 @@ extension _PlayerControlsView on _PlayerPageState {
                   text: part.title,
                   style: TextStyle(
                     color: selected ? colors.onPrimaryContainer : null,
-                    fontSize: 14,
+                    fontSize: context.tokens.sizes.playerBody,
                   ),
                 ),
               ),
@@ -285,7 +288,7 @@ extension _PlayerControlsView on _PlayerPageState {
   /// 创建当前平台的视频画面，并在横竖屏中统一应用用户选择的比例模式。
   Widget _buildVideoOutput() {
     if (_playbackSnapshot.audioOnly) {
-      return const ColoredBox(color: Color(0xff17131b));
+      return const ColoredBox(color: AppPlayerPalette.audioOnlyBackground);
     }
     final PlaybackService service = _playbackService;
     if (service is PlaybackVideoSurface) {
@@ -311,7 +314,7 @@ extension _PlayerControlsView on _PlayerPageState {
             ? Icons.pause_circle_outline_rounded
             : Icons.play_circle_outline_rounded,
         size: 86,
-        color: Colors.white24,
+        color: AppPlayerPalette.dividerOnMedia,
       ),
     );
   }
@@ -377,7 +380,7 @@ extension _PlayerControlsView on _PlayerPageState {
                 message ?? '无法播放此视频。',
                 key: const Key('playback-error'),
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: Colors.white),
+                style: const TextStyle(color: AppMediaPalette.onMedia),
               ),
               const SizedBox(height: 14),
               OutlinedButton.icon(
@@ -391,14 +394,14 @@ extension _PlayerControlsView on _PlayerPageState {
                         height: 16,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: Colors.white,
+                          color: AppMediaPalette.onMedia,
                         ),
                       )
                     : const Icon(Icons.refresh_rounded),
                 label: Text(_isRetrying ? '正在重试…' : '重试播放'),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.white,
-                  side: const BorderSide(color: Colors.white70),
+                  foregroundColor: AppMediaPalette.onMedia,
+                  side: const BorderSide(color: AppPlayerPalette.onMediaMuted),
                 ),
               ),
               if (_playbackSnapshot.canContinueAsGuest &&
@@ -408,7 +411,9 @@ extension _PlayerControlsView on _PlayerPageState {
                   onPressed: _isRetrying
                       ? null
                       : () => unawaited(_continuePlaybackAsGuest()),
-                  style: TextButton.styleFrom(foregroundColor: Colors.white),
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppMediaPalette.onMedia,
+                  ),
                   child: const Text('仅以游客播放本次视频'),
                 ),
             ],
@@ -422,12 +427,12 @@ extension _PlayerControlsView on _PlayerPageState {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              const CircularProgressIndicator(color: Colors.white),
+              const CircularProgressIndicator(color: AppMediaPalette.onMedia),
               const SizedBox(height: 14),
               Text(
                 message ?? '正在准备播放…',
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: Colors.white),
+                style: const TextStyle(color: AppMediaPalette.onMedia),
               ),
             ],
           ),

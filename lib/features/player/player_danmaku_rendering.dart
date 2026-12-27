@@ -295,12 +295,14 @@ class _DanmakuPainter extends CustomPainter {
 
   /// 把 B 站返回的 RGB 整数颜色转换为带不透明 Alpha 的 Flutter 颜色。
   static Color colorForEntry(DanmakuEntry entry) {
-    return Color(0xFF000000 | (entry.color & 0xFFFFFF));
+    return Color(AppPlayerPalette.danmakuAlphaMask | (entry.color & 0xFFFFFF));
   }
 
   /// 深色文字使用白描边，其余颜色使用黑描边，保证亮暗视频画面上都可阅读。
   static Color outlineColorFor(Color fillColor) {
-    return fillColor.computeLuminance() < 0.28 ? Colors.white : Colors.black;
+    return fillColor.computeLuminance() < 0.28
+        ? AppMediaPalette.onMedia
+        : AppPlayerPalette.canvasBlack;
   }
 
   /// 创建由帧控制器驱动的画笔；原生播放器状态只负责周期性校准时间锚点。

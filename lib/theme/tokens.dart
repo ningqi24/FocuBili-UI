@@ -36,12 +36,27 @@ abstract final class AppSizeRaw {
 
   /// 弹窗可滚动正文的最大高度占屏幕高度的比例（0.6）。
   static const double dialogScrollMaxHeightFactor = 0.6;
+
+  /// 播放器画面叠加字号档位：微型角标 9、极小标注 10、角标 11、紧凑标签 12、
+  /// 提示标签 13、正文 14、标题 16、听视频标题 17、大号图标 20。
+  static const double playerMicro = 9;
+  static const double playerCaptionSmall = 10;
+  static const double playerCaption = 11;
+  static const double playerLabel = 12;
+  static const double playerLabelLarge = 13;
+  static const double playerBody = 14;
+  static const double playerTitle = 16;
+  static const double playerHeading = 17;
+  static const double playerDisplay = 20;
 }
 
 /// 圆角原始值。
 abstract final class AppRadiusRaw {
+  static const double micro = 4;
   static const double xs = 6;
+  static const double controlSmall = 8;
   static const double sm = 10;
+  static const double panelSmall = 12;
   static const double md = 14;
   static const double section = 18;
   static const double card = 22;
@@ -76,6 +91,31 @@ abstract final class AppMotionRaw {
   /// 主题明暗切换的过渡时长。
   static const Duration themeSwitch = Duration(milliseconds: 140);
 
+  /// 快速退场（80ms）：播放器弹出菜单等紧凑浮层。
+  static const Duration exitFast = Duration(milliseconds: 80);
+
+  /// 播放器控制层/章节显隐动画（180ms）。
+  static const Duration overlay = Duration(milliseconds: 180);
+
+  /// 播放器控制栏淡出（260ms）。
+  static const Duration controls = Duration(milliseconds: 260);
+
+  /// 播放器合集/底部面板滑入（320ms）。
+  static const Duration panel = Duration(milliseconds: 320);
+
+  /// 播放器快进/快退反馈动画（650ms）。
+  static const Duration feedbackAnim = Duration(milliseconds: 650);
+
+  /// 播放器章节进度填充动画（900ms）。
+  static const Duration chapterFill = Duration(milliseconds: 900);
+
+  /// 线性进度/淡入曲线：用于需要匀速的播放器进度动画。
+  static const Curve linear = Curves.linear;
+  static const Curve easeOut = Curves.easeOut;
+  static const Curve easeIn = Curves.easeIn;
+  static const Curve easeOutCubic = Curves.easeOutCubic;
+  static const Curve easeInCubic = Curves.easeInCubic;
+
   /// 快启快收：起步快、收尾稳。
   static const Curve enterCurve = Cubic(0.2, 0.0, 0.0, 1.0);
   static const Curve exitCurve = Cubic(0.4, 0.0, 1.0, 1.0);
@@ -94,6 +134,35 @@ abstract final class AppMotionRaw {
     stiffness: 280,
     damping: 26,
   );
+}
+
+/// 内容层不透明度：用于列表选中、浮层表面与播放器进度等需要半透明叠加的语义值。
+abstract final class AppOpacityRaw {
+  static const double selection = 0.32;
+  static const double selectionStrong = 0.45;
+  static const double noteSelected = 0.22;
+  static const double noteIdle = 0.18;
+  static const double surfaceElevated = 0.9;
+  static const double panel = 0.97;
+  static const double scrollbar = 0.55;
+  static const double chapterActive = 0.72;
+  static const double chapterIdle = 0.2;
+}
+
+/// 语义不透明度。
+@immutable
+class AppSemanticOpacity {
+  const AppSemanticOpacity();
+
+  double get selection => AppOpacityRaw.selection;
+  double get selectionStrong => AppOpacityRaw.selectionStrong;
+  double get noteSelected => AppOpacityRaw.noteSelected;
+  double get noteIdle => AppOpacityRaw.noteIdle;
+  double get surfaceElevated => AppOpacityRaw.surfaceElevated;
+  double get panel => AppOpacityRaw.panel;
+  double get scrollbar => AppOpacityRaw.scrollbar;
+  double get chapterActive => AppOpacityRaw.chapterActive;
+  double get chapterIdle => AppOpacityRaw.chapterIdle;
 }
 
 /// 模糊半径原始值。
@@ -362,6 +431,15 @@ class AppSemanticSizes {
   double get barTitle => AppSizeRaw.barTitle;
   double get dialogScrollMaxHeightFactor =>
       AppSizeRaw.dialogScrollMaxHeightFactor;
+  double get playerMicro => AppSizeRaw.playerMicro;
+  double get playerCaptionSmall => AppSizeRaw.playerCaptionSmall;
+  double get playerCaption => AppSizeRaw.playerCaption;
+  double get playerLabel => AppSizeRaw.playerLabel;
+  double get playerLabelLarge => AppSizeRaw.playerLabelLarge;
+  double get playerBody => AppSizeRaw.playerBody;
+  double get playerTitle => AppSizeRaw.playerTitle;
+  double get playerHeading => AppSizeRaw.playerHeading;
+  double get playerDisplay => AppSizeRaw.playerDisplay;
 }
 
 /// 语义圆角。
@@ -369,8 +447,19 @@ class AppSemanticSizes {
 class AppSemanticRadii {
   const AppSemanticRadii();
 
+  /// 微型圆角（4）：进度条/角标点等极小元素。
+  BorderRadius get micro => BorderRadius.circular(AppRadiusRaw.micro);
+
   /// 小圆角（6）：媒体角标、微型封面等紧凑元素。
   BorderRadius get xs => BorderRadius.circular(AppRadiusRaw.xs);
+
+  /// 小控件圆角（8）：缩略图容器、紧凑按钮等。
+  BorderRadius get controlSmall =>
+      BorderRadius.circular(AppRadiusRaw.controlSmall);
+
+  /// 小面板圆角（12）：浮层小面板、列表项容器。
+  BorderRadius get panelSmall => BorderRadius.circular(AppRadiusRaw.panelSmall);
+
   BorderRadius get card => BorderRadius.circular(AppRadiusRaw.card);
   BorderRadius get panel => BorderRadius.circular(AppRadiusRaw.panel);
   BorderRadius get section => BorderRadius.circular(AppRadiusRaw.section);
@@ -410,6 +499,17 @@ class AppSemanticMotion {
   Curve get stateCurve => AppMotionRaw.stateCurve;
   SpringDescription get pressSpring => AppMotionRaw.pressSpring;
   SpringDescription get settleSpring => AppMotionRaw.settleSpring;
+  Duration get exitFast => AppMotionRaw.exitFast;
+  Duration get overlay => AppMotionRaw.overlay;
+  Duration get controls => AppMotionRaw.controls;
+  Duration get panel => AppMotionRaw.panel;
+  Duration get feedbackAnim => AppMotionRaw.feedbackAnim;
+  Duration get chapterFill => AppMotionRaw.chapterFill;
+  Curve get linear => AppMotionRaw.linear;
+  Curve get easeOut => AppMotionRaw.easeOut;
+  Curve get easeIn => AppMotionRaw.easeIn;
+  Curve get easeOutCubic => AppMotionRaw.easeOutCubic;
+  Curve get easeInCubic => AppMotionRaw.easeInCubic;
 }
 
 /// 语义玻璃材质：模糊半径、染色与发丝线。
@@ -613,6 +713,7 @@ class AppSemanticTokens extends ThemeExtension<AppSemanticTokens> {
   AppSemanticRadii get radii => const AppSemanticRadii();
   AppSemanticStroke get stroke => const AppSemanticStroke();
   AppSemanticMotion get motion => const AppSemanticMotion();
+  AppSemanticOpacity get opacity => const AppSemanticOpacity();
 
   /// 浅色语义 Token。
   factory AppSemanticTokens.light(AppAccentColors accent) {

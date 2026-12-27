@@ -47,7 +47,10 @@ class _FullscreenDeviceStatus extends StatelessWidget {
   }
 
   /// 构建左侧专注目标和倒计时；当前分 P 模式直接使用播放器真实观看剩余进度。
-  Widget _buildFocusStatus(FocusTimerController controller) {
+  Widget _buildFocusStatus(
+    BuildContext context,
+    FocusTimerController controller,
+  ) {
     final FocusSession? session = controller.activeSession;
     if (session == null) {
       return const SizedBox.shrink();
@@ -65,7 +68,7 @@ class _FullscreenDeviceStatus extends StatelessWidget {
       children: <Widget>[
         Icon(
           paused ? Icons.pause_rounded : Icons.timer_outlined,
-          color: Colors.white70,
+          color: AppPlayerPalette.onMediaMuted,
           size: 11,
         ),
         const SizedBox(width: 3),
@@ -76,9 +79,9 @@ class _FullscreenDeviceStatus extends StatelessWidget {
               key: const Key('fullscreen-focus-goal'),
               text: session.goal,
               scrollAfterCharacters: 12,
-              style: const TextStyle(
-                color: Colors.white70,
-                fontSize: 10,
+              style: TextStyle(
+                color: AppPlayerPalette.onMediaMuted,
+                fontSize: context.tokens.sizes.playerCaptionSmall,
                 height: 1,
               ),
             ),
@@ -88,9 +91,9 @@ class _FullscreenDeviceStatus extends StatelessWidget {
         Text(
           _formatRemaining(visibleRemaining),
           key: const Key('fullscreen-focus-remaining'),
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 10,
+          style: TextStyle(
+            color: AppMediaPalette.onMedia,
+            fontSize: context.tokens.sizes.playerCaptionSmall,
             height: 1,
             fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
           ),
@@ -126,16 +129,16 @@ class _FullscreenDeviceStatus extends StatelessWidget {
                             listenable: focusController!,
                             // 专注刷新函数只重建左侧目标和倒计时，不重复读取电量。
                             builder: (BuildContext context, Widget? child) =>
-                                _buildFocusStatus(focusController!),
+                                _buildFocusStatus(context, focusController!),
                           ),
                   ),
                 ),
                 Text(
                   _formatClock(),
                   key: const Key('fullscreen-local-clock'),
-                  style: const TextStyle(
-                    color: Colors.white70,
-                    fontSize: 10,
+                  style: TextStyle(
+                    color: AppPlayerPalette.onMediaMuted,
+                    fontSize: context.tokens.sizes.playerCaptionSmall,
                     height: 1,
                   ),
                 ),
@@ -149,9 +152,9 @@ class _FullscreenDeviceStatus extends StatelessWidget {
                           Text(
                             networkTypeLabel,
                             key: const Key('player-network-type'),
-                            style: const TextStyle(
-                              color: Colors.white70,
-                              fontSize: 10,
+                            style: TextStyle(
+                              color: AppPlayerPalette.onMediaMuted,
+                              fontSize: context.tokens.sizes.playerCaptionSmall,
                               height: 1,
                             ),
                           ),
@@ -160,16 +163,16 @@ class _FullscreenDeviceStatus extends StatelessWidget {
                         if (batteryPercent != null) ...<Widget>[
                           const Icon(
                             Icons.battery_full_rounded,
-                            color: Colors.white70,
+                            color: AppPlayerPalette.onMediaMuted,
                             size: 12,
                           ),
                           const SizedBox(width: 2),
                           Text(
                             '$batteryPercent%',
                             key: const Key('fullscreen-battery'),
-                            style: const TextStyle(
-                              color: Colors.white70,
-                              fontSize: 10,
+                            style: TextStyle(
+                              color: AppPlayerPalette.onMediaMuted,
+                              fontSize: context.tokens.sizes.playerCaptionSmall,
                               height: 1,
                             ),
                           ),

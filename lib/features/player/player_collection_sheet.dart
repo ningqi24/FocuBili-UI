@@ -281,8 +281,8 @@ class _CollectionPickerSheetState extends State<_CollectionPickerSheet> {
       if (animated) {
         _scrollController.animateTo(
           target,
-          duration: const Duration(milliseconds: 320),
-          curve: Curves.easeOutCubic,
+          duration: context.tokens.motion.panel,
+          curve: context.tokens.motion.easeOutCubic,
         );
       } else {
         _scrollController.jumpTo(target);
@@ -330,7 +330,7 @@ class _CollectionPickerSheetState extends State<_CollectionPickerSheet> {
   Widget _buildThumbnail(VideoCollectionEntry entry, bool current) {
     final WatchHistoryEntry? history = widget.watchHistoryByBvid[entry.bvid];
     return ClipRRect(
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: context.tokens.radii.controlSmall,
       child: Stack(
         children: <Widget>[
           if (entry.thumbnailUrl.isEmpty)
@@ -338,7 +338,7 @@ class _CollectionPickerSheetState extends State<_CollectionPickerSheet> {
               width: 96,
               height: 54,
               child: ColoredBox(
-                color: Colors.black26,
+                color: AppPlayerPalette.scrimSubtle,
                 child: Icon(Icons.video_library_outlined),
               ),
             )
@@ -353,7 +353,7 @@ class _CollectionPickerSheetState extends State<_CollectionPickerSheet> {
                     width: 96,
                     height: 54,
                     child: ColoredBox(
-                      color: Colors.black26,
+                      color: AppPlayerPalette.scrimSubtle,
                       child: Icon(Icons.broken_image_outlined),
                     ),
                   ),
@@ -369,14 +369,17 @@ class _CollectionPickerSheetState extends State<_CollectionPickerSheet> {
             bottom: 3,
             child: DecoratedBox(
               decoration: BoxDecoration(
-                color: Colors.black87,
-                borderRadius: BorderRadius.circular(4),
+                color: AppMediaPalette.badge,
+                borderRadius: context.tokens.radii.micro,
               ),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
                 child: Text(
                   _formatDuration(entry.duration),
-                  style: const TextStyle(color: Colors.white, fontSize: 9),
+                  style: TextStyle(
+                    color: AppMediaPalette.onMedia,
+                    fontSize: context.tokens.sizes.playerMicro,
+                  ),
                 ),
               ),
             ),
@@ -398,9 +401,11 @@ class _CollectionPickerSheetState extends State<_CollectionPickerSheet> {
       padding: const EdgeInsets.only(bottom: 4),
       child: Material(
         color: (_selecting ? checked : current)
-            ? colors.primaryContainer.withValues(alpha: 0.45)
-            : Colors.transparent,
-        borderRadius: BorderRadius.circular(12),
+            ? colors.primaryContainer.withValues(
+                alpha: context.tokens.opacity.selectionStrong,
+              )
+            : context.tokens.colors.transparent,
+        borderRadius: context.tokens.radii.panelSmall,
         clipBehavior: Clip.antiAlias,
         child: ListTile(
           key: Key('collection-sheet-${entry.bvid}'),
@@ -548,7 +553,7 @@ class _CollectionPickerSheetState extends State<_CollectionPickerSheet> {
                               ),
                         isDense: true,
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: context.tokens.radii.control,
                         ),
                       ),
                     ),

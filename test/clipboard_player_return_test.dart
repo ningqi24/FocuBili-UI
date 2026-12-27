@@ -8,6 +8,7 @@ import 'package:focubili/models/video_preview.dart';
 import 'package:focubili/platform/app_platform.dart';
 import 'package:focubili/services/native_playback_service.dart';
 import 'package:focubili/services/player_route_session.dart';
+import 'support/app_test_harness.dart';
 
 /// 使用真实通道所有权和播放命令，模拟初始化时原生推送空状态。
 class ReturningPlayback extends NativePlaybackService {
@@ -119,7 +120,7 @@ void main() {
     final original = ReturningPlayback();
     final firstVideo = VideoPreview.placeholder();
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         navigatorKey: navigator,
         home: PlayerPage(
           video: firstVideo,

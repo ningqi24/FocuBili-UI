@@ -24,7 +24,7 @@ class PlayerNoticeController extends ChangeNotifier {
   /// 显示或续期一条提示，到期时只移除这一条。
   void show(
     String message, {
-    Duration duration = const Duration(seconds: 3),
+    Duration duration = const Duration(seconds: 3), // token-allow: 逻辑时长，提示默认停留
     String? actionLabel,
     VoidCallback? onAction,
   }) {

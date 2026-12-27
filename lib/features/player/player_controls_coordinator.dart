@@ -13,14 +13,19 @@ mixin _PlayerControlsCoordinator
         _PlayerSleepTimerCoordinator,
         _PlayerOverlayCoordinator,
         _PlayerAbRepeatCoordinator {
-  static const Duration _controlsAutoHideDelay = Duration(seconds: 5);
-  static const Duration _transientHintDuration = Duration(seconds: 3);
-  static const AnimationStyle _playerPopupMenuAnimationStyle = AnimationStyle(
-    duration: Duration(milliseconds: 100),
-    reverseDuration: Duration(milliseconds: 80),
-    curve: Curves.easeOut,
-    reverseCurve: Curves.easeIn,
+  static const Duration _controlsAutoHideDelay = Duration(
+    seconds: 5, // token-allow: 逻辑时长，控制栏自动隐藏延迟
   );
+  static const Duration _transientHintDuration = Duration(
+    seconds: 3, // token-allow: 逻辑时长，临时提示停留
+  );
+  static AnimationStyle _playerPopupMenuAnimationStyle(BuildContext context) =>
+      AnimationStyle(
+        duration: context.tokens.motion.feedback,
+        reverseDuration: context.tokens.motion.exitFast,
+        curve: context.tokens.motion.easeOut,
+        reverseCurve: context.tokens.motion.easeIn,
+      );
   static const double _expandedPartItemHeight = 76;
 
   /// 说明控制层已经安排自动隐藏，供播放快照协调器避免重复创建计时器。
@@ -392,8 +397,8 @@ mixin _PlayerControlsCoordinator
     final double target = (index ~/ 2) * (_expandedPartItemHeight + 8);
     _partScrollController.animateTo(
       target.clamp(0, _partScrollController.position.maxScrollExtent),
-      duration: const Duration(milliseconds: 260),
-      curve: Curves.easeOut,
+      duration: context.tokens.motion.controls,
+      curve: context.tokens.motion.easeOut,
     );
   }
 
@@ -505,9 +510,12 @@ mixin _PlayerControlsCoordinator
     _stopPlayerStatusUpdates();
     _playerClock = DateTime.now();
     unawaited(_refreshPlayerDeviceStatus());
-    _playerStatusTimer = Timer.periodic(const Duration(minutes: 1), (_) {
-      _refreshPlayerStatus();
-    });
+    _playerStatusTimer = Timer.periodic(
+      const Duration(minutes: 1), // token-allow: 逻辑时长，状态栏时钟每分钟刷新
+      (_) {
+        _refreshPlayerStatus();
+      },
+    );
   }
 
   /// 停止播放器设备状态定时器，避免退出页面后仍保留回调。

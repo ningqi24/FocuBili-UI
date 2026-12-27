@@ -5,6 +5,7 @@ import 'package:focubili/features/player/player_page.dart';
 import 'package:focubili/platform/app_platform.dart';
 import 'refactor_r3_feedback_test.dart'
     show FeedbackPlayback, FeedbackLibrary, video;
+import 'support/app_test_harness.dart';
 
 /// Detects accidental seek commands when a second finger cancels a single-finger preview.
 class PictureGesturePlayback extends FeedbackPlayback {
@@ -27,7 +28,7 @@ void main() {
     (tester) async {
       final backend = PictureGesturePlayback();
       await tester.pumpWidget(
-        MaterialApp(
+        appTestApp(
           home: PlayerPage(
             video: video,
             appPlatform: AppPlatform.android,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:focubili/features/player/widgets/player_feedback_layout.dart';
 import 'package:focubili/features/player/widgets/player_notice_controller.dart';
+import 'support/app_test_harness.dart';
 
 /// 核验提示计时、真实控制栏避让、叠放和小空间中的操作可达性。
 void main() {
@@ -29,7 +30,7 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     for (final scale in [.8, 1.0, 2.0]) {
       await tester.pumpWidget(
-        MaterialApp(
+        appTestApp(
           home: Scaffold(
             body: Stack(
               children: [
@@ -79,7 +80,7 @@ void main() {
   testWidgets('小反馈视口可滚动到操作按钮而不进入播放栏', (tester) async {
     var clicked = false;
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: Scaffold(
           body: SizedBox(
             height: 180,
@@ -121,7 +122,7 @@ void main() {
   testWidgets('普通提示透传触摸且隐藏播放栏后反馈空间恢复', (tester) async {
     var taps = 0;
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: Scaffold(
           body: SizedBox(
             height: 180,
@@ -162,7 +163,7 @@ void main() {
     var first = true;
     late StateSetter rebuild;
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: Scaffold(
           body: SizedBox(
             height: 220,
@@ -200,7 +201,7 @@ void main() {
     var adjustment = false;
     late StateSetter rebuild;
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: Scaffold(
           body: SizedBox(
             width: 640,

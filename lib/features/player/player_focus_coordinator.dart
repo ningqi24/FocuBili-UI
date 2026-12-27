@@ -205,9 +205,12 @@ mixin _PlayerFocusCoordinator on State<PlayerPage> {
     }
     _focusSeekTransitionActive = true;
     _focusSeekTransitionTimer?.cancel();
-    _focusSeekTransitionTimer = Timer(const Duration(milliseconds: 1500), () {
-      _finishFocusSeekTransition();
-    });
+    _focusSeekTransitionTimer = Timer(
+      const Duration(milliseconds: 1500), // token-allow: 逻辑时长，跳转过渡提示保持
+      () {
+        _finishFocusSeekTransition();
+      },
+    );
   }
 
   /// 结束快进保护窗口，并按需把期间最后一个真实播放状态同步给专注控制器。

@@ -6,6 +6,8 @@ import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter/services.dart';
 
 import 'player_ab_repeat_sheet.dart';
+import '../../../theme/palettes/player.dart';
+import '../../../core/ui/ui.dart';
 
 /// Positions the non-modal fullscreen editor inside the actual feedback lane.
 class PlayerAbRepeatDock extends StatefulWidget {
@@ -172,15 +174,15 @@ class _PlayerAbRepeatDockState extends State<PlayerAbRepeatDock> {
             child: DecoratedBox(
               decoration: BoxDecoration(
                 color: _focusHighlighted || _dragStart != null
-                    ? const Color(0x29A9C6FF)
-                    : Colors.transparent,
-                borderRadius: BorderRadius.circular(10),
+                    ? AppPlayerPalette.abRepeatGripHighlight
+                    : context.tokens.colors.transparent,
+                borderRadius: context.tokens.radii.chip,
               ),
               child: const Center(
                 child: Icon(
                   Icons.drag_indicator_rounded,
                   size: 19,
-                  color: Color(0xBBDCE7FB),
+                  color: AppPlayerPalette.abRepeatGripIcon,
                 ),
               ),
             ),
@@ -224,10 +226,12 @@ class _PlayerAbRepeatDockState extends State<PlayerAbRepeatDock> {
               constraints: BoxConstraints(maxHeight: availableHeight),
               child: Material(
                 key: const Key('ab-repeat-floating-editor'),
-                color: const Color(0xDE111827),
+                color: AppPlayerPalette.abRepeatSurface,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(15),
-                  side: const BorderSide(color: Color(0x3DE3EDFF)),
+                  borderRadius: context.tokens.radii.control,
+                  side: const BorderSide(
+                    color: AppPlayerPalette.abRepeatBorder,
+                  ),
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: Row(

@@ -11,6 +11,7 @@ import 'package:focubili/services/bilibili_auth_service.dart';
 import 'package:focubili/services/desktop_player_overlay_service.dart';
 import 'package:focubili/services/player_overlay_service.dart';
 import 'fixtures/subtitle_wbi_navigation.dart';
+import 'support/app_test_harness.dart';
 
 class _Cookies implements BilibiliCookieStore {
   @override
@@ -156,14 +157,23 @@ void main() {
       await tester.pumpWidget(
         RepaintBoundary(
           key: const Key('source-menu-capture'),
-          child: MaterialApp(
-            theme: ThemeData(fontFamily: 'SubtitleSource'),
-            builder: (context, child) => MediaQuery(
-              data: MediaQuery.of(
-                context,
-              ).copyWith(textScaler: const TextScaler.linear(2)),
-              child: child!,
-            ),
+          child: appTestApp(
+            builder: (context, child) {
+              final ThemeData theme = Theme.of(context);
+              return Theme(
+                data: theme.copyWith(
+                  textTheme: theme.textTheme.apply(
+                    fontFamily: 'SubtitleSource',
+                  ),
+                ),
+                child: MediaQuery(
+                  data: MediaQuery.of(
+                    context,
+                  ).copyWith(textScaler: const TextScaler.linear(2)),
+                  child: child!,
+                ),
+              );
+            },
             home: Scaffold(
               body: PlayerSubtitleSheet(
                 videoLabel: 'fixture',

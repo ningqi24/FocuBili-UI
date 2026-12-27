@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import '../../../theme/palettes/player.dart';
+import '../../../core/ui/ui.dart';
 
 enum _FeedbackSlot { top, bottom, bottomOverlay, feedback }
 
@@ -53,9 +55,12 @@ class _PlayerFeedbackViewportState extends State<PlayerFeedbackViewport> {
     if (widget.controlsVisible) {
       _reserveControls = true;
     } else {
-      _fadeTimer = Timer(const Duration(milliseconds: 180), () {
-        if (mounted) setState(() => _reserveControls = false);
-      });
+      _fadeTimer = Timer(
+        const Duration(milliseconds: 180), // token-allow: 逻辑时长，控制栏隐藏后释放占位延迟
+        () {
+          if (mounted) setState(() => _reserveControls = false);
+        },
+      );
     }
   }
 
@@ -248,8 +253,8 @@ class _PlayerFeedbackStackState extends State<PlayerFeedbackStack> {
                       tween: Tween(begin: 1, end: item.visible ? 1 : 0),
                       duration: MediaQuery.disableAnimationsOf(context)
                           ? Duration.zero
-                          : const Duration(milliseconds: 160),
-                      curve: Curves.easeOutCubic,
+                          : context.tokens.motion.enter,
+                      curve: context.tokens.motion.easeOutCubic,
                       onEnd: () {
                         if (!mounted) return;
                         final index = _items.indexWhere(
@@ -397,12 +402,15 @@ class PlayerNoticeCard extends StatelessWidget {
   final VoidCallback? onAction;
 
   /// 文本支持换行，操作按钮只在有有效回调时显示。
-  Widget _buildText() => Text(
+  Widget _buildText(BuildContext context) => Text(
     message,
     maxLines: 2,
     overflow: TextOverflow.ellipsis,
     textAlign: TextAlign.center,
-    style: const TextStyle(color: Colors.white, fontSize: 13),
+    style: TextStyle(
+      color: AppMediaPalette.onMedia,
+      fontSize: context.tokens.sizes.playerLabelLarge,
+    ),
   );
 
   /// 以紧凑半透明背景显示文字，避免播放栏缩放连带放大提示。
@@ -411,13 +419,13 @@ class PlayerNoticeCard extends StatelessWidget {
     liveRegion: true,
     child: DecoratedBox(
       decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.82),
-        borderRadius: BorderRadius.circular(12),
+        color: AppPlayerPalette.feedbackCardBackground,
+        borderRadius: context.tokens.radii.panelSmall,
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
         child: onAction == null || actionLabel == null
-            ? _buildText()
+            ? _buildText(context)
             : Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -426,7 +434,7 @@ class PlayerNoticeCard extends StatelessWidget {
                   TextButton(
                     onPressed: onAction,
                     style: TextButton.styleFrom(
-                      foregroundColor: Colors.white,
+                      foregroundColor: AppMediaPalette.onMedia,
                       padding: const EdgeInsets.symmetric(horizontal: 8),
                       visualDensity: VisualDensity.compact,
                     ),

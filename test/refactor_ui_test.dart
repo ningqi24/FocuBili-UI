@@ -19,7 +19,6 @@ import 'package:focubili/services/app_favorites_service.dart';
 import 'package:focubili/services/player_route_session.dart';
 import 'review_pr24_regression_test.dart'
     show ReviewLocalPlayback, ReviewOfflineLibrary;
-
 import 'support/app_test_harness.dart';
 
 /// Captures generated widget renderings when explicitly requested, without committing outputs.
@@ -80,7 +79,7 @@ void main() {
       final preferences = PendingPlaybackPreferences();
       final video = ReviewOfflineLibrary.record.toPreview();
       await tester.pumpWidget(
-        MaterialApp(
+        appTestApp(
           navigatorKey: navigation,
           home: PlayerPage(
             video: video,
@@ -272,7 +271,7 @@ void main() {
       await tester.pumpWidget(
         RepaintBoundary(
           key: key,
-          child: MaterialApp(
+          child: appTestApp(
             theme: AppTheme.light().copyWith(
               textTheme: AppTheme.light().textTheme.apply(
                 fontFamily: 'ReviewUI',

@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import '../../../models/video_note.dart';
 import '../../../models/playback_buffer_range.dart';
 import '../../notes/video_note_composer.dart' show formatVideoNotePosition;
+import '../../../theme/palettes/player.dart';
+import '../../../core/ui/ui.dart';
 
 /// 普通进度条、章节条和笔记旗标共用的真实轨道几何。
 class PlayerTimelineGeometry {
@@ -94,7 +96,7 @@ class PlayerTimelineTrackShape extends RoundedRectSliderTrackShape {
       if (inactive.width <= 0) continue;
       context.canvas.drawRRect(
         RRect.fromRectAndRadius(inactive, Radius.circular(rect.height / 2)),
-        Paint()..color = Colors.white.withValues(alpha: .52),
+        Paint()..color = AppPlayerPalette.timelineInactive,
       );
     }
   }
@@ -185,14 +187,14 @@ class _MiniProgressPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final track = Offset.zero & size;
-    canvas.drawRect(track, Paint()..color = Colors.white24);
+    canvas.drawRect(track, Paint()..color = AppPlayerPalette.dividerOnMedia);
     for (final rect in playbackBufferRects(
       ranges,
       duration,
       track,
       direction,
     )) {
-      canvas.drawRect(rect, Paint()..color = Colors.white54);
+      canvas.drawRect(rect, Paint()..color = AppPlayerPalette.onMediaFaint);
     }
     final progress = size.width * value.clamp(0, 1);
     canvas.drawRect(
@@ -309,9 +311,9 @@ class PlayerNoteFlags extends StatelessWidget {
                       size: 14,
                       color: flagColor,
                       shadows: const [
-                        Shadow(color: Colors.black87, blurRadius: 2),
+                        Shadow(color: AppMediaPalette.badge, blurRadius: 2),
                         Shadow(
-                          color: Colors.black54,
+                          color: AppMediaPalette.scrim,
                           offset: Offset(0, 1),
                           blurRadius: 1,
                         ),

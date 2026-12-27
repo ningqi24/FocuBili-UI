@@ -5,6 +5,8 @@ import 'package:focubili/features/common/app_network_image.dart';
 import 'package:flutter/material.dart';
 
 import '../../../models/player_enhancement.dart';
+import '../../../theme/palettes/player.dart';
+import '../../../core/ui/ui.dart';
 
 /// 让 B 站图片 CDN 返回与网页播放页一致的章节预览图资源。
 const Map<String, String> _bilibiliChapterPreviewHeaders = <String, String>{
@@ -58,8 +60,8 @@ Future<void> showVideoChapterPanel({
     context: context,
     barrierDismissible: true,
     barrierLabel: '关闭分段信息',
-    barrierColor: Colors.black54,
-    transitionDuration: const Duration(milliseconds: 180),
+    barrierColor: AppMediaPalette.scrim,
+    transitionDuration: context.tokens.motion.overlay,
     pageBuilder:
         (
           BuildContext dialogContext,
@@ -91,7 +93,7 @@ Future<void> showVideoChapterPanel({
                 .animate(
                   CurvedAnimation(
                     parent: primaryAnimation,
-                    curve: Curves.easeOutCubic,
+                    curve: context.tokens.motion.easeOutCubic,
                   ),
                 ),
             child: child,
@@ -139,9 +141,13 @@ class VideoChapterStrip extends StatelessWidget {
               flex: math.max(chapters[index].duration.inMilliseconds, 1),
               child: Material(
                 color: index == activeIndex
-                    ? colors.primary.withValues(alpha: compact ? 0.72 : 0.2)
+                    ? colors.primary.withValues(
+                        alpha: compact
+                            ? context.tokens.opacity.chapterActive
+                            : context.tokens.opacity.chapterIdle,
+                      )
                     : onDarkSurface
-                    ? Colors.black45
+                    ? AppPlayerPalette.scrimMedium
                     : colors.surfaceContainerHighest,
                 child: InkWell(
                   key: ValueKey<String>('video-chapter-strip-$index'),
@@ -157,7 +163,7 @@ class VideoChapterStrip extends StatelessWidget {
                           text: chapters[index].title,
                           style: TextStyle(
                             color: onDarkSurface
-                                ? Colors.white
+                                ? AppMediaPalette.onMedia
                                 : index == activeIndex
                                 ? colors.primary
                                 : colors.onSurfaceVariant,
@@ -176,7 +182,9 @@ class VideoChapterStrip extends StatelessWidget {
             ),
             if (index < chapters.length - 1)
               ColoredBox(
-                color: onDarkSurface ? Colors.white38 : colors.outlineVariant,
+                color: onDarkSurface
+                    ? AppPlayerPalette.onMediaDisabled
+                    : colors.outlineVariant,
                 child: const SizedBox(width: 1),
               ),
           ],
@@ -277,26 +285,31 @@ class _ChapterMarqueeLabelState extends State<_ChapterMarqueeLabel> {
 
   /// 让标题停留、滚到末尾再回到开头，完整展示一次后保持静止避免持续占用动画帧。
   Future<void> _runScrollCycle(int token, double distance) async {
-    await Future<void>.delayed(const Duration(milliseconds: 900));
+    final Curve scrollCurve = context.tokens.motion.linear;
+    await Future<void>.delayed(
+      const Duration(milliseconds: 900), // token-allow: 逻辑时长，标题滚动停留节奏
+    );
     if (!_canContinueScrolling(token)) {
       return;
     }
     await _scrollController.animateTo(
       distance,
       duration: _scrollDurationFor(distance),
-      curve: Curves.linear,
+      curve: scrollCurve,
     );
     if (!_canContinueScrolling(token)) {
       return;
     }
-    await Future<void>.delayed(const Duration(milliseconds: 650));
+    await Future<void>.delayed(
+      const Duration(milliseconds: 650), // token-allow: 逻辑时长，标题滚动往返节奏
+    );
     if (!_canContinueScrolling(token)) {
       return;
     }
     await _scrollController.animateTo(
       0,
       duration: _scrollDurationFor(distance),
-      curve: Curves.linear,
+      curve: scrollCurve,
     );
   }
 
@@ -440,8 +453,10 @@ class _VideoChapterPanelState extends State<VideoChapterPanel> {
     );
     final ColorScheme colors = Theme.of(context).colorScheme;
     return Material(
-      color: selected ? colors.primaryContainer : Colors.transparent,
-      borderRadius: BorderRadius.circular(14),
+      color: selected
+          ? colors.primaryContainer
+          : context.tokens.colors.transparent,
+      borderRadius: context.tokens.radii.control,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         key: ValueKey<String>('video-chapter-item-$index'),
@@ -456,7 +471,7 @@ class _VideoChapterPanelState extends State<VideoChapterPanel> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               ClipRRect(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: context.tokens.radii.chip,
                 child: SizedBox(
                   width: 156,
                   child: AspectRatio(

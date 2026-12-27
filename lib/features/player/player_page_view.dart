@@ -49,7 +49,7 @@ extension _PlayerPageView on _PlayerPageState {
             Expanded(
               child: ColoredBox(
                 key: const Key('player-workspace-video'),
-                color: Colors.black,
+                color: AppPlayerPalette.canvasBlack,
                 // 左侧播放器填满工作区；真实视频比例由用户选择的画幅模式在 Texture 层处理。
                 child: player,
               ),
@@ -184,13 +184,17 @@ extension _PlayerPageView on _PlayerPageState {
                     IgnorePointer(
                       key: const Key('software-brightness-overlay'),
                       child: ColoredBox(
-                        color: Colors.black.withValues(alpha: 1 - _brightness),
+                        color: Color.lerp(
+                          AppPlayerPalette.canvasBlack,
+                          context.tokens.colors.transparent,
+                          _brightness,
+                        )!,
                       ),
                     ),
                   if (_playbackSnapshot.isRestoringPosition)
                     const ColoredBox(
                       key: Key('player-resume-position-gate'),
-                      color: Colors.black,
+                      color: AppPlayerPalette.canvasBlack,
                     ),
                   // A–B 标记条覆盖在画面之上，全屏与详情页共用同一份编辑状态。
                   if (_abRepeatEditorVisible)
@@ -230,7 +234,7 @@ extension _PlayerPageView on _PlayerPageState {
           // 指针被系统取消时优先撤销预览，避免取消事件被拖动识别器当作普通松手。
           onPointerCancel: _handlePlayerPointerCancel,
           child: ColoredBox(
-            color: Colors.black,
+            color: AppPlayerPalette.canvasBlack,
             child: Stack(
               fit: StackFit.expand,
               children: <Widget>[
@@ -251,7 +255,7 @@ extension _PlayerPageView on _PlayerPageState {
                   child: IgnorePointer(
                     child: AnimatedOpacity(
                       opacity: !_showControls && !inPictureInPicture ? 1 : 0,
-                      duration: const Duration(milliseconds: 180),
+                      duration: context.tokens.motion.overlay,
                       child: PlayerMiniProgress(
                         key: const Key('mini-progress'),
                         value: _progress,
@@ -267,19 +271,19 @@ extension _PlayerPageView on _PlayerPageState {
                       _showControls && !_controlsLocked && !inPictureInPicture
                       ? 1
                       : 0,
-                  duration: const Duration(milliseconds: 180),
+                  duration: context.tokens.motion.overlay,
                   // 渐变层不能拦截画面手势；提示和控制栏分别管理显示状态。
-                  child: const IgnorePointer(
+                  child: IgnorePointer(
                     child: DecoratedBox(
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
                           colors: <Color>[
-                            Colors.black54,
-                            Colors.transparent,
-                            Colors.transparent,
-                            Colors.black87,
+                            AppMediaPalette.scrim,
+                            context.tokens.colors.transparent,
+                            context.tokens.colors.transparent,
+                            AppMediaPalette.badge,
                           ],
                         ),
                       ),
@@ -393,7 +397,7 @@ extension _PlayerPageView on _PlayerPageState {
                                 child: Text(
                                   _formatProgress(),
                                   style: TextStyle(
-                                    color: Colors.white,
+                                    color: AppMediaPalette.onMedia,
                                     fontSize: controlSize.labelFont,
                                   ),
                                 ),
@@ -420,8 +424,9 @@ extension _PlayerPageView on _PlayerPageState {
                                     padding: EdgeInsets.zero,
                                     // 菜单使用短动画，避免点击控制项后仍感觉慢半拍。
                                     popUpAnimationStyle:
-                                        _PlayerControlsCoordinator
-                                            ._playerPopupMenuAnimationStyle,
+                                        _PlayerControlsCoordinator._playerPopupMenuAnimationStyle(
+                                          context,
+                                        ),
                                     // 清晰度菜单选择函数保留进度后重新请求播放源。
                                     onSelected: (int quality) =>
                                         unawaited(_changeQuality(quality)),
@@ -463,8 +468,9 @@ extension _PlayerPageView on _PlayerPageState {
                                   padding: EdgeInsets.zero,
                                   // 菜单使用短动画，避免点击控制项后仍感觉慢半拍。
                                   popUpAnimationStyle:
-                                      _PlayerControlsCoordinator
-                                          ._playerPopupMenuAnimationStyle,
+                                      _PlayerControlsCoordinator._playerPopupMenuAnimationStyle(
+                                        context,
+                                      ),
                                   // 倍速菜单选择函数把用户选择交给原生播放器。
                                   onSelected: (double speed) =>
                                       unawaited(_changePlaybackSpeed(speed)),
@@ -531,8 +537,8 @@ extension _PlayerPageView on _PlayerPageState {
                       right: false,
                       child: DecoratedBox(
                         decoration: BoxDecoration(
-                          color: Colors.black54,
-                          borderRadius: BorderRadius.circular(22),
+                          color: AppMediaPalette.scrim,
+                          borderRadius: context.tokens.radii.card,
                         ),
                         child: IconButton(
                           iconSize: 24 * controlSize.scale,
@@ -550,7 +556,7 @@ extension _PlayerPageView on _PlayerPageState {
                             _controlsLocked
                                 ? Icons.lock_rounded
                                 : Icons.lock_open_rounded,
-                            color: Colors.white,
+                            color: AppMediaPalette.onMedia,
                           ),
                           tooltip: _controlsLocked ? '解锁播放器' : '锁定播放器',
                         ),
@@ -572,13 +578,13 @@ extension _PlayerPageView on _PlayerPageState {
                     right: 0,
                     bottom: 0,
                     child: ColoredBox(
-                      color: Colors.black54,
+                      color: AppMediaPalette.scrim,
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           IconButton(
                             tooltip: _playbackSnapshot.isPlaying ? '暂停' : '播放',
-                            color: Colors.white,
+                            color: AppMediaPalette.onMedia,
                             onPressed: _togglePlayback,
                             icon: Icon(
                               _playbackSnapshot.isPlaying
@@ -588,7 +594,7 @@ extension _PlayerPageView on _PlayerPageState {
                           ),
                           IconButton(
                             tooltip: '返回完整窗口',
-                            color: Colors.white,
+                            color: AppMediaPalette.onMedia,
                             onPressed: _enterPictureInPicture,
                             icon: const Icon(Icons.open_in_full),
                           ),
@@ -653,7 +659,7 @@ extension _PlayerPageView on _PlayerPageState {
       );
     }
     final Scaffold pageScaffold = Scaffold(
-      backgroundColor: fullscreenLayout ? Colors.black : null,
+      backgroundColor: fullscreenLayout ? AppPlayerPalette.canvasBlack : null,
       body: SafeArea(
         top: !fullscreenLayout && !landscapeLayout,
         left: !fullscreenLayout,

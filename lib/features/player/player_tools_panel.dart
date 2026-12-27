@@ -165,15 +165,15 @@ extension _PlayerToolsView on _PlayerPageState {
       context: context,
       themes: InheritedTheme.capture(from: context, to: navigator.context),
       barrierLabel: '关闭播放器功能',
-      barrierColor: Colors.black.withValues(alpha: .46),
+      barrierColor: AppPlayerPalette.panelBarrier,
       requestFocus: true,
       traversalEdgeBehavior: TraversalEdgeBehavior.closedLoop,
       animationStyle: MediaQuery.disableAnimationsOf(context)
           ? AnimationStyle.noAnimation
-          : const AnimationStyle(
-              duration: Duration(milliseconds: 180),
-              reverseDuration: Duration(milliseconds: 120),
-              curve: Curves.easeOutCubic,
+          : AnimationStyle(
+              duration: context.tokens.motion.overlay,
+              reverseDuration: context.tokens.motion.exit,
+              curve: context.tokens.motion.easeOutCubic,
             ),
       builder: (_) =>
           _PlayerToolsPanel(session: session, desktop: _appPlatform.isDesktop),
@@ -380,10 +380,10 @@ class _PlayerToolsPanelState extends State<_PlayerToolsPanel> {
             maxHeight: side ? 860 : space.maxHeight * (short ? .96 : .86),
           ),
           backgroundColor: colors.surfaceContainerLow,
-          surfaceTintColor: Colors.transparent,
+          surfaceTintColor: context.tokens.colors.transparent,
           elevation: 8,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(22),
+            borderRadius: context.tokens.radii.card,
           ),
           clipBehavior: Clip.antiAlias,
           child: FocusTraversalGroup(
@@ -446,9 +446,11 @@ class _PlayerToolsPanelState extends State<_PlayerToolsPanel> {
     return RawScrollbar(
       controller: _scroll,
       thumbVisibility: true,
-      thumbColor: colors.onSurfaceVariant.withValues(alpha: .55),
+      thumbColor: colors.onSurfaceVariant.withValues(
+        alpha: context.tokens.opacity.scrollbar,
+      ),
       thickness: 3,
-      radius: const Radius.circular(2),
+      radius: context.tokens.radii.micro.topLeft,
       crossAxisMargin: 4,
       mainAxisMargin: 4,
       child: ScrollConfiguration(
@@ -527,7 +529,7 @@ class _PlayerToolRow extends StatelessWidget {
     final detailColor = active && item.enabled
         ? colors.onPrimaryContainer
         : colors.onSurfaceVariant;
-    final radius = BorderRadius.circular(10);
+    final radius = context.tokens.radii.chip;
     final detail = item.detail;
     final title = Text(
       item.title,

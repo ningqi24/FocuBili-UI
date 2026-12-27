@@ -8,6 +8,8 @@ import '../../services/playback_preferences_service.dart';
 import '../player/widgets/player_control_layout.dart';
 import '../player/widgets/player_control_widgets.dart';
 import 'fullscreen_settings_preview.dart';
+import '../../theme/palettes/player.dart';
+import '../../core/ui/ui.dart';
 
 /// 打开与实际横屏播放器等大的沉浸预览，返回保存后的大小比例。
 Future<double?> showPlayerControlSizeEditor({
@@ -71,7 +73,7 @@ class _PlayerControlSizePageState extends State<PlayerControlSizePage> {
       ..showSnackBar(
         SnackBar(
           content: Text('$label · 预览'),
-          duration: const Duration(seconds: 1),
+          duration: const Duration(seconds: 1), // token-allow: 逻辑时长，预览提示停留
         ),
       );
   }
@@ -128,7 +130,10 @@ class _PlayerControlSizePageState extends State<PlayerControlSizePage> {
           tooltip: '更多选项',
           padding: EdgeInsets.zero,
           iconSize: 22 * size.scale,
-          icon: const Icon(Icons.more_vert_rounded, color: Colors.white),
+          icon: const Icon(
+            Icons.more_vert_rounded,
+            color: AppMediaPalette.onMedia,
+          ),
           onSelected: _previewNotice,
           itemBuilder: (context) => const [
             PopupMenuItem(value: '字幕设置', child: Text('字幕设置')),
@@ -150,8 +155,8 @@ class _PlayerControlSizePageState extends State<PlayerControlSizePage> {
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: TextStyle(
-          color: Colors.white,
-          fontSize: 14 * size.scale,
+          color: AppMediaPalette.onMedia,
+          fontSize: context.tokens.sizes.playerBody * size.scale,
           fontWeight: FontWeight.w600,
         ),
       ),
@@ -194,7 +199,10 @@ class _PlayerControlSizePageState extends State<PlayerControlSizePage> {
             padding: const EdgeInsets.only(left: 2),
             child: Text(
               '00:${(_progress * 60).round().toString().padLeft(2, '0')} / 01:00',
-              style: TextStyle(color: Colors.white, fontSize: size.labelFont),
+              style: TextStyle(
+                color: AppMediaPalette.onMedia,
+                fontSize: size.labelFont,
+              ),
             ),
           ),
         ],
@@ -276,7 +284,7 @@ class _PlayerControlSizePageState extends State<PlayerControlSizePage> {
           '${(_scale * 100).round()}%',
           key: const Key('player-control-size-value'),
           textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 12),
+          style: TextStyle(fontSize: context.tokens.sizes.playerLabel),
         ),
       ),
       SizedBox(
@@ -306,11 +314,11 @@ class _PlayerControlSizePageState extends State<PlayerControlSizePage> {
   /// 在画面中央空白处固定设置卡片，小横屏切为一行，调节时位置不移动。
   Widget _adjustmentPanel({required bool compact}) => Material(
     key: const Key('player-control-size-panel'),
-    color: Theme.of(
-      context,
-    ).colorScheme.surfaceContainerHigh.withValues(alpha: 0.97),
+    color: Theme.of(context).colorScheme.surfaceContainerHigh.withValues(
+      alpha: context.tokens.opacity.panel,
+    ),
     elevation: 6,
-    borderRadius: BorderRadius.circular(20),
+    borderRadius: context.tokens.radii.card,
     child: Padding(
       padding: EdgeInsets.symmetric(
         horizontal: compact ? 8 : 16,
@@ -368,7 +376,7 @@ class _PlayerControlSizePageState extends State<PlayerControlSizePage> {
   Widget build(BuildContext context) {
     final size = PlayerControlSize(_scale);
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: AppPlayerPalette.canvasBlack,
       body: LayoutBuilder(
         builder: (context, constraints) => Stack(
           key: const Key('player-control-size-preview'),
@@ -381,9 +389,9 @@ class _PlayerControlSizePageState extends State<PlayerControlSizePage> {
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                     colors: [
-                      Color(0xff20232a),
-                      Color(0xff101217),
-                      Colors.black,
+                      AppPlayerPalette.previewGradientTop,
+                      AppPlayerPalette.previewGradientBottom,
+                      AppPlayerPalette.canvasBlack,
                     ],
                   ),
                 ),
@@ -405,7 +413,10 @@ class _PlayerControlSizePageState extends State<PlayerControlSizePage> {
                       children: [
                         Text(
                           '12:00  ·  Wi-Fi  ·  100%',
-                          style: TextStyle(color: Colors.white70, fontSize: 11),
+                          style: TextStyle(
+                            color: AppPlayerPalette.onMediaMuted,
+                            fontSize: context.tokens.sizes.playerCaption,
+                          ),
                         ),
                       ],
                     ),
@@ -430,8 +441,8 @@ class _PlayerControlSizePageState extends State<PlayerControlSizePage> {
               child: SafeArea(
                 right: false,
                 child: Material(
-                  color: Colors.black54,
-                  borderRadius: BorderRadius.circular(22),
+                  color: AppMediaPalette.scrim,
+                  borderRadius: context.tokens.radii.card,
                   child: IconButton(
                     key: const Key('preview-lock-button'),
                     iconSize: 24 * size.scale,
@@ -447,7 +458,7 @@ class _PlayerControlSizePageState extends State<PlayerControlSizePage> {
                     tooltip: '锁定播放器',
                     icon: const Icon(
                       Icons.lock_open_rounded,
-                      color: Colors.white,
+                      color: AppMediaPalette.onMedia,
                     ),
                   ),
                 ),
@@ -460,11 +471,11 @@ class _PlayerControlSizePageState extends State<PlayerControlSizePage> {
               child: Align(
                 alignment: Alignment(0, size.sideControlAlignmentY),
                 child: Material(
-                  color: Colors.black.withValues(alpha: 0.58),
-                  borderRadius: BorderRadius.circular(22),
+                  color: AppPlayerPalette.sideControlScrim,
+                  borderRadius: context.tokens.radii.card,
                   child: InkWell(
                     key: const Key('preview-note-button'),
-                    borderRadius: BorderRadius.circular(22),
+                    borderRadius: context.tokens.radii.card,
                     onTap: () => _previewNotice('记笔记'),
                     child: Padding(
                       padding: EdgeInsets.symmetric(
@@ -476,15 +487,16 @@ class _PlayerControlSizePageState extends State<PlayerControlSizePage> {
                         children: [
                           Icon(
                             Icons.edit_note_rounded,
-                            color: Colors.white,
+                            color: AppMediaPalette.onMedia,
                             size: 20 * size.scale,
                           ),
                           SizedBox(width: 5 * size.scale),
                           Text(
                             '记笔记',
                             style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 14 * size.scale,
+                              color: AppMediaPalette.onMedia,
+                              fontSize:
+                                  context.tokens.sizes.playerBody * size.scale,
                             ),
                           ),
                         ],

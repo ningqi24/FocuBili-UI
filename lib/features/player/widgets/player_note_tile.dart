@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import '../../../core/ui/ui.dart';
 
 /// 按实际字体与系统文字比例测量单行笔记文字，供卡片和跑马灯共享尺寸。
 Size measurePlayerNoteText(BuildContext context, String text, TextStyle style) {
@@ -29,13 +30,13 @@ Size measurePlayerNoteStripTile(
   final Size titleSize = measurePlayerNoteText(
     context,
     title,
-    PlayerNoteTile.stripTitleStyle,
+    PlayerNoteTile.stripTitleStyle(context),
   );
   final Size positionSize = measurePlayerNoteText(
     context,
     positionLabel,
     (textTheme.bodySmall ?? const TextStyle()).copyWith(
-      fontSize: 11,
+      fontSize: context.tokens.sizes.playerCaption,
       height: 1.25,
     ),
   );
@@ -43,7 +44,7 @@ Size measurePlayerNoteStripTile(
     context,
     partLabel,
     (textTheme.labelMedium ?? const TextStyle()).copyWith(
-      fontSize: 11,
+      fontSize: context.tokens.sizes.playerCaption,
       height: 1.25,
       fontWeight: FontWeight.w800,
     ),
@@ -78,13 +79,13 @@ class PlayerNoteTile extends StatelessWidget {
     this.scrollingTitle,
   });
 
-  static const TextStyle stripTitleStyle = TextStyle(
-    fontSize: 12,
+  static TextStyle stripTitleStyle(BuildContext context) => TextStyle(
+    fontSize: context.tokens.sizes.playerLabel,
     height: 1.25,
     fontWeight: FontWeight.w600,
   );
-  static const TextStyle listTitleStyle = TextStyle(
-    fontSize: 12,
+  static TextStyle listTitleStyle(BuildContext context) => TextStyle(
+    fontSize: context.tokens.sizes.playerLabel,
     fontWeight: FontWeight.w600,
   );
 
@@ -111,7 +112,9 @@ class PlayerNoteTile extends StatelessWidget {
             title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: horizontal ? stripTitleStyle : listTitleStyle,
+            style: horizontal
+                ? stripTitleStyle(context)
+                : listTitleStyle(context),
           ),
     );
     final Widget metadata = horizontal
@@ -122,7 +125,7 @@ class PlayerNoteTile extends StatelessWidget {
                   positionLabel,
                   maxLines: 1,
                   style: textTheme.bodySmall?.copyWith(
-                    fontSize: 11,
+                    fontSize: context.tokens.sizes.playerCaption,
                     height: 1.25,
                   ),
                 ),
@@ -132,7 +135,7 @@ class PlayerNoteTile extends StatelessWidget {
                 partLabel,
                 key: partKey,
                 style: textTheme.labelMedium?.copyWith(
-                  fontSize: 11,
+                  fontSize: context.tokens.sizes.playerCaption,
                   height: 1.25,
                   fontWeight: FontWeight.w800,
                 ),
@@ -142,9 +145,11 @@ class PlayerNoteTile extends StatelessWidget {
         : DecoratedBox(
             decoration: BoxDecoration(
               color: selected
-                  ? colors.primary.withValues(alpha: 0.22)
+                  ? colors.primary.withValues(
+                      alpha: context.tokens.opacity.noteSelected,
+                    )
                   : colors.surfaceContainerHighest,
-              borderRadius: BorderRadius.circular(6),
+              borderRadius: context.tokens.radii.xs,
             ),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
@@ -156,14 +161,14 @@ class PlayerNoteTile extends StatelessWidget {
                     partLabel,
                     key: partKey,
                     style: textTheme.labelMedium?.copyWith(
-                      fontSize: 14,
+                      fontSize: context.tokens.sizes.playerBody,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
                   Text(
                     positionLabel,
                     style: textTheme.labelMedium?.copyWith(
-                      fontSize: 14,
+                      fontSize: context.tokens.sizes.playerBody,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
@@ -184,8 +189,12 @@ class PlayerNoteTile extends StatelessWidget {
       color: selected
           ? (horizontal
                 ? colors.primaryContainer
-                : colors.primary.withValues(alpha: 0.18))
-          : (horizontal ? colors.surfaceContainerLow : Colors.transparent),
+                : colors.primary.withValues(
+                    alpha: context.tokens.opacity.noteIdle,
+                  ))
+          : (horizontal
+                ? colors.surfaceContainerLow
+                : context.tokens.colors.transparent),
       borderRadius: BorderRadius.circular(horizontal ? 12 : 9),
       child: InkWell(
         key: tapKey,
@@ -207,7 +216,7 @@ class PlayerNoteTile extends StatelessWidget {
                         color: selected
                             ? colors.primary
                             : colors.outlineVariant,
-                        borderRadius: BorderRadius.circular(999),
+                        borderRadius: context.tokens.radii.pill,
                       ),
                     ),
                     const SizedBox(width: 8),

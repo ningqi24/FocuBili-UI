@@ -7,6 +7,7 @@ import 'package:focubili/models/video_preview.dart';
 import 'package:focubili/services/offline_video_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:focubili/services/native_playback_service.dart';
+import 'support/app_test_harness.dart';
 
 /// Simulates successful native playback without a device or a media file.
 class ReviewLocalPlayback extends NativePlaybackService {
@@ -101,7 +102,7 @@ void main() {
   testWidgets('ready offline video can be paused', (WidgetTester tester) async {
     final service = ReviewLocalPlayback();
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: ReviewOfflineLibrary.record.toPreview(),
           forceOffline: true,
@@ -138,7 +139,7 @@ void main() {
       fromOfflineCache: true,
     );
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(
           video: video,
           forceOffline: true,

@@ -7,6 +7,8 @@ import 'package:focubili/features/player/widgets/player_action_feedback.dart';
 import 'package:focubili/services/native_playback_service.dart';
 
 import 'refactor_r3_feedback_test.dart' show FeedbackPlayback, video;
+import 'package:focubili/core/theme/app_theme.dart';
+import 'support/app_test_harness.dart';
 
 /// 记录真实双击派发的播放操作，不调用宿主原生播放器。
 class GesturePlayback extends FeedbackPlayback {
@@ -60,7 +62,7 @@ void main() {
     testWidgets('播放状态动画 $playing 的最大缩放帧适配短视口并透传触摸', (tester) async {
       var taps = 0;
       await tester.pumpWidget(
-        MaterialApp(
+        appTestApp(
           home: Center(
             child: SizedBox(
               key: const Key('bounds'),
@@ -104,7 +106,7 @@ void main() {
     ]) {
       testWidgets('快进快退 $seconds 在 $size 和大字体下保持方向且内容不越界', (tester) async {
         await tester.pumpWidget(
-          MaterialApp(
+          appTestApp(
             home: MediaQuery(
               data: const MediaQueryData(textScaler: TextScaler.linear(1.8)),
               child: Center(
@@ -162,7 +164,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     final playback = GesturePlayback();
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: PlayerPage(video: video, playbackService: playback),
       ),
     );
@@ -211,8 +213,8 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
       final playback = GesturePlayback();
       await tester.pumpWidget(
-        MaterialApp(
-          theme: ThemeData(platform: TargetPlatform.windows),
+        appTestApp(
+          theme: AppTheme.light().copyWith(platform: TargetPlatform.windows),
           home: PlayerPage(video: video, playbackService: playback),
         ),
       );
