@@ -180,17 +180,16 @@ Future<void> _loadReviewFonts(WidgetTester tester) async {
   });
 }
 
-Future<void> _settleWithImages(WidgetTester tester) async {
-  if (!_captureEnabled) return;
-  // Alternate tester.pump (FakeAsync) and runAsync delays (real IO) so cached
-  // network images decode and emit RawImage frames without reentrant pump.
-  for (var i = 0; i < 25; i++) {
+/// 在真实异步 zone 内构建并推进带网络封面页面，使 ImageResourceCache 文件与 HTTP IO 真正完成。
+Future<void> _pumpWithImages(WidgetTester tester, Widget host) async {
+  await tester.runAsync(() async {
+    await tester.pumpWidget(host);
+    for (var i = 0; i < 30; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+      await Future<void>.delayed(const Duration(milliseconds: 40));
+    }
     await tester.pump(const Duration(milliseconds: 100));
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 50)),
-    );
-  }
-  await tester.pump(const Duration(milliseconds: 100));
+  });
 }
 
 Future<void> _capture(
@@ -726,7 +725,8 @@ void main() {
 
     for (final mode in <ThemeMode>[ThemeMode.light, ThemeMode.dark]) {
       final GlobalKey key = GlobalKey();
-      await tester.pumpWidget(
+      await _pumpWithImages(
+        tester,
         _reviewHost(
           key: key,
           themeMode: mode,
@@ -736,7 +736,6 @@ void main() {
           ),
         ),
       );
-      await _settleWithImages(tester);
       expect(find.byKey(const Key('profile-account-card')), findsOneWidget);
       expect(find.text('光影学习日记'), findsOneWidget);
       expect(tester.takeException(), isNull);
@@ -906,7 +905,9 @@ void main() {
       );
       _setViewport(tester, const Size(390, 844));
       final GlobalKey key = GlobalKey();
-      await tester.pumpWidget(
+      await _pumpWithImages(
+        tester,
+
         _reviewHost(
           key: key,
           themeMode: mode,
@@ -919,7 +920,6 @@ void main() {
           ),
         ),
       );
-      await _settleWithImages(tester);
       expect(find.byKey(const Key('creator-profile-header')), findsOneWidget);
       final SliverAppBar appBar = tester.widget<SliverAppBar>(
         find.byKey(const Key('creator-profile-app-bar')),
@@ -988,7 +988,9 @@ void main() {
 
     for (final mode in <ThemeMode>[ThemeMode.light, ThemeMode.dark]) {
       final GlobalKey key = GlobalKey();
-      await tester.pumpWidget(
+      await _pumpWithImages(
+        tester,
+
         _reviewHost(
           key: key,
           themeMode: mode,
@@ -1005,7 +1007,6 @@ void main() {
           ),
         ),
       );
-      await _settleWithImages(tester);
       expect(find.byKey(const Key('favorite-videos-list')), findsOneWidget);
       expect(find.text('23:18'), findsOneWidget);
       expect(find.text('共 6 P'), findsOneWidget);
