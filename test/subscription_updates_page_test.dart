@@ -10,6 +10,7 @@ import 'package:focubili/models/public_profile.dart';
 import 'package:focubili/models/subscription.dart';
 import 'package:focubili/services/focus_notification_service.dart';
 import 'package:focubili/platform/app_platform.dart';
+import 'support/app_test_harness.dart';
 
 class Permission extends FocusNotificationService {
   int requests = 0;
@@ -49,7 +50,7 @@ void main() {
       await s.initialize();
       final permission = Permission();
       await tester.pumpWidget(
-        MaterialApp(
+        appTestApp(
           home: SubscriptionUpdatesPage(
             service: s,
             notificationService: permission,
@@ -85,7 +86,7 @@ void main() {
     addTearDown(s.dispose);
     await s.setEnabled(true);
     await tester.pumpWidget(
-      MaterialApp(home: SubscriptionUpdatesPage(service: s)),
+      appTestApp(home: SubscriptionUpdatesPage(service: s)),
     );
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('焦点订阅设置'));
@@ -118,7 +119,7 @@ void main() {
       addTearDown(s.dispose);
       await s.setEnabled(true);
       await tester.pumpWidget(
-        MaterialApp(home: SubscriptionUpdatesPage(service: s)),
+        appTestApp(home: SubscriptionUpdatesPage(service: s)),
       );
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('焦点订阅设置'));
@@ -160,7 +161,7 @@ void main() {
         token: '42',
       );
       await tester.pumpWidget(
-        MaterialApp(
+        appTestApp(
           home: Scaffold(
             appBar: AppBar(
               actions: [FocusSubscriptionButton(service: s, source: source)],
@@ -207,7 +208,7 @@ void main() {
     addTearDown(s.dispose);
     await s.setEnabled(true);
     await tester.pumpWidget(
-      MaterialApp(home: SubscriptionUpdatesPage(service: s)),
+      appTestApp(home: SubscriptionUpdatesPage(service: s)),
     );
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('焦点订阅设置'));
@@ -238,14 +239,14 @@ void main() {
     );
     await s.addSource(source);
     await tester.pumpWidget(
-      MaterialApp(home: SubscriptionSettingsPage(service: s)),
+      appTestApp(home: SubscriptionSettingsPage(service: s)),
     );
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('正在读取最近两页'), 200);
     expect(find.text('基线已建立'), findsNothing);
     s.checkpoint(source.key)!.error = '网络不可用';
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: SubscriptionSettingsPage(key: UniqueKey(), service: s),
       ),
     );
@@ -254,7 +255,7 @@ void main() {
     s.checkpoint(source.key)!.initialized = true;
     s.checkpoint(source.key)!.error = null;
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: SubscriptionSettingsPage(key: UniqueKey(), service: s),
       ),
     );
@@ -270,7 +271,7 @@ void main() {
       addTearDown(s.dispose);
       await s.setEnabled(true);
       await tester.pumpWidget(
-        MaterialApp(home: SubscriptionSettingsPage(service: s)),
+        appTestApp(home: SubscriptionSettingsPage(service: s)),
       );
       await tester.pumpAndSettle();
       await tester.tap(find.text('添加 UP 主或 UGC 合集'));
@@ -310,7 +311,7 @@ void main() {
     addTearDown(s.dispose);
     await s.setEnabled(true);
     await tester.pumpWidget(
-      MaterialApp(home: SubscriptionSettingsPage(service: s)),
+      appTestApp(home: SubscriptionSettingsPage(service: s)),
     );
     await tester.pumpAndSettle();
     await tester.tap(find.text('添加 UP 主或 UGC 合集'));
@@ -341,7 +342,7 @@ void main() {
       await s.setEnabled(true);
       final permission = Permission();
       await tester.pumpWidget(
-        MaterialApp(
+        appTestApp(
           home: SubscriptionSettingsPage(
             service: s,
             notificationService: permission,

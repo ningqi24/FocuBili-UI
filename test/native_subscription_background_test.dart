@@ -12,6 +12,7 @@ import 'package:focubili/services/subscription_service.dart';
 
 import 'subscription_background_test.dart' show AtomicSnapshots;
 import 'subscription_service_test.dart' show Content, item, source;
+import 'support/app_test_harness.dart';
 
 const schedulerChannel = MethodChannel('test/native_subscription_scheduler');
 const workerChannel = MethodChannel('test/apple_subscription_worker');
@@ -345,7 +346,7 @@ void main() {
       await service.initialize();
       await service.setEnabled(true);
       await tester.pumpWidget(
-        MaterialApp(home: SubscriptionSettingsPage(service: service)),
+        appTestApp(home: SubscriptionSettingsPage(service: service)),
       );
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('subscription-background-switch')));
@@ -375,7 +376,7 @@ void main() {
       available = false;
       await service.reconcileBackgroundSchedule();
       await tester.pumpWidget(
-        MaterialApp(home: SubscriptionSettingsPage(service: service)),
+        appTestApp(home: SubscriptionSettingsPage(service: service)),
       );
       await tester.pumpAndSettle();
       expect(

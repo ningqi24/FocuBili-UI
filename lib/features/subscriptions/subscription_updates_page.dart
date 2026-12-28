@@ -18,6 +18,7 @@ import '../profile/collection_detail_page.dart';
 import 'subscription_feed_tile.dart';
 import 'subscription_source_rail.dart';
 import 'subscription_history_page.dart';
+import '../../core/ui/ui.dart';
 
 class SubscriptionUpdatesPage extends StatefulWidget {
   const SubscriptionUpdatesPage({
@@ -448,6 +449,7 @@ class _SubscriptionUpdatesPageState extends State<SubscriptionUpdatesPage>
                     SliverPersistentHeader(
                       floating: true,
                       delegate: _SubscriptionFilterHeader(
+                        motion: context.tokens.motion,
                         extent: height,
                         vsync: this,
                         child: Material(
@@ -500,17 +502,19 @@ class _SubscriptionUpdatesPageState extends State<SubscriptionUpdatesPage>
 
 class _SubscriptionFilterHeader extends SliverPersistentHeaderDelegate {
   _SubscriptionFilterHeader({
+    required this.motion,
     required this.extent,
     required this.child,
     required this.vsync,
   });
   @override
   final TickerProvider vsync;
+  final AppSemanticMotion motion;
   @override
   FloatingHeaderSnapConfiguration get snapConfiguration =>
       FloatingHeaderSnapConfiguration(
-        duration: const Duration(milliseconds: 180),
-        curve: Curves.easeOut,
+        duration: motion.overlay,
+        curve: motion.easeOut,
       );
   final double extent;
   final Widget child;
@@ -642,16 +646,15 @@ class _SubscriptionSettingsPageState extends State<SubscriptionSettingsPage> {
     if (!value || !mounted || !_service.showAndroidBatteryGuidance) {
       return;
     }
-    await showDialog<void>(
+    await showAppGlassDialog<void>(
       context: context,
-      builder: (dialog) => AlertDialog(
-        title: const Text('让每小时检查更可靠'),
-        content: const Text(
-          '建议将应用省电设置为“无限制”，在多任务界面加锁，并开启自启动。系统仍可能延后检查；强行停止后需重新打开应用。',
-        ),
+      builder: (dialog) => AppGlassAlertDialog(
+        title: '让每小时检查更可靠',
+        scrollable: true,
+        content: '建议将应用省电设置为“无限制”，在多任务界面加锁，并开启自启动。系统仍可能延后检查；强行停止后需重新打开应用。',
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(dialog),
+            onPressed: () => Navigator.of(dialog).pop(),
             child: const Text('知道了'),
           ),
           TextButton(
@@ -676,18 +679,18 @@ class _SubscriptionSettingsPageState extends State<SubscriptionSettingsPage> {
       _deleteSources({source.key});
 
   Future<void> _deleteSources(Set<String> keys) async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showAppGlassDialog<bool>(
       context: context,
-      builder: (dialog) => AlertDialog(
-        title: const Text('删除订阅源'),
-        content: Text('删除所选 ${keys.length} 个订阅源？已有更新历史、笔记和学习任务保留。'),
+      builder: (dialog) => AppGlassAlertDialog(
+        title: '删除订阅源',
+        content: '删除所选 ${keys.length} 个订阅源？已有更新历史、笔记和学习任务保留。',
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(dialog, false),
+            onPressed: () => Navigator.of(dialog).pop(false),
             child: const Text('取消'),
           ),
           FilledButton(
-            onPressed: () => Navigator.pop(dialog, true),
+            onPressed: () => Navigator.of(dialog).pop(true),
             child: const Text('删除'),
           ),
         ],
@@ -1316,18 +1319,18 @@ class _FocusSubscriptionButtonState extends State<FocusSubscriptionButton> {
     if (_opening) return;
     setState(() => _opening = true);
     try {
-      final confirmed = await showDialog<bool>(
+      final confirmed = await showAppGlassDialog<bool>(
         context: context,
-        builder: (dialog) => AlertDialog(
-          title: const Text('取消焦点订阅'),
-          content: Text('取消“${widget.source.name}”的焦点订阅？已有更新和学习任务保留。'),
+        builder: (dialog) => AppGlassAlertDialog(
+          title: '取消焦点订阅',
+          content: '取消“${widget.source.name}”的焦点订阅？已有更新和学习任务保留。',
           actions: [
             TextButton(
-              onPressed: () => Navigator.pop(dialog, false),
+              onPressed: () => Navigator.of(dialog).pop(false),
               child: const Text('保留'),
             ),
             FilledButton(
-              onPressed: () => Navigator.pop(dialog, true),
+              onPressed: () => Navigator.of(dialog).pop(true),
               child: const Text('取消订阅'),
             ),
           ],

@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:focubili/features/subscriptions/subscription_source_rail.dart';
 import 'package:focubili/features/subscriptions/subscription_timeline_tile.dart';
 import 'package:focubili/models/subscription.dart';
+import 'support/app_test_harness.dart';
 
 SubscriptionFeedItem _item({
   required String bvid,
@@ -24,7 +25,7 @@ SubscriptionFeedItem _item({
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues(<String, Object>{}));
 
-  Widget wrap(Widget child) => MaterialApp(home: Scaffold(body: child));
+  Widget wrap(Widget child) => appTestApp(home: Scaffold(body: child));
 
   testWidgets('timeline tile shows title, unread dot and source label', (
     tester,

@@ -16,6 +16,7 @@ import 'subscription_compact_ui_test.dart'
     show loadBetaReviewFonts, captureSubscriptionUi;
 import 'refactor_r3_feedback_test.dart' show video;
 import 'support/subscription_public_pages.dart';
+import 'support/app_test_harness.dart';
 
 class Videos implements BilibiliService {
   final calls = <String>[];
@@ -61,7 +62,7 @@ void main() {
       final service = await create(api, AtomicSnapshots());
       final videos = Videos();
       await tester.pumpWidget(
-        MaterialApp(
+        appTestApp(
           home: SubscriptionHistoryPage(
             service: service,
             source: source,
@@ -122,7 +123,7 @@ void main() {
     final service = await create(api, store);
     final before = api.calls.length;
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: SubscriptionHistoryPage(service: service, source: source),
       ),
     );
@@ -160,8 +161,11 @@ void main() {
       await tester.pumpWidget(
         RepaintBoundary(
           key: key,
-          child: MaterialApp(
+          child: appTestApp(
             debugShowCheckedModeBanner: false,
+            themeMode: config.$3 == Brightness.dark
+                ? ThemeMode.dark
+                : ThemeMode.light,
             theme: theme.copyWith(
               textTheme: theme.textTheme.apply(fontFamily: 'BetaReview'),
             ),

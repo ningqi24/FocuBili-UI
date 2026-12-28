@@ -2,6 +2,7 @@ import 'package:focubili/features/common/app_network_image.dart';
 import 'package:flutter/material.dart';
 
 import '../../models/subscription.dart';
+import '../../core/ui/ui.dart';
 
 /// Shared compact presentation for the feed and the home card. Images never
 /// dictate row height; long titles remain available to assistive technology.
@@ -40,7 +41,7 @@ class SubscriptionFeedTile extends StatelessWidget {
         return InkWell(
           onTap: onTap,
           onLongPress: onLongPress,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: context.tokens.radii.panelSmall,
           child: Padding(
             padding: const EdgeInsets.all(12),
             child: Column(
@@ -60,7 +61,7 @@ class SubscriptionFeedTile extends StatelessWidget {
                       ),
                     ExcludeSemantics(
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: context.tokens.radii.controlSmall,
                         child: SizedBox(
                           key: ValueKey('subscription-cover-${item.bvid}'),
                           width: width,

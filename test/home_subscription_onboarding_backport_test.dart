@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:focubili/features/focus/focus_dashboard.dart';
 import 'package:focubili/features/focus/focus_timer_controller.dart';
 import 'package:focubili/services/subscription_service.dart';
+import 'support/app_test_harness.dart';
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
@@ -26,7 +27,7 @@ void main() {
     );
     addTearDown(subscriptions.dispose);
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context).copyWith(
             textScaler: TextScaler.linear(textScale),

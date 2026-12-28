@@ -12,6 +12,7 @@ import 'package:focubili/services/subscription_service.dart';
 
 import 'subscription_service_test.dart' show Content, item, source;
 import 'subscription_background_test.dart' show AtomicSnapshots;
+import 'support/app_test_harness.dart';
 
 class CountingSnapshots extends AtomicSnapshots {
   int reads = 0, transactions = 0, saves = 0;
@@ -172,7 +173,7 @@ void main() {
     addTearDown(service.dispose);
     await service.initialize();
     await tester.pumpWidget(
-      MaterialApp(home: SubscriptionUpdatesPage(service: service)),
+      appTestApp(home: SubscriptionUpdatesPage(service: service)),
     );
     await tester.pumpAndSettle();
     final delegate = tester

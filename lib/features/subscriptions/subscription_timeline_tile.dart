@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../models/subscription.dart';
 import '../../services/image_resource_cache.dart';
 import '../common/app_network_image.dart';
+import '../../core/ui/ui.dart';
 
 /// Chronological inbox row. Playback, opening the menu and selecting a row
 /// deliberately never mark the video's independent read state.
@@ -64,7 +65,7 @@ class SubscriptionTimelineTile extends StatelessWidget {
                                   size: 7,
                                   color: unread
                                       ? colors.primary
-                                      : Colors.transparent,
+                                      : context.tokens.colors.transparent,
                                   semanticLabel: unread ? '未读' : '已读',
                                 ),
                         ),
@@ -72,7 +73,7 @@ class SubscriptionTimelineTile extends StatelessWidget {
                       const SizedBox(width: 5),
                       ExcludeSemantics(
                         child: ClipRRect(
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: context.tokens.radii.controlSmall,
                           child: SizedBox(
                             width: coverWidth,
                             height: coverWidth * 9 / 16,

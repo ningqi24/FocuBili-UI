@@ -8,6 +8,7 @@ import '../../models/subscription.dart';
 import '../../services/cache_lifecycle.dart';
 import '../../services/subscription_source_visits.dart';
 import '../common/app_network_image.dart';
+import '../../core/ui/ui.dart';
 
 class SubscriptionSourceRail extends StatefulWidget {
   const SubscriptionSourceRail({
@@ -241,21 +242,19 @@ class _SourceChip extends StatefulWidget {
 
 class _SourceChipState extends State<_SourceChip>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _glow = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1800),
-  );
+  late final AnimationController _glow = AnimationController(vsync: this);
   Timer? _pause;
   bool _running = false;
   @override
   void initState() {
     super.initState();
+    _glow.duration = context.tokens.motion.shimmer;
     _glow.addStatusListener(_status);
   }
 
   void _status(AnimationStatus status) {
     if (status == AnimationStatus.completed && _running) {
-      _pause = Timer(const Duration(milliseconds: 850), () {
+      _pause = Timer(context.tokens.motion.shimmerPause, () {
         if (_running) _glow.forward(from: 0);
       });
     }
@@ -300,7 +299,7 @@ class _SourceChipState extends State<_SourceChip>
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final radius = BorderRadius.circular(11);
+    final radius = context.tokens.radii.chip;
     final content = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -360,7 +359,11 @@ class _SourceChipState extends State<_SourceChip>
                           : colors.surface,
                       border: Border.all(
                         color: widget.fresh
-                            ? colors.primary.withValues(alpha: .55 + k * .4)
+                            ? colors.primary.withValues(
+                                alpha:
+                                    context.tokens.opacity.glowBorderBase +
+                                    k * context.tokens.opacity.glowBorderSpan,
+                              )
                             : widget.selected
                             ? colors.secondaryContainer
                             : colors.outlineVariant,
@@ -369,7 +372,9 @@ class _SourceChipState extends State<_SourceChip>
                           ? [
                               BoxShadow(
                                 color: colors.primary.withValues(
-                                  alpha: .08 + k * .17,
+                                  alpha:
+                                      context.tokens.opacity.glowShadowBase +
+                                      k * context.tokens.opacity.glowShadowSpan,
                                 ),
                                 blurRadius: 2 + 4 * k,
                               ),

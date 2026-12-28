@@ -30,6 +30,7 @@ import 'subscription_performance_probe_test.dart'
     show CountingSnapshots, feedFixture;
 import 'subscription_service_test.dart' show Content, source, item;
 import 'support/app_test_harness.dart';
+import 'package:focubili/core/theme/app_theme.dart';
 
 class BatchVideos implements BilibiliService {
   @override
@@ -512,7 +513,7 @@ void main() {
       addTearDown(s.dispose);
       await s.initialize();
       await tester.pumpWidget(
-        MaterialApp(home: SubscriptionUpdatesPage(service: s)),
+        appTestApp(home: SubscriptionUpdatesPage(service: s)),
       );
       await tester.pumpAndSettle();
       expect(find.text('播放'), findsNothing);
@@ -549,7 +550,7 @@ void main() {
       addTearDown(s.dispose);
       await s.initialize();
       await tester.pumpWidget(
-        MaterialApp(home: SubscriptionUpdatesPage(service: s)),
+        appTestApp(home: SubscriptionUpdatesPage(service: s)),
       );
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('source-filter-creator:2')));
@@ -589,7 +590,7 @@ void main() {
       await learning.addVideo(await videos.lookupVideo('fixture0'));
       await s.initialize();
       await tester.pumpWidget(
-        MaterialApp(
+        appTestApp(
           home: SubscriptionUpdatesPage(
             service: s,
             videoService: videos,
@@ -649,7 +650,7 @@ void main() {
     addTearDown(s.dispose);
     await s.initialize();
     await tester.pumpWidget(
-      MaterialApp(home: SubscriptionSettingsPage(service: s)),
+      appTestApp(home: SubscriptionSettingsPage(service: s)),
     );
     await tester.pumpAndSettle();
     final first = find.byKey(const ValueKey('subscription-source-creator:1'));
@@ -696,13 +697,15 @@ void main() {
       final boundary = GlobalKey();
       Widget host() => RepaintBoundary(
         key: boundary,
-        child: MaterialApp(
+        child: appTestApp(
           debugShowCheckedModeBanner: false,
-          theme: ThemeData(
-            fontFamily:
-                const String.fromEnvironment('BETA3_CAPTURE_DIR').isEmpty
-                ? null
-                : 'BetaReview',
+          theme: AppTheme.light().copyWith(
+            textTheme: AppTheme.light().textTheme.apply(
+              fontFamily:
+                  const String.fromEnvironment('BETA3_CAPTURE_DIR').isEmpty
+                  ? null
+                  : 'BetaReview',
+            ),
           ),
           builder: (context, child) => MediaQuery(
             data: MediaQuery.of(context).copyWith(disableAnimations: true),
@@ -760,7 +763,7 @@ void main() {
         addTearDown(s.dispose);
         var enabledCallbacks = 0;
         final layouts = DashboardLayoutService();
-        Widget app(Key key) => MaterialApp(
+        Widget app(Key key) => appTestApp(
           home: Scaffold(
             body: SubscriptionIntroduction(
               key: key,

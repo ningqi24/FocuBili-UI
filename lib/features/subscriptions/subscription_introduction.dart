@@ -5,6 +5,7 @@ import '../../services/dashboard_layout_service.dart';
 import '../../services/subscription_service.dart';
 import '../../services/subscription_onboarding_service.dart';
 import 'subscription_updates_page.dart';
+import '../../core/ui/ui.dart';
 
 class SubscriptionIntroduction extends StatefulWidget {
   const SubscriptionIntroduction({
@@ -29,14 +30,12 @@ class _SubscriptionIntroductionState extends State<SubscriptionIntroduction>
     subscriptions: widget.service,
     layoutService: widget.layoutService,
   );
-  late final AnimationController _breath = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1600),
-  );
+  late final AnimationController _breath = AnimationController(vsync: this);
   bool _visible = false, _busy = false;
   @override
   void initState() {
     super.initState();
+    _breath.duration = context.tokens.motion.breatheSlow;
     unawaited(_load());
   }
 
@@ -73,23 +72,21 @@ class _SubscriptionIntroductionState extends State<SubscriptionIntroduction>
   Future<void> _open() async {
     if (_busy) return;
     setState(() => _busy = true);
-    final choice = await showDialog<bool>(
+    final choice = await showAppGlassDialog<bool>(
       context: context,
       barrierDismissible: false,
-      builder: (dialog) => AlertDialog(
-        title: const Text('开启焦点订阅？'),
-        content: const SingleChildScrollView(
-          child: Text(
+      builder: (dialog) => AppGlassAlertDialog(
+        title: '开启焦点订阅？',
+        scrollable: true,
+        content:
             '焦点订阅功能允许你在FocuBili-UI内订阅一些UP主和订阅合集，APP将检查订阅源并通过系统通知或首页卡片推送给你，如果你不需要，点击下面的按钮，你的首页会像往常一样简洁。当你需要焦点订阅时，在“我的页面”仍然能够再次开启',
-          ),
-        ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(dialog, false),
+            onPressed: () => Navigator.of(dialog).pop(false),
             child: const Text('我不需要焦点订阅'),
           ),
           FilledButton(
-            onPressed: () => Navigator.pop(dialog, true),
+            onPressed: () => Navigator.of(dialog).pop(true),
             child: const Text('好，开启焦点订阅'),
           ),
         ],
@@ -106,13 +103,14 @@ class _SubscriptionIntroductionState extends State<SubscriptionIntroduction>
       _setVisible(false);
       if (choice) {
         widget.onEnabled();
-        await showDialog<void>(
+        await showAppGlassDialog<void>(
           context: context,
-          builder: (dialog) => AlertDialog(
-            content: const Text('首页已经添加“焦点订阅”卡片和快捷按钮'),
+          builder: (dialog) => AppGlassAlertDialog(
+            title: '焦点订阅已开启',
+            content: '首页已经添加“焦点订阅”卡片和快捷按钮',
             actions: [
               FilledButton(
-                onPressed: () => Navigator.pop(dialog),
+                onPressed: () => Navigator.of(dialog).pop(),
                 child: const Text('好的'),
               ),
             ],
@@ -152,7 +150,7 @@ class _SubscriptionIntroductionState extends State<SubscriptionIntroduction>
             backgroundColor: Color.lerp(
               colors.primaryContainer,
               colors.secondaryContainer,
-              Curves.easeInOut.transform(_breath.value),
+              context.tokens.motion.easeInOut.transform(_breath.value),
             ),
           ),
           child: const Text('新增焦点订阅'),

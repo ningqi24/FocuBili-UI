@@ -183,6 +183,14 @@ class AppSemanticOpacity {
   double get scrollbar => AppOpacityRaw.scrollbar;
   double get chapterActive => AppOpacityRaw.chapterActive;
   double get chapterIdle => AppOpacityRaw.chapterIdle;
+
+  /// 新内容辉光描边透明度基数与振幅（0.55 ~ 0.95）。
+  double get glowBorderBase => 0.55;
+  double get glowBorderSpan => 0.4;
+
+  /// 新内容辉光阴影透明度基数与振幅（0.08 ~ 0.25）。
+  double get glowShadowBase => 0.08;
+  double get glowShadowSpan => 0.17;
 }
 
 /// 模糊半径原始值。

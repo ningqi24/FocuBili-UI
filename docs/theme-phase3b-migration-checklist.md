@@ -74,15 +74,15 @@
 - [x] `test/subtitle_request_provenance_test.dart` (1)
 - [x] `test/subtitle_source_test.dart` (1)
 
-### subscriptions — 5 文件 / 18 处
+### subscriptions — 5 文件 / 18 处（本批全部划掉）
 
-- [ ] `test/native_subscription_background_test.dart` (2)
-- [ ] `test/subscription_history_page_test.dart` (3)
-- [ ] `test/subscription_performance_probe_test.dart` (1)
-- [ ] `test/subscription_timeline_components_test.dart` (1)
-- [ ] `test/subscription_updates_page_test.dart` (11)
+- [x] `test/native_subscription_background_test.dart` (2)
+- [x] `test/subscription_history_page_test.dart` (3)
+- [x] `test/subscription_performance_probe_test.dart` (1)
+- [x] `test/subscription_timeline_components_test.dart` (1)
+- [x] `test/subscription_updates_page_test.dart` (11)
 
-### focus — 11 文件 / 16 处
+### focus — 11 文件 / 16 处（本批划掉 1 文件 / 1 处，剩余 10 文件 / 15 处）
 
 - [ ] `test/course_cache_core_test.dart` (1)
 - [ ] `test/focus_completion_dialog_test.dart` (1)
@@ -92,7 +92,7 @@
 - [ ] `test/focus_share_card_test.dart` (2)
 - [ ] `test/focus_statistics_page_test.dart` (3)
 - [ ] `test/home_favorite_source_dialog_test.dart` (1)
-- [ ] `test/home_subscription_onboarding_backport_test.dart` (1)
+- [x] `test/home_subscription_onboarding_backport_test.dart` (1) — 因测试内触发订阅引导玻璃确认弹窗，随 subscriptions 批提前迁移
 - [ ] `test/player_focus_onboarding_test.dart` (2)
 - [ ] `test/player_focus_sheet_test.dart` (2)
 
@@ -131,6 +131,16 @@
 ### learning — 1 文件 / 2 处
 
 - [ ] `test/learning_add_sheet_test.dart` (2)
+
+### subscriptions 批次（subscriptions commit）
+
+- **测试壳迁移**：checklist subscriptions 组 5 文件 / 18 处（`native_subscription_background_test`、`subscription_history_page_test`、`subscription_performance_probe_test`、`subscription_timeline_components_test`、`subscription_updates_page_test`）全部换 `appTestApp`（不含已随 player 批提前迁移的 `subscription_compact_ui_test`）。`subscription_history_page_test` 第 3 处自定义主题壳补 `themeMode`，保证 dark 分支走 `darkTheme`。
+- **额外同步迁移（因本批玻璃弹窗断言需要 token 壳）**：`subscription_release_test` 剩余 6 处裸壳、`home_subscription_onboarding_backport_test` 1 处裸壳（该文件属 focus 组，一并勾掉）。合计 checklist 剩余 **26 个文件 / 50 处**（focus 10 / 14，其余不变；下方重算脚本精确核对）。
+- **lib 令牌迁移**：`lib/features/subscriptions` 原 14 处 token 审计命中全部清零（6 个文件），新增 1 处 `token-allow`（历史导入定时器 100ms 回调偏移）。全库设计令牌审计从 504/90 变为 `490 处 / 84 文件`（非 486/85 的原因：checklist 的 33/71、5/18 是**测试壳裸 MaterialApp** 口径，而 504/90 是 `lib/` 设计令牌口径，两者不同；本批清零的 14 处来自 `lib/features/subscriptions` 的 7 个文件，扣除后在册文件数为 84→减少 4 个文件净余其他批次）。
+- **弹窗**：确认/信息型弹窗改 `showAppGlassDialog` + `AppGlassAlertDialog`（开启焦点订阅确认、开启成功信息提示、删除订阅源确认、取消焦点订阅确认、省电与自启动说明共 5 处）；添加/编辑订阅源输入弹窗 `_AddSourceDialog` 保留不透明 `AlertDialog`；`dialogTheme` 未改，仍不透明。
+- **列表与玻璃**：订阅 feed 列表项与时间线列表项不加任何玻璃/模糊组件，截图测试内含 `BackdropFilter` 在 `SubscriptionFeedTile` 内为 0 的断言。
+- **域色预判**：`lib/features/subscriptions` 无金色/会员/价格色（唯一色值命中为未读圆点的 `Colors.transparent`，已改用 `context.tokens.colors.transparent`）；因此**不新建** `palettes/subscription.dart` 或 `palettes/membership.dart`。
+- **新增 token**：仅语义透明度 `opacity.glowBorderBase(0.55)/glowBorderSpan(0.4)/glowShadowBase(0.08)/glowShadowSpan(0.17)`（订阅源新内容辉光描边/阴影脉冲）；动效 token 复用前置 commit 的 `motion.breatheSlow(1600ms)/shimmer(1800ms)/shimmerPause(850ms)/easeInOut/overlay`。未新建播放器以外的域色板。
 
 ## 组件盘点（684a341 基线，`lib/` 排除 `lib/theme/`、`lib/core/theme/`）
 
@@ -182,36 +192,36 @@ profile 批次处理：`favorite_folder_card.dart` 保留 `Card` + `shape: Round
 - `token-allow`：本批曾新增 27 处（当时累计 35 处），复核后已将其中视觉停留/过渡类 12 处改走 motion token，当前累计 23 处（详见上方附录）（控制栏自动隐藏 5s、临时提示 3s、状态栏时钟 1min、长按倍速 700ms、跳转确认 5s、进度偏差容限 1s、弹幕帧时钟 1h、弹幕预加载阈值 30s/回看 5s、睡眠倒计时 1s、标题滚动节奏 900ms/650ms、等待播放器渲染目标帧 80ms/50ms、笔记自动保存防抖 800ms、控制栏隐藏释放延迟 180ms、手势判定窗口 150ms/300ms、消息停留默认 4s/6s/3s/1s 等）。
 - 测试壳：player 组 14 个文件 29 处 + shared 的 `player_control_size_test`(1)、`player_v18_visual_test`(2)、`v151_theme_and_surface_test`(1) 全部换 `appTestApp`；`refactor_ui_test` PlayerPage 剩余 2 处换完（4→0）。`appTestApp` 新增向后兼容参数 `navigatorKey`/`theme`/`darkTheme`（`pumpAppTestWidget` 同步）。player 批后按 checklist 口径实际剩余 **34 个文件 / 74 处**（shared 1 / 3、player 0 / 0、subscriptions 5 / 18、focus 11 / 16、common 7 / 12、notes 3 / 11、search 4 / 9、onboarding 1 / 1、classroom 1 / 2、learning 1 / 2）；比“只迁 player 组 29 处”的 37 / 78 多迁了 shared 3 文件 4 处，另加 `refactor_ui_test` 2 处（该文件已引用 `appTestApp`，不计入剩余口径）。`subscription_compact_ui_test`（3 处，player/subscriptions）因其 `playerBuilder` 内嵌 `PlayerPage`、依赖 `AppSemanticTokens`，本批一并迁移（shared 组清零）。此外 `test/widget_test.dart`（checklist 口径排除）中大量裸 `MaterialApp` 内嵌 `PlayerPage` 导致缺 token 断言失败，已将其 111 处 `MaterialApp` 全部换成 `appTestApp`（3 处自定义 `ThemeData` 改为 `AppTheme.light().copyWith(...)` 以保留 token）；`windows_playback_brightness_safety_test` 的亮度覆盖层源码断言同步为 `AppPlayerPalette.canvasBlack` + `Color.lerp`。以上后的最终剩余：**33 个文件 / 71 处**（shared 0 / 0、player 0 / 0、subscriptions 5 / 18、focus 11 / 16、common 7 / 12、notes 3 / 11、search 4 / 9、onboarding 1 / 1、classroom 1 / 2、learning 1 / 2）。
 
-### `token-allow` 附录（当前累计 23 处，全部为逻辑时长 / 原生视图生命周期 / 系统事件窗口）
+### `token-allow` 附录（当前累计 24 处，全部为逻辑定时/超时/系统回调）
 
-player 批后的 35 处在 subscriptions 批前复核：12 处视觉停留或过渡反馈（SnackBar 3s/4s/6s/1s、笔记/手势提示 3s、播放动作图标 700ms、控制栏隐藏后占位延迟 180ms、弹窗退出等待 300ms、跑马灯停留 900ms/650ms）已迁入 tokens.dart 的 AppMotionRaw / AppSemanticMotion（弹窗退出、动作图标与跑马灯使用 context.tokens.motionDuration(...) 以响应减弱动态）；剩余 23 处保留 token-allow：
+subscriptions 批期间：player 批残留的 35 处中 12 处视觉停留/过渡已在独立前置 commit 改走 motion token / motionDuration；本批订阅历史页新增 1 处定时任务到期后的 100ms 回调缓冲偏移（纯逻辑定时），2 处 WebView 撤下注释归位，故当前注释数与豁免命中数一致（共 24 处）。
 
-| 位置（行号随提交可能微调） | 上下文摘要 | 理由 |
+| 位置 | 上下文摘要 | 理由 |
 | --- | --- | --- |
-| `lib/features/player/player_ab_repeat_coordinator.dart:363` | ` Do not hammer it with retries or leave an indefinitely stale loop. _abRepeatSeekAckTimer ??= Timer( const Dur` | 逻辑时长，跳转确认等待上限 |
-| `lib/features/player/player_controls_coordinator.dart:17` | `_PlayerAbRepeatCoordinator { static const Duration _controlsAutoHideDelay = Duration( seconds: 5,  token-allow` | 逻辑时长，控制栏自动隐藏延迟 |
-| `lib/features/player/player_controls_coordinator.dart:512` | `unawaited(_refreshPlayerDeviceStatus()); _playerStatusTimer = Timer.periodic( const Duration(minutes: 1),  tok` | 逻辑时长，状态栏时钟每分钟刷新 |
-| `lib/features/player/player_focus_coordinator.dart:209` | `_focusSeekTransitionTimer?.cancel(); _focusSeekTransitionTimer = Timer( const Duration(milliseconds: 1500),  t` | 逻辑时长，快进期间勿扰保护窗口 |
-| `lib/features/player/player_learning_coordinator.dart:6` | `mixin _PlayerLearningCoordinator on State<PlayerPage>, _PlayerPlaybackSession { static const Duration _watchHi` | 逻辑时长，观看进度保存间隔 |
-| `lib/features/player/player_notes_workspace.dart:9` | `Duration get _notesPanelAnimationDuration => context.tokens.motion.panelQuick; static const Duration _noteAuto` | 逻辑时长，笔记自动保存防抖 |
-| `lib/features/player/player_notes_workspace.dart:305` | `if (_playbackSnapshot.phase == PlaybackPhase.ready && difference <= 350) { await Future<void>.delayed( const D` | 逻辑时长，等待播放器渲染目标帧 |
-| `lib/features/player/player_notes_workspace.dart:310` | `} await Future<void>.delayed( const Duration(milliseconds: 50),  token-allow: 逻辑时长，等待播放器渲染目标帧 ); }` | 逻辑时长，等待播放器渲染目标帧 |
-| `lib/features/player/player_overlay_coordinator.dart:12` | `static const String _subtitleOffValue = '__focubili_subtitle_off__'; static const Duration _danmakuNextSegment` | 逻辑时长，下一段弹幕预加载阈值 |
-| `lib/features/player/player_overlay_coordinator.dart:58` | `_danmakuFrameController = AnimationController( vsync: vsync, duration: const Duration(hours: 1),  token-allow:` | 逻辑时长，弹幕帧时钟周期 |
-| `lib/features/player/player_overlay_coordinator.dart:674` | `); const Duration cueLookback = Duration( seconds: 5,  token-allow: 逻辑时长，弹幕段回看窗口 ); if (duration > Duration.ze` | 逻辑时长，弹幕段回看窗口 |
-| `lib/features/player/player_playback_session.dart:733` | `} const Duration driftTolerance = Duration( seconds: 1,  token-allow: 逻辑时长，进度偏差容限 ); if (previous.phase != Pla` | 逻辑时长，进度偏差容限 |
-| `lib/features/player/player_playback_session.dart:738` | `return true; } return delta > const Duration(seconds: 3);  token-allow: 逻辑时长，提示去重窗口 } ` | 逻辑时长，提示去重窗口 |
-| `lib/features/player/player_sleep_timer_coordinator.dart:126` | `super.initState(); _refresh = Timer.periodic( const Duration(seconds: 1),  token-allow: 逻辑时长，睡眠倒计时刷新间隔 (_) { i` | 逻辑时长，睡眠倒计时刷新间隔 |
-| `lib/features/player/widgets/fullscreen_video_transform.dart:79` | `_tapCandidate = event.timeStamp - _firstDownAt! <= const Duration(milliseconds: 150) &&  token-allow: 逻辑时长，多指点` | 逻辑时长，多指点击判定窗口 |
-| `lib/features/player/widgets/fullscreen_video_transform.dart:138` | `setState(() { const Duration doubleTapWindow = Duration( milliseconds: 300,  token-allow: 逻辑时长，双指点击判定窗口 ); if ` | 逻辑时长，双指点击判定窗口 |
-| `lib/features/profile/login_page.dart:153` | `await WidgetsBinding.instance.endOfFrame; await Future<void>.delayed( const Duration(milliseconds: 220),  toke` | 原生 WebView 平台视图撤下等待（非 Flutter 曲线动画） |
-| `lib/features/profile/login_page.dart:499` | `}); _pollTimer = Timer.periodic( const Duration(seconds: 2),  token-allow: 逻辑时长，扫码状态轮询间隔由 B 站二维码有效期决定。 (_) { u` | 逻辑时长，扫码状态轮询间隔由 B 站二维码有效期决定。 |
-| `lib/features/profile/official_web_login_page.dart:34` | `bool _captchaResourceFailed = false; bool _captchaHelpOpen = false; static const _bridgeTimeout = Duration(sec` | 桥接超时 |
-| `lib/features/profile/official_web_login_page.dart:79` | `try { userAgent = await controller.platform.getUserAgent().timeout( const Duration(seconds: 3),  token-allow: ` | 逻辑超时，读取 WebView UA 的兜底等待。 |
-| `lib/features/profile/official_web_login_page.dart:134` | `_loadingTimer?.cancel(); _loadingTimer = Timer( const Duration(seconds: 25),  token-allow: 逻辑超时，网页加载超过 25 秒提示重` | 逻辑超时，网页加载超过 25 秒提示重试与兼容切换。 |
-| `lib/features/profile/official_web_login_page.dart:172` | `_loginTimer?.cancel(); _loginTimer = Timer.periodic( const Duration(seconds: 5),  token-allow: 逻辑时长，登录会话轮询间隔。 ` | 逻辑时长，登录会话轮询间隔。 |
-| `lib/features/profile/official_web_login_page.dart:275` | `await WidgetsBinding.instance.endOfFrame; await Future<void>.delayed( const Duration(milliseconds: 220),  toke` | 原生 WebView 平台视图撤下等待（非 Flutter 曲线动画） |
-
+| `lib/features/player/player_ab_repeat_coordinator.dart:363` | `Do not hammer it with retries or leave an indefinitely stale loop. _abRepeatSeekAckTimer ??= Timer( ` | 逻辑时长，跳转确认等待上限 |
+| `lib/features/player/player_controls_coordinator.dart:17` | `_PlayerAbRepeatCoordinator { static const Duration _controlsAutoHideDelay = Duration( seconds: 5,  t` | 逻辑时长，控制栏自动隐藏延迟 |
+| `lib/features/player/player_controls_coordinator.dart:512` | `unawaited(_refreshPlayerDeviceStatus()); _playerStatusTimer = Timer.periodic( const Duration(minutes` | 逻辑时长，状态栏时钟每分钟刷新 |
+| `lib/features/player/player_focus_coordinator.dart:209` | `_focusSeekTransitionTimer?.cancel(); _focusSeekTransitionTimer = Timer( const Duration(milliseconds:` | 逻辑时长，快进期间勿扰保护窗口 |
+| `lib/features/player/player_learning_coordinator.dart:6` | `mixin _PlayerLearningCoordinator on State<PlayerPage>, _PlayerPlaybackSession { static const Duratio` | 逻辑时长，观看进度保存间隔 |
+| `lib/features/player/player_notes_workspace.dart:9` | `Duration get _notesPanelAnimationDuration => context.tokens.motion.panelQuick; static const Duration` | 逻辑时长，笔记自动保存防抖 |
+| `lib/features/player/player_notes_workspace.dart:305` | `if (_playbackSnapshot.phase == PlaybackPhase.ready && difference <= 350) { await Future<void>.delaye` | 逻辑时长，等待播放器渲染目标帧 |
+| `lib/features/player/player_notes_workspace.dart:310` | `} await Future<void>.delayed( const Duration(milliseconds: 50),  token-allow: 逻辑时长，等待播放器渲染目标帧 );` | 逻辑时长，等待播放器渲染目标帧 |
+| `lib/features/player/player_overlay_coordinator.dart:12` | `static const String _subtitleOffValue = '__focubili_subtitle_off__'; static const Duration _danmakuN` | 逻辑时长，下一段弹幕预加载阈值 |
+| `lib/features/player/player_overlay_coordinator.dart:58` | `_danmakuFrameController = AnimationController( vsync: vsync, duration: const Duration(hours: 1),  to` | 逻辑时长，弹幕帧时钟周期 |
+| `lib/features/player/player_overlay_coordinator.dart:674` | `); const Duration cueLookback = Duration( seconds: 5,  token-allow: 逻辑时长，弹幕段回看窗口 );` | 逻辑时长，弹幕段回看窗口 |
+| `lib/features/player/player_playback_session.dart:733` | `} const Duration driftTolerance = Duration( seconds: 1,  token-allow: 逻辑时长，进度偏差容限 );` | 逻辑时长，进度偏差容限 |
+| `lib/features/player/player_playback_session.dart:738` | `return true; } return delta > const Duration(seconds: 3);  token-allow: 逻辑时长，提示去重窗口 }` | 逻辑时长，提示去重窗口 |
+| `lib/features/player/player_sleep_timer_coordinator.dart:126` | `super.initState(); _refresh = Timer.periodic( const Duration(seconds: 1),  token-allow: 逻辑时长，睡眠倒计时刷新` | 逻辑时长，睡眠倒计时刷新间隔 |
+| `lib/features/player/widgets/fullscreen_video_transform.dart:79` | `_tapCandidate = event.timeStamp - _firstDownAt! <= const Duration(milliseconds: 150) &&  token-allow` | 逻辑时长，多指点击判定窗口 |
+| `lib/features/player/widgets/fullscreen_video_transform.dart:138` | `setState(() { const Duration doubleTapWindow = Duration( milliseconds: 300,  token-allow: 逻辑时长，双指点击判` | 逻辑时长，双指点击判定窗口 |
+| `lib/features/profile/login_page.dart:154` | `await Future<void>.delayed( const Duration( milliseconds: 220,  token-allow: 原生 WebView 平台视图撤下等待 ),` | 原生 WebView 平台视图撤下等待 |
+| `lib/features/profile/login_page.dart:501` | `}); _pollTimer = Timer.periodic( const Duration(seconds: 2),  token-allow: 逻辑时长，扫码状态轮询间隔由 B 站二维码有效期决` | 逻辑时长，扫码状态轮询间隔由 B 站二维码有效期决定。 |
+| `lib/features/profile/official_web_login_page.dart:34` | `bool _captchaResourceFailed = false; bool _captchaHelpOpen = false; static const _bridgeTimeout = Du` | 桥接超时 |
+| `lib/features/profile/official_web_login_page.dart:79` | `try { userAgent = await controller.platform.getUserAgent().timeout( const Duration(seconds: 3),  tok` | 逻辑超时，读取 WebView UA 的兜底等待。 |
+| `lib/features/profile/official_web_login_page.dart:134` | `_loadingTimer?.cancel(); _loadingTimer = Timer( const Duration(seconds: 25),  token-allow: 逻辑超时，网页加载` | 逻辑超时，网页加载超过 25 秒提示重试与兼容切换。 |
+| `lib/features/profile/official_web_login_page.dart:172` | `_loginTimer?.cancel(); _loginTimer = Timer.periodic( const Duration(seconds: 5),  token-allow: 逻辑时长，` | 逻辑时长，登录会话轮询间隔。 |
+| `lib/features/profile/official_web_login_page.dart:276` | `await Future<void>.delayed( const Duration( milliseconds: 220,  token-allow: 原生 WebView 平台视图撤下等待 ),` | 原生 WebView 平台视图撤下等待 |
+| `lib/features/subscriptions/subscription_history_page.dart:55` | `if (deadlines.isNotEmpty) { final Duration retryBuffer = Duration( milliseconds: 100,  token-allow: ` | 逻辑时长，任务到期后触发重试回调的缓冲偏移 |
 
 ## 技术债 / 已知问题
 
