@@ -248,7 +248,6 @@ class _SourceChipState extends State<_SourceChip>
   @override
   void initState() {
     super.initState();
-    _glow.duration = context.tokens.motion.shimmer;
     _glow.addStatusListener(_status);
   }
 
@@ -280,6 +279,7 @@ class _SourceChipState extends State<_SourceChip>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _glow.duration = context.tokens.motion.shimmer;
     _sync();
   }
 

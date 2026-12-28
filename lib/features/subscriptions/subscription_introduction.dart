@@ -35,7 +35,6 @@ class _SubscriptionIntroductionState extends State<SubscriptionIntroduction>
   @override
   void initState() {
     super.initState();
-    _breath.duration = context.tokens.motion.breatheSlow;
     unawaited(_load());
   }
 
@@ -61,6 +60,7 @@ class _SubscriptionIntroductionState extends State<SubscriptionIntroduction>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _breath.duration = context.tokens.motion.breatheSlow;
     if (!MediaQuery.disableAnimationsOf(context) &&
         !AppPlatformDetector.isFlutterTest) {
       _breath.repeat(reverse: true);
