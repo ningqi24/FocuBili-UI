@@ -89,7 +89,7 @@ class PlaybackCompletionOverlay extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: AppMediaPalette.onMedia,
-                            fontSize: context.tokens.sizes.playerTitle,
+                            fontSize: AppPlayerPalette.fontTitle,
                             height: 1.15,
                             fontWeight: FontWeight.w800,
                           ),
@@ -101,7 +101,7 @@ class PlaybackCompletionOverlay extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: AppPlayerPalette.onMediaMuted,
-                            fontSize: context.tokens.sizes.playerLabel,
+                            fontSize: AppPlayerPalette.fontLabel,
                             height: 1.25,
                           ),
                         ),

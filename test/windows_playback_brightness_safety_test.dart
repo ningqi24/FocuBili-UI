@@ -24,7 +24,7 @@ void main() {
 
     expect(page, contains("Key('software-brightness-overlay')"));
     expect(page, contains('_appPlatform.isDesktop'));
-    expect(page, contains('AppPlayerPalette.canvasBlack'));
+    expect(page, contains('AppPalette.black'));
     expect(page, contains('Color.lerp('));
   });
 }

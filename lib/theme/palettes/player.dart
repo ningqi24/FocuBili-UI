@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 
-/// 播放器域内容型调色板：仅用于播放器画面叠加层、听视频深底、互动分支、
-/// 章节/字幕预览与 A-B 重复浮层等播放器内容区域。
+/// 播放器域内容型调色板。
 ///
-/// 这些颜色叠在任意视频/网页内容之上，不随应用明暗主题变化；
-/// 不用于页面表面、卡片、文字或可交互控件。可跨播放器共享的角标/遮罩色
-/// 继续使用 AppMediaPalette，此处只保留播放器域专用色。
+/// 边界：仅用于播放器画面叠加层、听视频深底、互动分支、字幕预览与 A-B 重复浮层
+/// （以及这些区域的配套预览/尺寸调节面板）。这些颜色叠在任意视频/网页内容之上，
+/// **不随明暗主题变化**；不用于页面表面、卡片、正文文字或可交互控件。
+///
+/// 与 [AppMediaPalette] 共享的色（纯白 onMedia、black54 遮罩 scrim、black87 角标 badge、
+/// black45 占位/轻遮罩 placeholderIcon、black26 极轻遮罩 qrPlaceholderIcon、纯黑 AppPalette.black）
+/// 一律复用对方常量，本类不重复定义同值颜色。
 abstract final class AppPlayerPalette {
-  /// 视频画布与叠加描边的纯黑（0xFF000000）。
-  static const Color canvasBlack = Color(0xFF000000);
-
   /// 听视频/纯音频模式深底（0xFF17131B）。
   static const Color audioOnlyBackground = Color(0xFF17131B);
 
@@ -39,12 +39,6 @@ abstract final class AppPlayerPalette {
 
   /// 画面叠加层的发丝线（白 12%，0x1FFFFFFF）。
   static const Color hairlineOnMedia = Color(0x1FFFFFFF);
-
-  /// 画面叠加层的轻遮罩（黑 26%，0x42000000）。
-  static const Color scrimSubtle = Color(0x42000000);
-
-  /// 画面遮罩/未激活轨道底色（黑 45%，0x73000000）。
-  static const Color scrimMedium = Color(0x73000000);
 
   /// 互动分支未选中按钮底色（黑 44%，0x70000000）。
   static const Color choiceOverlay = Color(0x70000000);
@@ -135,4 +129,16 @@ abstract final class AppPlayerPalette {
 
   /// 字幕预览示例切线（0xFFE1BB80）。
   static const Color subtitlePreviewTangent = Color(0xFFE1BB80);
+
+  /// 播放器画面叠加域字号档位（仅限画面叠加层、封面角标与听视频画布内文字）：
+  /// 不进入 AppSemanticSizes，避免与全局 textTheme 字号体系双轨。
+  static const double fontMicro = 9;
+  static const double fontCaptionSmall = 10;
+  static const double fontCaption = 11;
+  static const double fontLabel = 12;
+  static const double fontLabelLarge = 13;
+  static const double fontBody = 14;
+  static const double fontTitle = 16;
+  static const double fontHeading = 17;
+  static const double fontDisplay = 20;
 }

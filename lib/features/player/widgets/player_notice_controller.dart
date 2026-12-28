@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
+import '../../../theme/tokens.dart';
 
 /// 一条短提示及可选操作，独立于播放控制栏的布局。
 class PlayerNoticeEntry {
@@ -24,7 +25,7 @@ class PlayerNoticeController extends ChangeNotifier {
   /// 显示或续期一条提示，到期时只移除这一条。
   void show(
     String message, {
-    Duration duration = const Duration(seconds: 3), // token-allow: 逻辑时长，提示默认停留
+    Duration? duration,
     String? actionLabel,
     VoidCallback? onAction,
   }) {
@@ -36,7 +37,7 @@ class PlayerNoticeController extends ChangeNotifier {
       actionLabel: actionLabel,
       onAction: onAction,
     );
-    _timers[text] = Timer(duration, () {
+    _timers[text] = Timer(duration ?? AppMotionRaw.snackBar, () {
       _timers.remove(text);
       _entries.remove(text);
       notifyListeners();

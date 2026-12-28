@@ -36,18 +36,6 @@ abstract final class AppSizeRaw {
 
   /// 弹窗可滚动正文的最大高度占屏幕高度的比例（0.6）。
   static const double dialogScrollMaxHeightFactor = 0.6;
-
-  /// 播放器画面叠加字号档位：微型角标 9、极小标注 10、角标 11、紧凑标签 12、
-  /// 提示标签 13、正文 14、标题 16、听视频标题 17、大号图标 20。
-  static const double playerMicro = 9;
-  static const double playerCaptionSmall = 10;
-  static const double playerCaption = 11;
-  static const double playerLabel = 12;
-  static const double playerLabelLarge = 13;
-  static const double playerBody = 14;
-  static const double playerTitle = 16;
-  static const double playerHeading = 17;
-  static const double playerDisplay = 20;
 }
 
 /// 圆角原始值。
@@ -105,6 +93,35 @@ abstract final class AppMotionRaw {
 
   /// 笔记面板等紧凑抽屉滑入（280ms）。
   static const Duration panelQuick = Duration(milliseconds: 280);
+
+  /// 弹窗/底部面板退场等待（300ms）：用于退场动画完成后释放输入控制器。
+  static const Duration dialogExit = Duration(milliseconds: 300);
+
+  /// 极短 SnackBar（1s）：设置预览的即时轻提示。
+  static const Duration snackBarMinimal = Duration(seconds: 1);
+
+  /// 偏长 SnackBar / 播放器内带操作提示（4s）：离线缓存等结果提示。
+  static const Duration snackBarNotice = Duration(seconds: 4);
+
+  /// 长结果 SnackBar（6s）：批量下载结果摘要。
+  static const Duration snackBarLong = Duration(seconds: 6);
+
+  /// 播放器动作反馈保持（700ms）：长按倍速等瞬时状态图标。
+  static const Duration actionHint = Duration(milliseconds: 700);
+
+  /// 滚动标签停留（900ms）与往返间歇（650ms）：播放器章节/标题跑马灯。
+  static const Duration marqueeHold = Duration(milliseconds: 900);
+  static const Duration marqueePause = Duration(milliseconds: 650);
+
+  /// 呼吸按钮周期（1600ms）：订阅引导主按钮的柔和呼吸。
+  static const Duration breatheSlow = Duration(milliseconds: 1600);
+
+  /// 更新源辉光周期（1800ms）与间歇（850ms）：订阅源新内容提示光晕。
+  static const Duration shimmer = Duration(milliseconds: 1800);
+  static const Duration shimmerPause = Duration(milliseconds: 850);
+
+  /// 缓入缓出曲线：用于双色插值的呼吸过渡。
+  static const Curve easeInOut = Curves.easeInOut;
 
   /// 播放器快进/快退反馈动画（650ms）。
   static const Duration feedbackAnim = Duration(milliseconds: 650);
@@ -434,15 +451,6 @@ class AppSemanticSizes {
   double get barTitle => AppSizeRaw.barTitle;
   double get dialogScrollMaxHeightFactor =>
       AppSizeRaw.dialogScrollMaxHeightFactor;
-  double get playerMicro => AppSizeRaw.playerMicro;
-  double get playerCaptionSmall => AppSizeRaw.playerCaptionSmall;
-  double get playerCaption => AppSizeRaw.playerCaption;
-  double get playerLabel => AppSizeRaw.playerLabel;
-  double get playerLabelLarge => AppSizeRaw.playerLabelLarge;
-  double get playerBody => AppSizeRaw.playerBody;
-  double get playerTitle => AppSizeRaw.playerTitle;
-  double get playerHeading => AppSizeRaw.playerHeading;
-  double get playerDisplay => AppSizeRaw.playerDisplay;
 }
 
 /// 语义圆角。
@@ -507,6 +515,17 @@ class AppSemanticMotion {
   Duration get controls => AppMotionRaw.controls;
   Duration get panel => AppMotionRaw.panel;
   Duration get panelQuick => AppMotionRaw.panelQuick;
+  Duration get dialogExit => AppMotionRaw.dialogExit;
+  Duration get snackBarMinimal => AppMotionRaw.snackBarMinimal;
+  Duration get snackBarNotice => AppMotionRaw.snackBarNotice;
+  Duration get snackBarLong => AppMotionRaw.snackBarLong;
+  Duration get actionHint => AppMotionRaw.actionHint;
+  Duration get marqueeHold => AppMotionRaw.marqueeHold;
+  Duration get marqueePause => AppMotionRaw.marqueePause;
+  Duration get breatheSlow => AppMotionRaw.breatheSlow;
+  Duration get shimmer => AppMotionRaw.shimmer;
+  Duration get shimmerPause => AppMotionRaw.shimmerPause;
+  Curve get easeInOut => AppMotionRaw.easeInOut;
   Duration get feedbackAnim => AppMotionRaw.feedbackAnim;
   Duration get chapterFill => AppMotionRaw.chapterFill;
   Curve get linear => AppMotionRaw.linear;

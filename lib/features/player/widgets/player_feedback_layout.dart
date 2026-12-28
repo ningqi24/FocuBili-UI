@@ -56,7 +56,7 @@ class _PlayerFeedbackViewportState extends State<PlayerFeedbackViewport> {
       _reserveControls = true;
     } else {
       _fadeTimer = Timer(
-        const Duration(milliseconds: 180), // token-allow: 逻辑时长，控制栏隐藏后释放占位延迟
+        context.tokens.motionDuration(context.tokens.motion.overlay),
         () {
           if (mounted) setState(() => _reserveControls = false);
         },
@@ -409,7 +409,7 @@ class PlayerNoticeCard extends StatelessWidget {
     textAlign: TextAlign.center,
     style: TextStyle(
       color: AppMediaPalette.onMedia,
-      fontSize: context.tokens.sizes.playerLabelLarge,
+      fontSize: AppPlayerPalette.fontLabelLarge,
     ),
   );
 

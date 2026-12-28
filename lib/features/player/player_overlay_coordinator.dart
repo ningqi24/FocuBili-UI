@@ -763,7 +763,7 @@ mixin _PlayerOverlayCoordinator
             key: Key('subtitle-loading'),
             style: TextStyle(
               color: AppPlayerPalette.onMediaMuted,
-              fontSize: context.tokens.sizes.playerLabelLarge,
+              fontSize: AppPlayerPalette.fontLabelLarge,
             ),
           ),
         ),
@@ -797,7 +797,7 @@ mixin _PlayerOverlayCoordinator
                   fontSize: _playbackPreferences.subtitleFontSize,
                   height: 1.28,
                   shadows: const <Shadow>[
-                    Shadow(color: AppPlayerPalette.canvasBlack, blurRadius: 3),
+                    Shadow(color: AppPalette.black, blurRadius: 3),
                   ],
                 ),
               ),
@@ -870,7 +870,7 @@ mixin _PlayerOverlayCoordinator
                       Text(
                         '弹幕设置',
                         style: TextStyle(
-                          fontSize: context.tokens.sizes.playerDisplay,
+                          fontSize: AppPlayerPalette.fontDisplay,
                           fontWeight: FontWeight.bold,
                         ),
                       ),

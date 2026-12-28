@@ -16,9 +16,7 @@ mixin _PlayerControlsCoordinator
   static const Duration _controlsAutoHideDelay = Duration(
     seconds: 5, // token-allow: 逻辑时长，控制栏自动隐藏延迟
   );
-  static const Duration _transientHintDuration = Duration(
-    seconds: 3, // token-allow: 逻辑时长，临时提示停留
-  );
+  Duration get _transientHintDuration => context.tokens.motion.snackBar;
   static AnimationStyle _playerPopupMenuAnimationStyle(BuildContext context) =>
       AnimationStyle(
         duration: context.tokens.motion.feedback,

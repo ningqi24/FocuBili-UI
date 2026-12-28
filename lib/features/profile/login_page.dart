@@ -150,7 +150,9 @@ class _LoginPageState extends State<LoginPage> {
     }
     await WidgetsBinding.instance.endOfFrame;
     await Future<void>.delayed(
-      const Duration(milliseconds: 220), // token-allow: 等 WebView 撤下
+      const Duration(
+        milliseconds: 220,
+      ), // token-allow: 原生 WebView 平台视图撤下等待（非 Flutter 曲线动画）
     );
     if (!mounted) {
       return;

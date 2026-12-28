@@ -61,7 +61,7 @@ extension _PlayerListeningView on _PlayerPageState {
                 '听视频',
                 style: TextStyle(
                   color: AppMediaPalette.onMedia,
-                  fontSize: context.tokens.sizes.playerHeading,
+                  fontSize: AppPlayerPalette.fontHeading,
                 ),
               ),
               const SizedBox(height: 4),
@@ -69,7 +69,7 @@ extension _PlayerListeningView on _PlayerPageState {
                 '仅音频 · 不加载画面',
                 style: TextStyle(
                   color: AppPlayerPalette.onMediaSubtle,
-                  fontSize: context.tokens.sizes.playerCaption,
+                  fontSize: AppPlayerPalette.fontCaption,
                 ),
               ),
               const SizedBox(height: 8),
@@ -78,7 +78,7 @@ extension _PlayerListeningView on _PlayerPageState {
                 key: const Key('listening-time-progress'),
                 style: TextStyle(
                   color: AppPlayerPalette.onMediaMuted,
-                  fontSize: context.tokens.sizes.playerBody,
+                  fontSize: AppPlayerPalette.fontBody,
                   fontFeatures: [FontFeature.tabularFigures()],
                 ),
               ),

@@ -147,7 +147,7 @@ class VideoChapterStrip extends StatelessWidget {
                             : context.tokens.opacity.chapterIdle,
                       )
                     : onDarkSurface
-                    ? AppPlayerPalette.scrimMedium
+                    ? AppMediaPalette.placeholderIcon
                     : colors.surfaceContainerHighest,
                 child: InkWell(
                   key: ValueKey<String>('video-chapter-strip-$index'),
@@ -286,9 +286,10 @@ class _ChapterMarqueeLabelState extends State<_ChapterMarqueeLabel> {
   /// 让标题停留、滚到末尾再回到开头，完整展示一次后保持静止避免持续占用动画帧。
   Future<void> _runScrollCycle(int token, double distance) async {
     final Curve scrollCurve = context.tokens.motion.linear;
-    await Future<void>.delayed(
-      const Duration(milliseconds: 900), // token-allow: 逻辑时长，标题滚动停留节奏
+    final Duration initialHold = context.tokens.motionDuration(
+      context.tokens.motion.marqueeHold,
     );
+    await Future<void>.delayed(initialHold);
     if (!_canContinueScrolling(token)) {
       return;
     }
@@ -300,9 +301,10 @@ class _ChapterMarqueeLabelState extends State<_ChapterMarqueeLabel> {
     if (!_canContinueScrolling(token)) {
       return;
     }
-    await Future<void>.delayed(
-      const Duration(milliseconds: 650), // token-allow: 逻辑时长，标题滚动往返节奏
+    final Duration returnHold = context.tokens.motionDuration(
+      context.tokens.motion.marqueePause,
     );
+    await Future<void>.delayed(returnHold);
     if (!_canContinueScrolling(token)) {
       return;
     }

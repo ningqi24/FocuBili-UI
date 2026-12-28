@@ -340,8 +340,7 @@ class _PlayerSubtitleSheetState extends State<PlayerSubtitleSheet> {
                                   child: Text(
                                     'AI',
                                     style: TextStyle(
-                                      fontSize:
-                                          context.tokens.sizes.playerCaption,
+                                      fontSize: AppPlayerPalette.fontCaption,
                                       fontWeight: FontWeight.w600,
                                       color: Theme.of(
                                         context,
@@ -410,7 +409,7 @@ class _PlayerSubtitleSheetState extends State<PlayerSubtitleSheet> {
                             child: SelectableText(
                               widget.diagnosticReport!(),
                               style: TextStyle(
-                                fontSize: context.tokens.sizes.playerCaption,
+                                fontSize: AppPlayerPalette.fontCaption,
                               ),
                             ),
                           ),

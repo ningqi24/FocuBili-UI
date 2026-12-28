@@ -157,7 +157,7 @@ class InteractiveVideoChoiceOverlay extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: AppMediaPalette.onMedia,
-                  fontSize: context.tokens.sizes.playerTitle,
+                  fontSize: AppPlayerPalette.fontTitle,
                   height: 1.2,
                   fontWeight: FontWeight.w600,
                 ),

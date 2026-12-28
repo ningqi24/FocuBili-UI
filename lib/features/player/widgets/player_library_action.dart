@@ -49,7 +49,7 @@ class PlayerLibraryAction extends StatelessWidget {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: context.tokens.sizes.playerLabel),
+            style: TextStyle(fontSize: AppPlayerPalette.fontLabel),
           ),
         ],
       ),

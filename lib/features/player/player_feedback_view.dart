@@ -31,7 +31,9 @@ extension _PlayerFeedbackView on _PlayerPageState {
                   fit: BoxFit.fill,
                   errorWidget:
                       (BuildContext context, String url, Object error) =>
-                          const ColoredBox(color: AppPlayerPalette.scrimSubtle),
+                          const ColoredBox(
+                            color: AppMediaPalette.qrPlaceholderIcon,
+                          ),
                 ),
               ),
             ],

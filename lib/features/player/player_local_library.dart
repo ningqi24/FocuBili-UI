@@ -130,13 +130,14 @@ extension _PlayerLocalLibrary on _PlayerPageState {
     String message, {
     required String actionLabel,
     required VoidCallback onAction,
-    Duration duration = const Duration(seconds: 4), // token-allow: 逻辑时长，消息默认停留
+    Duration? duration,
   }) {
+    final Duration hold = duration ?? context.tokens.motion.snackBarNotice;
     if (_fullscreen ||
         AdaptiveLayout.usesWorkspace(MediaQuery.sizeOf(context))) {
       _playerNotices.show(
         message,
-        duration: duration,
+        duration: hold,
         actionLabel: actionLabel,
         onAction: onAction,
       );
@@ -146,7 +147,7 @@ extension _PlayerLocalLibrary on _PlayerPageState {
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          duration: duration,
+          duration: hold,
           persist: false,
           content: Text(message),
           action: SnackBarAction(label: actionLabel, onPressed: onAction),

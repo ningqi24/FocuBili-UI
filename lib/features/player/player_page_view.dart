@@ -49,7 +49,7 @@ extension _PlayerPageView on _PlayerPageState {
             Expanded(
               child: ColoredBox(
                 key: const Key('player-workspace-video'),
-                color: AppPlayerPalette.canvasBlack,
+                color: AppPalette.black,
                 // 左侧播放器填满工作区；真实视频比例由用户选择的画幅模式在 Texture 层处理。
                 child: player,
               ),
@@ -185,7 +185,7 @@ extension _PlayerPageView on _PlayerPageState {
                       key: const Key('software-brightness-overlay'),
                       child: ColoredBox(
                         color: Color.lerp(
-                          AppPlayerPalette.canvasBlack,
+                          AppPalette.black,
                           context.tokens.colors.transparent,
                           _brightness,
                         )!,
@@ -194,7 +194,7 @@ extension _PlayerPageView on _PlayerPageState {
                   if (_playbackSnapshot.isRestoringPosition)
                     const ColoredBox(
                       key: Key('player-resume-position-gate'),
-                      color: AppPlayerPalette.canvasBlack,
+                      color: AppPalette.black,
                     ),
                   // A–B 标记条覆盖在画面之上，全屏与详情页共用同一份编辑状态。
                   if (_abRepeatEditorVisible)
@@ -234,7 +234,7 @@ extension _PlayerPageView on _PlayerPageState {
           // 指针被系统取消时优先撤销预览，避免取消事件被拖动识别器当作普通松手。
           onPointerCancel: _handlePlayerPointerCancel,
           child: ColoredBox(
-            color: AppPlayerPalette.canvasBlack,
+            color: AppPalette.black,
             child: Stack(
               fit: StackFit.expand,
               children: <Widget>[
@@ -659,7 +659,7 @@ extension _PlayerPageView on _PlayerPageState {
       );
     }
     final Scaffold pageScaffold = Scaffold(
-      backgroundColor: fullscreenLayout ? AppPlayerPalette.canvasBlack : null,
+      backgroundColor: fullscreenLayout ? AppPalette.black : null,
       body: SafeArea(
         top: !fullscreenLayout && !landscapeLayout,
         left: !fullscreenLayout,

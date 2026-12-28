@@ -252,7 +252,7 @@ class _FollowingGroupsPageState extends State<FollowingGroupsPage> {
     );
     // 等待退出动画卸载输入框后再释放控制器。
     await Future<void>.delayed(
-      const Duration(milliseconds: 300), // token-allow: 等弹窗退出动画
+      context.tokens.motionDuration(context.tokens.motion.dialogExit),
     );
     controller.dispose();
     if (!mounted || name == null || name.isEmpty) return;

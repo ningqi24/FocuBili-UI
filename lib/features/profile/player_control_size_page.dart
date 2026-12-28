@@ -73,7 +73,7 @@ class _PlayerControlSizePageState extends State<PlayerControlSizePage> {
       ..showSnackBar(
         SnackBar(
           content: Text('$label · 预览'),
-          duration: const Duration(seconds: 1), // token-allow: 逻辑时长，预览提示停留
+          duration: context.tokens.motion.snackBarMinimal,
         ),
       );
   }
@@ -156,7 +156,7 @@ class _PlayerControlSizePageState extends State<PlayerControlSizePage> {
         overflow: TextOverflow.ellipsis,
         style: TextStyle(
           color: AppMediaPalette.onMedia,
-          fontSize: context.tokens.sizes.playerBody * size.scale,
+          fontSize: AppPlayerPalette.fontBody * size.scale,
           fontWeight: FontWeight.w600,
         ),
       ),
@@ -284,7 +284,7 @@ class _PlayerControlSizePageState extends State<PlayerControlSizePage> {
           '${(_scale * 100).round()}%',
           key: const Key('player-control-size-value'),
           textAlign: TextAlign.center,
-          style: TextStyle(fontSize: context.tokens.sizes.playerLabel),
+          style: TextStyle(fontSize: AppPlayerPalette.fontLabel),
         ),
       ),
       SizedBox(
@@ -376,7 +376,7 @@ class _PlayerControlSizePageState extends State<PlayerControlSizePage> {
   Widget build(BuildContext context) {
     final size = PlayerControlSize(_scale);
     return Scaffold(
-      backgroundColor: AppPlayerPalette.canvasBlack,
+      backgroundColor: AppPalette.black,
       body: LayoutBuilder(
         builder: (context, constraints) => Stack(
           key: const Key('player-control-size-preview'),
@@ -391,7 +391,7 @@ class _PlayerControlSizePageState extends State<PlayerControlSizePage> {
                     colors: [
                       AppPlayerPalette.previewGradientTop,
                       AppPlayerPalette.previewGradientBottom,
-                      AppPlayerPalette.canvasBlack,
+                      AppPalette.black,
                     ],
                   ),
                 ),
@@ -415,7 +415,7 @@ class _PlayerControlSizePageState extends State<PlayerControlSizePage> {
                           '12:00  ·  Wi-Fi  ·  100%',
                           style: TextStyle(
                             color: AppPlayerPalette.onMediaMuted,
-                            fontSize: context.tokens.sizes.playerCaption,
+                            fontSize: AppPlayerPalette.fontCaption,
                           ),
                         ),
                       ],
@@ -495,8 +495,7 @@ class _PlayerControlSizePageState extends State<PlayerControlSizePage> {
                             '记笔记',
                             style: TextStyle(
                               color: AppMediaPalette.onMedia,
-                              fontSize:
-                                  context.tokens.sizes.playerBody * size.scale,
+                              fontSize: AppPlayerPalette.fontBody * size.scale,
                             ),
                           ),
                         ],

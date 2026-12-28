@@ -302,7 +302,7 @@ class _DanmakuPainter extends CustomPainter {
   static Color outlineColorFor(Color fillColor) {
     return fillColor.computeLuminance() < 0.28
         ? AppMediaPalette.onMedia
-        : AppPlayerPalette.canvasBlack;
+        : AppPalette.black;
   }
 
   /// 创建由帧控制器驱动的画笔；原生播放器状态只负责周期性校准时间锚点。

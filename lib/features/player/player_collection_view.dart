@@ -223,7 +223,7 @@ extension _PlayerCollectionView on _PlayerPageState {
                             _formatCollectionDuration(entry.duration),
                             style: TextStyle(
                               color: AppMediaPalette.onMedia,
-                              fontSize: context.tokens.sizes.playerCaption,
+                              fontSize: AppPlayerPalette.fontCaption,
                             ),
                           ),
                         ),
@@ -232,7 +232,7 @@ extension _PlayerCollectionView on _PlayerPageState {
                     if (current)
                       const Positioned.fill(
                         child: ColoredBox(
-                          color: AppPlayerPalette.scrimMedium,
+                          color: AppMediaPalette.placeholderIcon,
                           child: Center(
                             child: Text(
                               '正在播放',

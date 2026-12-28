@@ -80,7 +80,7 @@ extension _PlayerControlsView on _PlayerPageState {
                   : _activeVideo.title,
               style: TextStyle(
                 color: AppMediaPalette.onMedia,
-                fontSize: context.tokens.sizes.playerBody * size.scale,
+                fontSize: AppPlayerPalette.fontBody * size.scale,
                 fontWeight: FontWeight.w600,
               ),
             )
@@ -141,7 +141,7 @@ extension _PlayerControlsView on _PlayerPageState {
     final bool selected = part.cid == _currentPart.cid;
     final ColorScheme colors = Theme.of(context).colorScheme;
     final TextStyle labelStyle = TextStyle(
-      fontSize: context.tokens.sizes.playerLabel,
+      fontSize: AppPlayerPalette.fontLabel,
       color: selected ? colors.onPrimaryContainer : colors.onSurface,
     );
     return ChoiceChip(
@@ -264,7 +264,7 @@ extension _PlayerControlsView on _PlayerPageState {
                 style: TextStyle(
                   color: selected ? colors.onPrimaryContainer : null,
                   fontWeight: FontWeight.w600,
-                  fontSize: context.tokens.sizes.playerLabelLarge,
+                  fontSize: AppPlayerPalette.fontLabelLarge,
                 ),
               ),
               const SizedBox(height: 3),
@@ -274,7 +274,7 @@ extension _PlayerControlsView on _PlayerPageState {
                   text: part.title,
                   style: TextStyle(
                     color: selected ? colors.onPrimaryContainer : null,
-                    fontSize: context.tokens.sizes.playerBody,
+                    fontSize: AppPlayerPalette.fontBody,
                   ),
                 ),
               ),

@@ -182,7 +182,7 @@ extension _PlayerMultiPartCache on _PlayerPageState {
     _showOfflineNotice(
       summary,
       actionLabel: '查看详情',
-      duration: const Duration(seconds: 6), // token-allow: 逻辑时长，下载结果提示停留
+      duration: context.tokens.motion.snackBarLong,
       onAction: () => unawaited(
         showDialog<void>(
           context: context,

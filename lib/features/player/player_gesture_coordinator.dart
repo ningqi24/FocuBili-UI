@@ -5,9 +5,7 @@ enum _VerticalAdjustmentMode { none, brightness, volume }
 
 /// 封装播放器画面的双击、长按、横滑、竖滑规则以及短暂反馈状态。
 mixin _PlayerGestureCoordinator on State<PlayerPage>, _PlayerPlaybackSession {
-  static const Duration _gestureFeedbackDuration = Duration(
-    seconds: 3, // token-allow: 逻辑时长，手势反馈停留
-  );
+  Duration get _gestureFeedbackDuration => context.tokens.motion.snackBar;
   static const double _fullscreenBottomGestureExclusionHeight = 72;
   static const double _fullscreenTopGestureExclusionHeight = 56;
   static const double _fullscreenHorizontalGestureSideExclusionWidth = 48;
@@ -170,7 +168,7 @@ mixin _PlayerGestureCoordinator on State<PlayerPage>, _PlayerPlaybackSession {
       _playbackActionSequence++;
     });
     _playbackActionTimer = Timer(
-      const Duration(milliseconds: 700), // token-allow: 逻辑时长，长按倍速触发等待
+      context.tokens.motionDuration(context.tokens.motion.actionHint),
       () {
         if (mounted) setState(() => _playbackActionPlaying = null);
       },

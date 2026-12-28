@@ -33,7 +33,7 @@ class PlayerActionFeedback extends StatelessWidget {
               ),
               child: DecoratedBox(
                 decoration: const BoxDecoration(
-                  color: AppPlayerPalette.scrimMedium,
+                  color: AppMediaPalette.placeholderIcon,
                   shape: BoxShape.circle,
                 ),
                 child: Padding(
@@ -130,7 +130,7 @@ class PlayerSeekFeedback extends StatelessWidget {
                               '${seconds > 0 ? '快进' : '快退'} ${seconds.abs()} 秒',
                               style: TextStyle(
                                 color: AppMediaPalette.onMedia,
-                                fontSize: context.tokens.sizes.playerBody,
+                                fontSize: AppPlayerPalette.fontBody,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),

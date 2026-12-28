@@ -859,7 +859,7 @@ mixin _PlayerNotesWorkspace on State<PlayerPage> {
                     '记笔记',
                     style: TextStyle(
                       color: AppMediaPalette.onMedia,
-                      fontSize: context.tokens.sizes.playerBody * size.scale,
+                      fontSize: AppPlayerPalette.fontBody * size.scale,
                     ),
                   ),
                 ],

@@ -338,7 +338,7 @@ class _CollectionPickerSheetState extends State<_CollectionPickerSheet> {
               width: 96,
               height: 54,
               child: ColoredBox(
-                color: AppPlayerPalette.scrimSubtle,
+                color: AppMediaPalette.qrPlaceholderIcon,
                 child: Icon(Icons.video_library_outlined),
               ),
             )
@@ -353,7 +353,7 @@ class _CollectionPickerSheetState extends State<_CollectionPickerSheet> {
                     width: 96,
                     height: 54,
                     child: ColoredBox(
-                      color: AppPlayerPalette.scrimSubtle,
+                      color: AppMediaPalette.qrPlaceholderIcon,
                       child: Icon(Icons.broken_image_outlined),
                     ),
                   ),
@@ -378,7 +378,7 @@ class _CollectionPickerSheetState extends State<_CollectionPickerSheet> {
                   _formatDuration(entry.duration),
                   style: TextStyle(
                     color: AppMediaPalette.onMedia,
-                    fontSize: context.tokens.sizes.playerMicro,
+                    fontSize: AppPlayerPalette.fontMicro,
                   ),
                 ),
               ),

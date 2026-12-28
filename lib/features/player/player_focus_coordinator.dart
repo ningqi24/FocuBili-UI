@@ -206,7 +206,7 @@ mixin _PlayerFocusCoordinator on State<PlayerPage> {
     _focusSeekTransitionActive = true;
     _focusSeekTransitionTimer?.cancel();
     _focusSeekTransitionTimer = Timer(
-      const Duration(milliseconds: 1500), // token-allow: 逻辑时长，跳转过渡提示保持
+      const Duration(milliseconds: 1500), // token-allow: 逻辑时长，快进期间勿扰保护窗口
       () {
         _finishFocusSeekTransition();
       },

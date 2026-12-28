@@ -2,9 +2,7 @@ part of 'player_page.dart';
 
 /// 封装播放器会话初始化、状态快照同步、续播恢复、清晰度确认和失败重试。
 mixin _PlayerPlaybackSession on State<PlayerPage> {
-  static const Duration _sessionTransientHintDuration = Duration(
-    seconds: 3, // token-allow: 逻辑时长，会话临时提示停留
-  );
+  Duration get _sessionTransientHintDuration => context.tokens.motion.snackBar;
 
   /// 以下由 AB 复读协调器实现：会话只负责在合适时机调用。
   bool _observeAbRepeatSnapshot(

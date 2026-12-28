@@ -36,7 +36,7 @@ Size measurePlayerNoteStripTile(
     context,
     positionLabel,
     (textTheme.bodySmall ?? const TextStyle()).copyWith(
-      fontSize: context.tokens.sizes.playerCaption,
+      fontSize: AppPlayerPalette.fontCaption,
       height: 1.25,
     ),
   );
@@ -44,7 +44,7 @@ Size measurePlayerNoteStripTile(
     context,
     partLabel,
     (textTheme.labelMedium ?? const TextStyle()).copyWith(
-      fontSize: context.tokens.sizes.playerCaption,
+      fontSize: AppPlayerPalette.fontCaption,
       height: 1.25,
       fontWeight: FontWeight.w800,
     ),
@@ -80,12 +80,12 @@ class PlayerNoteTile extends StatelessWidget {
   });
 
   static TextStyle stripTitleStyle(BuildContext context) => TextStyle(
-    fontSize: context.tokens.sizes.playerLabel,
+    fontSize: AppPlayerPalette.fontLabel,
     height: 1.25,
     fontWeight: FontWeight.w600,
   );
   static TextStyle listTitleStyle(BuildContext context) => TextStyle(
-    fontSize: context.tokens.sizes.playerLabel,
+    fontSize: AppPlayerPalette.fontLabel,
     fontWeight: FontWeight.w600,
   );
 
@@ -125,7 +125,7 @@ class PlayerNoteTile extends StatelessWidget {
                   positionLabel,
                   maxLines: 1,
                   style: textTheme.bodySmall?.copyWith(
-                    fontSize: context.tokens.sizes.playerCaption,
+                    fontSize: AppPlayerPalette.fontCaption,
                     height: 1.25,
                   ),
                 ),
@@ -135,7 +135,7 @@ class PlayerNoteTile extends StatelessWidget {
                 partLabel,
                 key: partKey,
                 style: textTheme.labelMedium?.copyWith(
-                  fontSize: context.tokens.sizes.playerCaption,
+                  fontSize: AppPlayerPalette.fontCaption,
                   height: 1.25,
                   fontWeight: FontWeight.w800,
                 ),
@@ -161,14 +161,14 @@ class PlayerNoteTile extends StatelessWidget {
                     partLabel,
                     key: partKey,
                     style: textTheme.labelMedium?.copyWith(
-                      fontSize: context.tokens.sizes.playerBody,
+                      fontSize: AppPlayerPalette.fontBody,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
                   Text(
                     positionLabel,
                     style: textTheme.labelMedium?.copyWith(
-                      fontSize: context.tokens.sizes.playerBody,
+                      fontSize: AppPlayerPalette.fontBody,
                       fontWeight: FontWeight.w800,
                     ),
                   ),

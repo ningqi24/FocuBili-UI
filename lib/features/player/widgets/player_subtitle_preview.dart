@@ -76,7 +76,7 @@ class PlayerSubtitlePreview extends StatelessWidget {
           child: SizedBox.fromSize(
             size: viewport.size,
             child: ColoredBox(
-              color: AppPlayerPalette.canvasBlack,
+              color: AppPalette.black,
               child: Stack(
                 fit: StackFit.expand,
                 children: [

@@ -24,13 +24,13 @@ abstract final class AppMediaPalette {
   /// 封面占位底色（black12）。
   static const Color placeholderBackground = Color(0x1F000000);
 
-  /// 封面占位图标（black45）。
+  /// 封面占位图标与轻量媒体遮罩（black45）：占位图标、选中遮罩与轻提示底。
   static const Color placeholderIcon = Color(0x73000000);
 
   /// 封面加载遮罩（black38）。
   static const Color loadingScrim = Color(0x61000000);
 
-  /// 二维码占位图标（black26）。
+  /// 二维码占位图标与极轻媒体遮罩（black26）：占位图标底色、截图失败底。
   static const Color qrPlaceholderIcon = Color(0x42000000);
 
   /// 二维码白底（纯白）。

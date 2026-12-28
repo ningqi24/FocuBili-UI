@@ -41,7 +41,7 @@ class PlayerSubtitleCaption extends StatelessWidget {
             fontSize: fontSize,
             height: 1.28,
             shadows: const <Shadow>[
-              Shadow(color: AppPlayerPalette.canvasBlack, blurRadius: 3),
+              Shadow(color: AppPalette.black, blurRadius: 3),
             ],
           ),
         ),

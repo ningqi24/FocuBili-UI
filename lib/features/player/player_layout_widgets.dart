@@ -81,7 +81,7 @@ class _FullscreenDeviceStatus extends StatelessWidget {
               scrollAfterCharacters: 12,
               style: TextStyle(
                 color: AppPlayerPalette.onMediaMuted,
-                fontSize: context.tokens.sizes.playerCaptionSmall,
+                fontSize: AppPlayerPalette.fontCaptionSmall,
                 height: 1,
               ),
             ),
@@ -93,7 +93,7 @@ class _FullscreenDeviceStatus extends StatelessWidget {
           key: const Key('fullscreen-focus-remaining'),
           style: TextStyle(
             color: AppMediaPalette.onMedia,
-            fontSize: context.tokens.sizes.playerCaptionSmall,
+            fontSize: AppPlayerPalette.fontCaptionSmall,
             height: 1,
             fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
           ),
@@ -138,7 +138,7 @@ class _FullscreenDeviceStatus extends StatelessWidget {
                   key: const Key('fullscreen-local-clock'),
                   style: TextStyle(
                     color: AppPlayerPalette.onMediaMuted,
-                    fontSize: context.tokens.sizes.playerCaptionSmall,
+                    fontSize: AppPlayerPalette.fontCaptionSmall,
                     height: 1,
                   ),
                 ),
@@ -154,7 +154,7 @@ class _FullscreenDeviceStatus extends StatelessWidget {
                             key: const Key('player-network-type'),
                             style: TextStyle(
                               color: AppPlayerPalette.onMediaMuted,
-                              fontSize: context.tokens.sizes.playerCaptionSmall,
+                              fontSize: AppPlayerPalette.fontCaptionSmall,
                               height: 1,
                             ),
                           ),
@@ -172,7 +172,7 @@ class _FullscreenDeviceStatus extends StatelessWidget {
                             key: const Key('fullscreen-battery'),
                             style: TextStyle(
                               color: AppPlayerPalette.onMediaMuted,
-                              fontSize: context.tokens.sizes.playerCaptionSmall,
+                              fontSize: AppPlayerPalette.fontCaptionSmall,
                               height: 1,
                             ),
                           ),
