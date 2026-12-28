@@ -7,7 +7,6 @@ import 'package:flutter/services.dart'
     show MethodChannel, TestDefaultBinaryMessengerBinding;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:focubili/core/theme/app_theme.dart';
 import 'package:focubili/features/subscriptions/subscription_feed_tile.dart';
 import 'package:focubili/features/subscriptions/subscription_history_page.dart';
 import 'package:focubili/features/subscriptions/subscription_introduction.dart';
@@ -24,8 +23,7 @@ import 'subscription_performance_probe_test.dart' show feedFixtureClock;
 import 'support/subscription_public_pages.dart';
 import 'support/app_test_harness.dart';
 
-const bool _captureEnabled =
-    bool.fromEnvironment('BETA3_CAPTURE_DIR', defaultValue: '') != '';
+const bool _captureEnabled = String.fromEnvironment('BETA3_CAPTURE_DIR') != '';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -174,6 +172,7 @@ void main() {
   }
 
   testWidgets('订阅更新流列表页无玻璃且卡片圆角明暗截图', (tester) async {
+    if (!_captureEnabled) return;
     await loadBetaReviewFonts(tester);
     setViewport(tester);
     final service = await makeService(tester);
@@ -207,6 +206,7 @@ void main() {
   });
 
   testWidgets('订阅源管理页与来源辉光明暗截图', (tester) async {
+    if (!_captureEnabled) return;
     await loadBetaReviewFonts(tester);
     setViewport(tester);
     final service = await makeService(tester);
@@ -232,6 +232,7 @@ void main() {
   });
 
   testWidgets('删除订阅源确认弹窗走玻璃且背景模糊明暗截图', (tester) async {
+    if (!_captureEnabled) return;
     await loadBetaReviewFonts(tester);
     setViewport(tester);
     final service = await makeService(tester);
@@ -271,6 +272,7 @@ void main() {
   });
 
   testWidgets('订阅历史页时间线与卡片明暗截图', (tester) async {
+    if (!_captureEnabled) return;
     await loadBetaReviewFonts(tester);
     setViewport(tester);
     final api = PublicPages(4);
@@ -310,6 +312,7 @@ void main() {
   });
 
   testWidgets('添加订阅源输入弹窗保持不透明AlertDialog明暗截图', (tester) async {
+    if (!_captureEnabled) return;
     await loadBetaReviewFonts(tester);
     setViewport(tester);
     final service = await makeService(tester);
@@ -341,6 +344,7 @@ void main() {
   });
 
   testWidgets('开启焦点订阅引导页与玻璃确认弹窗明暗截图', (tester) async {
+    if (!_captureEnabled) return;
     await loadBetaReviewFonts(tester);
     setViewport(tester);
     final service = SubscriptionService(

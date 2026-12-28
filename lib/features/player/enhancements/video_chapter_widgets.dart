@@ -286,8 +286,11 @@ class _ChapterMarqueeLabelState extends State<_ChapterMarqueeLabel> {
   /// 让标题停留、滚到末尾再回到开头，完整展示一次后保持静止避免持续占用动画帧。
   Future<void> _runScrollCycle(int token, double distance) async {
     final Curve scrollCurve = context.tokens.motion.linear;
-    final Duration initialHold = context.tokens.motionDuration(
+    final Duration initialHold = context.motionDuration(
       context.tokens.motion.marqueeHold,
+    );
+    final Duration returnHold = context.motionDuration(
+      context.tokens.motion.marqueePause,
     );
     await Future<void>.delayed(initialHold);
     if (!_canContinueScrolling(token)) {
@@ -301,9 +304,6 @@ class _ChapterMarqueeLabelState extends State<_ChapterMarqueeLabel> {
     if (!_canContinueScrolling(token)) {
       return;
     }
-    final Duration returnHold = context.tokens.motionDuration(
-      context.tokens.motion.marqueePause,
-    );
     await Future<void>.delayed(returnHold);
     if (!_canContinueScrolling(token)) {
       return;

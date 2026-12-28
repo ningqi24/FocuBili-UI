@@ -9,6 +9,7 @@ import '../../../core/theme/app_text_scale.dart';
 import '../../../services/local_export_service.dart';
 import '../../../services/subtitle_export_service.dart';
 import '../../../core/ui/ui.dart';
+import '../../../theme/palettes/player.dart';
 
 /// 在同一个面板选择字幕、刷新失败请求与预览字号，不把网络失败藏在短提示里。
 class PlayerSubtitleSheet extends StatefulWidget {

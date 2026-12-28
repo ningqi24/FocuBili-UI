@@ -56,7 +56,7 @@ class _PlayerFeedbackViewportState extends State<PlayerFeedbackViewport> {
       _reserveControls = true;
     } else {
       _fadeTimer = Timer(
-        context.tokens.motionDuration(context.tokens.motion.overlay),
+        context.motionDuration(context.tokens.motion.overlay),
         () {
           if (mounted) setState(() => _reserveControls = false);
         },

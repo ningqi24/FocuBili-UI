@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../core/ui/ui.dart';
+import '../../../theme/palettes/player.dart';
 
 /// A compact icon-over-label action shared by the four player library controls.
 class PlayerLibraryAction extends StatelessWidget {

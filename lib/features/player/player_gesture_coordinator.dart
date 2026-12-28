@@ -168,7 +168,7 @@ mixin _PlayerGestureCoordinator on State<PlayerPage>, _PlayerPlaybackSession {
       _playbackActionSequence++;
     });
     _playbackActionTimer = Timer(
-      context.tokens.motionDuration(context.tokens.motion.actionHint),
+      context.motionDuration(context.tokens.motion.actionHint),
       () {
         if (mounted) setState(() => _playbackActionPlaying = null);
       },

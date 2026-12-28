@@ -227,6 +227,9 @@ class _FollowingGroupsPageState extends State<FollowingGroupsPage> {
 
   /// 新建或重命名本机分组，不修改 B 站原分组。
   Future<void> _rename([FollowingGroup? group]) async {
+    final Duration dialogExit = context.motionDuration(
+      context.tokens.motion.dialogExit,
+    );
     final controller = TextEditingController(text: group?.name);
     final name = await showDialog<String>(
       context: context,
@@ -251,9 +254,7 @@ class _FollowingGroupsPageState extends State<FollowingGroupsPage> {
       ),
     );
     // 等待退出动画卸载输入框后再释放控制器。
-    await Future<void>.delayed(
-      context.tokens.motionDuration(context.tokens.motion.dialogExit),
-    );
+    await Future<void>.delayed(dialogExit);
     controller.dispose();
     if (!mounted || name == null || name.isEmpty) return;
     await _save(

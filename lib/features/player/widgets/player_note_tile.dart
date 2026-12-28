@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import '../../../core/ui/ui.dart';
+import '../../../theme/palettes/player.dart';
 
 /// 按实际字体与系统文字比例测量单行笔记文字，供卡片和跑马灯共享尺寸。
 Size measurePlayerNoteText(BuildContext context, String text, TextStyle style) {

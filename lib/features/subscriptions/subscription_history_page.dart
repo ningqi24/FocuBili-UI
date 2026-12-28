@@ -7,7 +7,6 @@ import '../../services/subscription_service.dart';
 import '../../services/bilibili_service.dart';
 import '../player/player_page.dart';
 import 'subscription_feed_tile.dart';
-import '../../core/ui/ui.dart';
 
 class SubscriptionHistoryPage extends StatefulWidget {
   const SubscriptionHistoryPage({
