@@ -7,6 +7,7 @@ export 'app_theme.dart';
 export 'color_schemes.dart';
 export 'component_themes.dart';
 export 'glass.dart';
+export 'palettes/focus.dart';
 export 'palettes/media.dart';
 export 'palettes/player.dart';
 export 'tokens.dart';
