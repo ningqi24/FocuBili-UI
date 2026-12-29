@@ -48,7 +48,7 @@ void main() {
   testWidgets('二级页面使用统一宽屏阅读框架', (WidgetTester tester) async {
     _configureTestWindow(tester, const Size(1600, 900));
     await tester.pumpWidget(
-      const MaterialApp(
+      appTestApp(
         home: Scaffold(
           body: AdaptivePageFrame(
             maxWidth: 900,
@@ -72,7 +72,7 @@ void main() {
   /// 搜索页在平板横屏中固定条件侧栏，并把剩余空间交给结果区。
   testWidgets('平板搜索页使用条件和结果双栏', (WidgetTester tester) async {
     _configureTestWindow(tester, const Size(1280, 800));
-    await tester.pumpWidget(const MaterialApp(home: SearchPage()));
+    await tester.pumpWidget(appTestApp(home: SearchPage()));
     await tester.pumpAndSettle();
 
     final Rect sidebarRect = tester.getRect(
@@ -158,7 +158,7 @@ void main() {
     addTearDown(controller.dispose);
     await controller.initialize();
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: FocusDashboard(
           controller: controller,
           // 搜索入口测试函数不执行真实导航。
@@ -200,7 +200,7 @@ void main() {
     addTearDown(controller.dispose);
     await controller.initialize();
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: FocusDashboard(
           controller: controller,
           // 搜索入口测试函数不执行真实导航。
@@ -228,7 +228,7 @@ void main() {
     addTearDown(controller.dispose);
     await controller.initialize();
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: FocusDashboard(
           controller: controller,
           onOpenVideo: () {},

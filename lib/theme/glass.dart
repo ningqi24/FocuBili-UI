@@ -201,13 +201,15 @@ class AppGlassAlertDialog extends StatelessWidget {
           Text(title, style: theme.textTheme.titleLarge),
           const SizedBox(height: 12),
           if (scrollable)
-            ConstrainedBox(
-              constraints: BoxConstraints(
-                maxHeight:
-                    MediaQuery.sizeOf(context).height *
-                    context.tokens.sizes.dialogScrollMaxHeightFactor,
+            Flexible(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight:
+                      MediaQuery.sizeOf(context).height *
+                      context.tokens.sizes.dialogScrollMaxHeightFactor,
+                ),
+                child: SingleChildScrollView(child: body),
               ),
-              child: SingleChildScrollView(child: body),
             )
           else
             body,

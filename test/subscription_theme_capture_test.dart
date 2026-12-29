@@ -93,6 +93,13 @@ void main() {
                     ),
                   ),
             ),
+            chipTheme: theme.chipTheme.copyWith(
+              labelStyle: (theme.chipTheme.labelStyle ?? const TextStyle())
+                  .copyWith(
+                    fontFamily: 'BetaReview',
+                    fontFamilyFallback: const <String>['BetaReview'],
+                  ),
+            ),
             appBarTheme: theme.appBarTheme.copyWith(
               titleTextStyle: theme.appBarTheme.titleTextStyle?.copyWith(
                 fontFamily: 'BetaReview',
