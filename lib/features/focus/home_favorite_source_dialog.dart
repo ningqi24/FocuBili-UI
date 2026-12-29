@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/ui/ui.dart';
 
 /// 首页收藏总览的两个目的地平级；关闭弹窗不隐式选择任何一项。
 class HomeFavoriteSourceDialog extends StatelessWidget {
@@ -127,7 +128,7 @@ class _SourceButton extends StatelessWidget {
         foregroundColor: colors.onSurface,
         backgroundColor: colors.surfaceContainerHighest,
         side: BorderSide.none,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+        shape: RoundedRectangleBorder(borderRadius: context.tokens.radii.card),
       ),
       onPressed: onPressed,
       child: Row(
@@ -138,7 +139,7 @@ class _SourceButton extends StatelessWidget {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: iconSurface,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: context.tokens.radii.panelSmall,
             ),
             child: Icon(icon, size: compact ? 24 : 26, color: iconColor),
           ),

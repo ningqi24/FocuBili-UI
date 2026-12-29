@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:focubili/features/focus/focus_share_preview.dart';
 import 'package:focubili/models/focus_session.dart';
 import 'package:focubili/models/focus_statistics.dart';
+import 'support/app_test_harness.dart';
 
 /// 验证两类专注分享卡会展示品牌与核心指标。
 void main() {
@@ -20,7 +21,7 @@ void main() {
       sourceVideoTitle: '集合的三种常见运算',
     );
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: Scaffold(
           body: Center(
             child: FocusSessionShareCard(
@@ -68,7 +69,7 @@ void main() {
       ),
     );
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: Scaffold(
           body: Center(child: FocusStatisticsShareCard(snapshot: snapshot)),
         ),

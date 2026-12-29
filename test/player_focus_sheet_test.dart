@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:focubili/features/focus/focus_timer_controller.dart';
 import 'package:focubili/features/focus/player_focus_sheet.dart';
+import 'support/app_test_harness.dart';
 
 /// 注册播放器专注面板的当前分P开始、来源记录和续时组件测试。
 void main() {
@@ -25,7 +26,7 @@ void main() {
     await controller.initialize();
 
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: Scaffold(
           body: PlayerFocusSheet(
             controller: controller,
@@ -72,7 +73,7 @@ void main() {
     addTearDown(controller.dispose);
     await controller.initialize();
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: Scaffold(
           body: PlayerFocusSheet(
             controller: controller,

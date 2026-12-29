@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:focubili/features/focus/focus_statistics_page.dart';
 import 'package:focubili/features/focus/focus_timer_controller.dart';
+import 'support/app_test_harness.dart';
 
 /// 注册统计看板的指标展示、搜索、删除和清空记录组件测试。
 void main() {
@@ -36,7 +37,7 @@ void main() {
     final String latestId = controller.history.first.id;
 
     await tester.pumpWidget(
-      MaterialApp(home: FocusStatisticsPage(controller: controller)),
+      appTestApp(home: FocusStatisticsPage(controller: controller)),
     );
     await tester.pump();
 
@@ -98,7 +99,7 @@ void main() {
     await controller.endFocusEarly();
 
     await tester.pumpWidget(
-      MaterialApp(home: FocusStatisticsPage(controller: controller)),
+      appTestApp(home: FocusStatisticsPage(controller: controller)),
     );
     await tester.tap(find.byKey(const Key('clear-focus-history')));
     await tester.pumpAndSettle();
@@ -133,7 +134,7 @@ void main() {
     final String id = controller.history.single.id;
 
     await tester.pumpWidget(
-      MaterialApp(home: FocusStatisticsPage(controller: controller)),
+      appTestApp(home: FocusStatisticsPage(controller: controller)),
     );
     await tester.pump();
 

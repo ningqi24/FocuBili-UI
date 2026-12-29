@@ -173,6 +173,7 @@ class AppGlassAlertDialog extends StatelessWidget {
     required this.title,
     required this.content,
     required this.actions,
+    this.icon,
     this.scrollable = false,
   });
 
@@ -181,6 +182,9 @@ class AppGlassAlertDialog extends StatelessWidget {
 
   /// 弹窗正文。
   final String content;
+
+  /// 标题上方的可选图标。
+  final Widget? icon;
 
   /// 底部操作按钮。
   final List<Widget> actions;
@@ -198,6 +202,10 @@ class AppGlassAlertDialog extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
+          if (icon != null) ...[
+            Center(child: icon),
+            const SizedBox(height: 12),
+          ],
           Text(title, style: theme.textTheme.titleLarge),
           const SizedBox(height: 12),
           if (scrollable)

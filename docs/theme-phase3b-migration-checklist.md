@@ -2,11 +2,11 @@
 
 > 基线：`684a341`（Phase 3a 完成后的 dev HEAD）。这份清单只登记**尚未迁移**的裸 `MaterialApp(`，迁移一批就在这里勾掉。
 
-## 口径
+## 口径（统一口径，focus 批起生效）
 
-- 扫描 `test/**/*.dart`，排除 `test/widget_test.dart`、`test/splash_screen_test.dart`、`test/support/**`。
-- 统计 `(?<![A-Za-z0-9_])MaterialApp\s*\(` 的出现次数；**未引用 `appTestApp`** 的文件才计入（已换 `appTestApp` 的文件不再上榜）。
-- 基线：**88 个文件，188 处**（另有 5 个文件在 Phase 3a 及更早已用上 `appTestApp`）。
+- 扫描 `test/**/*.dart`，**仅排除** `test/support/**` 测试夹具支持文件；包含 `test/widget_test.dart`、`test/splash_screen_test.dart`。
+- 统计 `(?<![A-Za-z0-9_])MaterialApp\s*\(` 的**全部剩余出现次数**，不因文件已引用 `appTestApp` 就整文件跳过（同一文件内混合使用的裸壳也计入）。
+- 统一基线（`684a341` 重算）：**93 个文件 / 321 处**。下方按 feature 分组沿用旧口径（88 文件 / 188 处）登记的条目作为历史跟踪；`focus_dashboard_test` 等混合文件按新口径补入对应分组，当前统一口径剩余数见迁移状态「统一口径核对」。
 - 用法：`appTestApp(home: ...)`，来自 `test/support/app_test_harness.dart`；带 `textScaler` / 字体 `builder` 的用例用 `builder:` 参数接原 lambda，`ThemeData(fontFamily: ...)` 改为在 `builder` 里 `Theme.of(context).copyWith(textTheme: ...apply(...))`。
 
 ## 按 feature 分组（基线 88 文件 · 188 处；当前剩余见文末）
@@ -82,19 +82,20 @@
 - [x] `test/subscription_timeline_components_test.dart` (1)
 - [x] `test/subscription_updates_page_test.dart` (11)
 
-### focus — 11 文件 / 16 处（本批划掉 1 文件 / 1 处，剩余 10 文件 / 15 处）
+### focus — 12 文件 / 19 处（统一口径补录 `focus_dashboard_test` 3 处；本批全部划掉）
 
-- [ ] `test/course_cache_core_test.dart` (1)
-- [ ] `test/focus_completion_dialog_test.dart` (1)
-- [ ] `test/focus_interruption_dialog_test.dart` (1)
-- [ ] `test/focus_reminder_background_guide_test.dart` (1)
-- [ ] `test/focus_ruler_share_cards_test.dart` (1)
-- [ ] `test/focus_share_card_test.dart` (2)
-- [ ] `test/focus_statistics_page_test.dart` (3)
-- [ ] `test/home_favorite_source_dialog_test.dart` (1)
+- [x] `test/course_cache_core_test.dart` (1)
+- [x] `test/focus_completion_dialog_test.dart` (1)
+- [x] `test/focus_dashboard_test.dart` (3) — 统一口径补录：该文件另有其他用例已用 `appTestApp`，旧口径整文件跳过导致漏计
+- [x] `test/focus_interruption_dialog_test.dart` (1)
+- [x] `test/focus_reminder_background_guide_test.dart` (1)
+- [x] `test/focus_ruler_share_cards_test.dart` (1)
+- [x] `test/focus_share_card_test.dart` (2)
+- [x] `test/focus_statistics_page_test.dart` (3)
+- [x] `test/home_favorite_source_dialog_test.dart` (1)
 - [x] `test/home_subscription_onboarding_backport_test.dart` (1) — 因测试内触发订阅引导玻璃确认弹窗，随 subscriptions 批提前迁移
-- [ ] `test/player_focus_onboarding_test.dart` (2)
-- [ ] `test/player_focus_sheet_test.dart` (2)
+- [x] `test/player_focus_onboarding_test.dart` (2)
+- [x] `test/player_focus_sheet_test.dart` (2)
 
 ### common — 7 文件 / 12 处
 
@@ -192,9 +193,22 @@ profile 批次处理：`favorite_folder_card.dart` 保留 `Card` + `shape: Round
 - `token-allow`：player 批原标注 27 处；经复核已将其中 12 处视觉停留/过渡改走 motion token / motionDuration，剩余 15 处 + profile 批 8 处共 23 处保留，subscriptions 批新增 1 处历史重试回调偏移后为 **24 处**（全部为逻辑时长，完整清单见上方附录）。
 - 测试壳：player 组 14 个文件 29 处 + shared 的 `player_control_size_test`(1)、`player_v18_visual_test`(2)、`v151_theme_and_surface_test`(1) 全部换 `appTestApp`；`refactor_ui_test` PlayerPage 剩余 2 处换完（4→0）。`appTestApp` 新增向后兼容参数 `navigatorKey`/`theme`/`darkTheme`（`pumpAppTestWidget` 同步）。player 批后按 checklist 口径实际剩余 **34 个文件 / 74 处**（shared 1 / 3、player 0 / 0、subscriptions 5 / 18、focus 11 / 16、common 7 / 12、notes 3 / 11、search 4 / 9、onboarding 1 / 1、classroom 1 / 2、learning 1 / 2）；比“只迁 player 组 29 处”的 37 / 78 多迁了 shared 3 文件 4 处，另加 `refactor_ui_test` 2 处（该文件已引用 `appTestApp`，不计入剩余口径）。`subscription_compact_ui_test`（3 处，player/subscriptions）因其 `playerBuilder` 内嵌 `PlayerPage`、依赖 `AppSemanticTokens`，本批一并迁移（shared 组清零）。此外 `test/widget_test.dart`（checklist 口径排除）中大量裸 `MaterialApp` 内嵌 `PlayerPage` 导致缺 token 断言失败，已将其 111 处 `MaterialApp` 全部换成 `appTestApp`（3 处自定义 `ThemeData` 改为 `AppTheme.light().copyWith(...)` 以保留 token）；`windows_playback_brightness_safety_test` 的亮度覆盖层源码断言同步为 `AppPlayerPalette.canvasBlack` + `Color.lerp`。以上后的最终剩余：**33 个文件 / 71 处**（shared 0 / 0、player 0 / 0、subscriptions 5 / 18、focus 11 / 16、common 7 / 12、notes 3 / 11、search 4 / 9、onboarding 1 / 1、classroom 1 / 2、learning 1 / 2）。
 
-### `token-allow` 附录（当前累计 24 处，全部为逻辑定时/超时/系统回调）
+### focus 批次（focus commit）
 
-subscriptions 批期间：player 批残留的 35 处中 12 处视觉停留/过渡已在独立前置 commit 改走 motion token / motionDuration；本批订阅历史页新增 1 处定时任务到期后的 100ms 回调缓冲偏移（纯逻辑定时），2 处 WebView 撤下注释归位，故当前注释数与豁免命中数一致（共 24 处）。
+- 先单独提交 `lib/theme/palettes/focus.dart`（`AppFocusPalette`）：专注分享海报画布（深蓝紫渐变、光斑、金色星标、图表蓝）、刻度尺分享卡（纸/墨/蓝/橙固定美术稿）、礼花 Canvas 粒子色板与透明度、画布内白色文字/线条层级与固定字号/圆角档。理由：这些是导出/分享的固定美术稿，不随明暗或 ColorScheme 变化；页面内运行/暂停状态色改用 `colors.success`/`colorScheme`，不建通用域色板。故 palette 单独成 commit，不混在结构迁移里。
+- `lib/features/focus` 144 处基准命中清零（12 个文件）：分享海报/刻度尺卡迁到 `AppFocusPalette`；普通页面圆角/透明度/字号迁到 `context.tokens.radii`/`opacity`/`textTheme`；礼花曲线改为 `context.motionCurve(context.tokens.motion.easeIn)`，纸屑圆角迁到 `AppFocusPalette.confettiPieceRadius`。
+- tokens 增量（均在 `lib/theme/tokens.dart`）：`motion.celebration`(3000ms)；`opacity.focusChartGrid(0.55)/focusChartFillTop(0.28)/focusChartFillBottom(0.02)/focusTrackMuted(0.3)`；订阅辉光 token 由通用名 `glow*` 重命名为 `subscriptionGlow*` 并写明仅订阅源轨道使用边界；业务文件零新增 token 定义。
+- **玻璃**：确认/信息型弹窗迁 `showAppGlassDialog` + `AppGlassAlertDialog`（`focus_dashboard` 任务已创建、`focus_do_not_disturb` 2 处、`focus_interruption_dialog` 鼓励与通知/闹钟权限 4 处、`focus_reminder_background_guide`、`focus_statistics_page` 删除/清空 2 处、`player_focus_onboarding`，共 11 处）；`AppGlassAlertDialog` 增加可选 `icon` 保留原有打气/勿扰/提醒图标。输入/选择/预览类保留不透明：`custom_focus_duration_dialog`、`_InterruptionReasonDialog`、`_TerminationReasonDialog`、`home_collection_card` 的 `HomeFavoriteSourceDialog`、`player_focus_sheet` 底部面板、`focus_share_preview` 预览；`focus_completion_dialog` 全屏礼花庆祝弹窗保留既有不透明 `AlertDialog`。`dialogTheme` 未改，列表项零玻璃。
+- **CI 渲染走查**：`test/focus_theme_capture_test.dart` 覆盖 6 个场景明/暗截图（专注首页、专注统计看板、清空历史玻璃确认弹窗、完成庆祝弹窗、分享海报、播放器专注面板），`workflow_dispatch` 的 focus 场景列表已加入清空历史确认弹窗条目。
+- `token-allow`：本批新增 17 处（全为逻辑时长/业务约束：续时 5 分钟、预设 25/45 分钟、打断阈值与系统设置返回超时、日期范围与默认时间、专注 1 分钟~3 小时约束、1 秒时钟周期、分享卡 1 小时单位换算、合集/关注缓存 TTL）；原 24 + 17 = **41 处**，与审计豁免命中一致。
+- 测试壳：focus 组 11 文件 18 处（含新口径补录的 `focus_dashboard_test` 3 处）全部换 `appTestApp`；`appTestApp` 新增可选 `locale`/`supportedLocales`/`localizationsDelegates` 参数（默认 null，不传时行为不变）。
+- 回归测试：`test/glass_test.dart` 增加 360×720 + textScaler 2.5 + 长标题 + 多行按钮的 `AppGlassAlertDialog(scrollable: true)` 用例，断言无溢出且正文滚动区 ≤ 60% 屏高（覆盖 subscriptions 批走查发现并修复的溢出）。
+- 订阅历史页 100ms `token-allow` 确认：`deadlines.first.difference(now) + retryBuffer` 是调度时钟偏移，避免 `Timer` 早于 deadline 毫秒级唤醒后空转；无任何视觉动画/刷新，注释已改为“纯调度时钟偏移（防定时器早于 deadline 几毫秒触发空转），无视觉动画”。
+- 统一口径核对（focus commit 后）：剩余 **19 文件 / 49 处** —— common 7/12、notes 3/11、search 4/9、learning 2/7（`learning_add_sheet_test` 2、`learning_list_page_test` 5）、onboarding 1/1（`first_launch_gate_test`）、classroom 1/2、splash_screen 1/7（新口径首次纳入）。全库 `lib/` 设计令牌审计 490/84 → **346 处 / 72 文件**（focus 清零 144 处），`token-allow` 豁免 41 处。
+
+### `token-allow` 附录（当前累计 41 处，全部为逻辑定时/超时/业务约束/系统回调）
+
+subscriptions 批：24 处（含历史页 100ms 纯调度时钟偏移，注释已明确无视觉动画）。focus 批新增 17 处，全部为逻辑时长/业务约束/缓存 TTL，无视觉停留或动效曲线（礼花曲线走 `context.motionCurve`、纸屑圆角走 `AppFocusPalette.confettiPieceRadius`，均未进 allow）。当前注释行数与审计豁免命中数一致（共 41 处）。
 
 | 位置 | 上下文摘要 | 理由 |
 | --- | --- | --- |
@@ -221,7 +235,24 @@ subscriptions 批期间：player 批残留的 35 处中 12 处视觉停留/过�
 | `lib/features/profile/official_web_login_page.dart:134` | `_loadingTimer?.cancel(); _loadingTimer = Timer( const Duration(seconds: 25),  token-allow: 逻辑超时，网页加载` | 逻辑超时，网页加载超过 25 秒提示重试与兼容切换。 |
 | `lib/features/profile/official_web_login_page.dart:172` | `_loginTimer?.cancel(); _loginTimer = Timer.periodic( const Duration(seconds: 5),  token-allow: 逻辑时长，` | 逻辑时长，登录会话轮询间隔。 |
 | `lib/features/profile/official_web_login_page.dart:276` | `await Future<void>.delayed( const Duration( milliseconds: 220,  token-allow: 原生 WebView 平台视图撤下等待 ),` | 原生 WebView 平台视图撤下等待 |
-| `lib/features/subscriptions/subscription_history_page.dart:55` | `if (deadlines.isNotEmpty) { final Duration retryBuffer = Duration( milliseconds: 100,  token-allow: ` | 逻辑时长，任务到期后触发重试回调的缓冲偏移 |
+| `lib/features/subscriptions/subscription_history_page.dart:55` | `100, // token-allow: 纯调度时钟偏移（防定时器早于 deadline 几毫秒触发空转），无视觉动画` | 纯调度时钟偏移，无视觉动画 |
+| `lib/features/focus/focus_completion_dialog.dart:117` | `const Duration(minutes: 5), // token-allow: 业务产品时长，续时固定 5 分钟` | 业务产品时长，完成后续时固定 5 分钟 |
+| `lib/features/focus/focus_dashboard.dart:271` | `const Duration(minutes: 5), // token-allow: 业务产品时长，每次续时固定 5 分钟` | 业务产品时长，续时固定 5 分钟 |
+| `lib/features/focus/focus_interruption_dialog.dart:27` | `const Duration(minutes: 5); // token-allow: 逻辑阈值，剩余 5 分钟视为临近结束` | 逻辑阈值，临近结束判定 |
+| `lib/features/focus/focus_interruption_dialog.dart:252` | `const Duration(minutes: 5), // token-allow: 逻辑超时，等待系统设置返回兜底 5 分钟` | 逻辑超时，等待系统设置返回兜底 |
+| `lib/features/focus/focus_interruption_dialog.dart:302` | `const Duration(days: 365), // token-allow: 逻辑日期范围，提醒最多排期一年` | 逻辑日期范围，提醒最多排期一年 |
+| `lib/features/focus/focus_interruption_dialog.dart:312` | `now.add(const Duration(hours: 1)), // token-allow: 逻辑默认值，默认 1 小时后` | 逻辑默认值，提醒时间默认 1 小时后 |
+| `lib/features/focus/focus_ruler_share_cards.dart:498` | `const hour = Duration(hours: 1); // token-allow: 逻辑单位换算，一小时刻度上限` | 逻辑单位换算，刻度尺 1 小时档 |
+| `lib/features/focus/focus_statistics_page.dart:65` | `const Duration(days: 6), // token-allow: 逻辑日期范围，近 7 天窗口` | 逻辑日期范围，近 7 天窗口 |
+| `lib/features/focus/focus_statistics_page.dart:68` | `const Duration(days: 29), // token-allow: 逻辑日期范围，近 30 天窗口` | 逻辑日期范围，近 30 天窗口 |
+| `lib/features/focus/focus_timer_controller.dart:30` | `seconds: 1, // token-allow: 逻辑时钟周期，界面每秒刷新` | 逻辑时钟周期，每秒刷新 |
+| `lib/features/focus/focus_timer_controller.dart:44` | `minutes: 1, // token-allow: 业务约束，最短专注 1 分钟` | 业务约束，最短专注 1 分钟 |
+| `lib/features/focus/focus_timer_controller.dart:47` | `hours: 3, // token-allow: 业务约束，单次最长专注 3 小时` | 业务约束，单次最长专注 3 小时 |
+| `lib/features/focus/home_collection_card.dart:378` | `minutes: 2, // token-allow: 逻辑缓存有效期，远端合集目录缓存 2 分钟` | 逻辑缓存有效期 |
+| `lib/features/focus/home_collection_card.dart:837` | `const Duration(minutes: 5) && // token-allow: 逻辑缓存有效期，关注列表缓存 5 分钟` | 逻辑缓存有效期 |
+| `lib/features/focus/player_focus_sheet.dart:137` | `minutes: 25, // token-allow: 业务产品时长，25 分钟预设专注档` | 业务产品时长，预设 25 分钟档 |
+| `lib/features/focus/player_focus_sheet.dart:140` | `minutes: 45, // token-allow: 业务产品时长，45 分钟预设专注档` | 业务产品时长，预设 45 分钟档 |
+| `lib/features/focus/player_focus_sheet.dart:193` | `const Duration(minutes: 5), // token-allow: 业务产品时长，每次续时固定 5 分钟` | 业务产品时长，续时固定 5 分钟 |
 
 ## 技术债 / 已知问题
 

@@ -361,8 +361,15 @@ class _SourceChipState extends State<_SourceChip>
                         color: widget.fresh
                             ? colors.primary.withValues(
                                 alpha:
-                                    context.tokens.opacity.glowBorderBase +
-                                    k * context.tokens.opacity.glowBorderSpan,
+                                    context
+                                        .tokens
+                                        .opacity
+                                        .subscriptionGlowBorderBase +
+                                    k *
+                                        context
+                                            .tokens
+                                            .opacity
+                                            .subscriptionGlowBorderSpan,
                               )
                             : widget.selected
                             ? colors.secondaryContainer
@@ -373,8 +380,15 @@ class _SourceChipState extends State<_SourceChip>
                               BoxShadow(
                                 color: colors.primary.withValues(
                                   alpha:
-                                      context.tokens.opacity.glowShadowBase +
-                                      k * context.tokens.opacity.glowShadowSpan,
+                                      context
+                                          .tokens
+                                          .opacity
+                                          .subscriptionGlowShadowBase +
+                                      k *
+                                          context
+                                              .tokens
+                                              .opacity
+                                              .subscriptionGlowShadowSpan,
                                 ),
                                 blurRadius: 2 + 4 * k,
                               ),

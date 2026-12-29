@@ -7,6 +7,8 @@ import 'package:flutter/services.dart';
 import '../../models/focus_session.dart';
 import '../../services/focus_notification_service.dart';
 import 'focus_share_preview.dart';
+import '../../core/ui/ui.dart';
+import '../../theme/palettes/focus.dart';
 
 /// 显示专注完成庆祝弹窗，返回用户选择的续时时长或空值。
 Future<Duration?> showFocusCompletionDialog(
@@ -37,18 +39,25 @@ class _FocusCompletionDialog extends StatefulWidget {
 /// 管理一次性全屏礼花动画，弹窗关闭时自动释放动画控制器。
 class _FocusCompletionDialogState extends State<_FocusCompletionDialog>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
+  AnimationController? _controller;
 
   /// 启动一整幕同时从顶部落下的礼花，并触发震动和用户提供的完成音效。
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 3000),
-    )..forward();
     unawaited(HapticFeedback.mediumImpact());
     unawaited(const FocusNotificationService().playCelebrationSound());
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_controller == null) {
+      _controller = AnimationController(
+        vsync: this,
+        duration: context.tokens.motion.celebration,
+      )..forward();
+    }
   }
 
   /// 构建礼花、完成说明和续时按钮。
@@ -63,7 +72,10 @@ class _FocusCompletionDialogState extends State<_FocusCompletionDialog>
               animation: _controller,
               // 礼花构建函数让整幕彩片同时从全屏顶部落到底部。
               builder: (BuildContext context, Widget? child) => CustomPaint(
-                painter: _ConfettiPainter(progress: _controller.value),
+                painter: _ConfettiPainter(
+                  progress: _controller!.value,
+                  curve: context.motionCurve(context.tokens.motion.easeIn),
+                ),
               ),
             ),
           ),
@@ -71,7 +83,10 @@ class _FocusCompletionDialogState extends State<_FocusCompletionDialog>
         Center(
           child: SafeArea(
             child: AlertDialog(
-              icon: const Text('🎉', style: TextStyle(fontSize: 38)),
+              icon: Text(
+                '🎉',
+                style: Theme.of(context).textTheme.headlineMedium,
+              ),
               title: const Text('专注已结束，做得好！'),
               content: Text(
                 '你完成了“${widget.session.goal}”\n'
@@ -98,8 +113,9 @@ class _FocusCompletionDialogState extends State<_FocusCompletionDialog>
                 FilledButton.icon(
                   key: const Key('extend-completed-focus'),
                   // 续时函数返回五分钟，由根控制器重新打开同一任务。
-                  onPressed: () =>
-                      Navigator.of(context).pop(const Duration(minutes: 5)),
+                  onPressed: () => Navigator.of(context).pop(
+                    const Duration(minutes: 5), // token-allow: 业务产品时长，续时固定 5 分钟
+                  ),
                   icon: const Icon(Icons.more_time_rounded),
                   label: const Text('再专注 5 分钟'),
                 ),
@@ -114,7 +130,7 @@ class _FocusCompletionDialogState extends State<_FocusCompletionDialog>
   /// 弹窗移除后停止并释放动画控制器。
   @override
   void dispose() {
-    _controller.dispose();
+    _controller?.dispose();
     super.dispose();
   }
 }
@@ -122,17 +138,14 @@ class _FocusCompletionDialogState extends State<_FocusCompletionDialog>
 /// 使用 Canvas 绘制从屏幕顶部飘落的彩色礼花片。
 class _ConfettiPainter extends CustomPainter {
   /// 创建指定动画进度的一帧礼花。
-  const _ConfettiPainter({required this.progress});
+  const _ConfettiPainter({required this.progress, required this.curve});
 
   final double progress;
 
-  static const List<Color> _colors = <Color>[
-    Colors.redAccent,
-    Colors.amber,
-    Colors.lightBlueAccent,
-    Colors.greenAccent,
-    Colors.purpleAccent,
-  ];
+  /// 重力加速度曲线（由调用方从主题 motion token 传入）。
+  final Curve curve;
+
+  static const List<Color> _colors = AppFocusPalette.confettiColors;
 
   /// 根据短延迟绘制 120 片全宽礼花，避免按批次循环形成分段下落。
   @override
@@ -147,19 +160,21 @@ class _ConfettiPainter extends CustomPainter {
       final double baseX = ((index * 47) % particleCount) / particleCount;
       final double sway = math.sin(phase * math.pi * 3 + index) * 18;
       final double x = baseX * size.width + sway;
-      final double fallProgress = Curves.easeIn.transform(phase);
+      final double fallProgress = curve.transform(phase);
       final double y = -30 + fallProgress * (size.height + 70);
       final double width = 4 + (index % 3) * 2;
       final double height = 8 + (index % 4) * 2;
       final Paint paint = Paint()
-        ..color = _colors[index % _colors.length].withValues(alpha: 0.9);
+        ..color = _colors[index % _colors.length].withValues(
+          alpha: AppFocusPalette.confettiOpacity,
+        );
       canvas.save();
       canvas.translate(x, y);
       canvas.rotate(phase * math.pi * 5 + index * 0.4);
       canvas.drawRRect(
         RRect.fromRectAndRadius(
           Rect.fromCenter(center: Offset.zero, width: width, height: height),
-          const Radius.circular(2),
+          Radius.circular(AppFocusPalette.confettiPieceRadius),
         ),
         paint,
       );

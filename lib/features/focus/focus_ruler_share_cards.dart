@@ -4,13 +4,14 @@ import 'package:flutter/material.dart';
 
 import '../../models/focus_session.dart';
 import '../../models/focus_statistics.dart';
+import '../../theme/palettes/focus.dart';
 
-const _paper = Color(0xfff5f2e9);
-const _ink = Color(0xff142e47);
-const _muted = Color(0xff465f71);
-const _blue = Color(0xff204baa);
-const _cool = Color(0xffc5dff9);
-const _orange = Color(0xffffaa79);
+const _paper = AppFocusPalette.rulerPaper;
+const _ink = AppFocusPalette.rulerInk;
+const _muted = AppFocusPalette.rulerMuted;
+const _blue = AppFocusPalette.rulerBlue;
+const _cool = AppFocusPalette.rulerCool;
+const _orange = AppFocusPalette.rulerOrange;
 
 /// The alternate artwork uses a fixed 3:4 canvas, independent of the
 /// surrounding dialog's theme, constraints, and user text scaling.
@@ -41,7 +42,7 @@ class _RulerCanvas extends StatelessWidget {
     child: DefaultTextStyle(
       style: TextStyle(
         color: _ink,
-        fontSize: 12,
+        fontSize: AppFocusPalette.fontSmall,
         fontFamily: DefaultTextStyle.of(context).style.fontFamily,
       ),
       child: SizedBox(
@@ -58,7 +59,9 @@ class _RulerCanvas extends StatelessWidget {
                 child: Row(
                   children: [
                     ClipRRect(
-                      borderRadius: BorderRadius.circular(5),
+                      borderRadius: BorderRadius.circular(
+                        AppFocusPalette.rulerLogoRadius,
+                      ),
                       child: Image.asset(
                         'assets/icon/focubili_icon.png',
                         width: 23,
@@ -69,7 +72,7 @@ class _RulerCanvas extends StatelessWidget {
                     const Text(
                       '焦点哔哩',
                       style: TextStyle(
-                        fontSize: 12,
+                        fontSize: AppFocusPalette.fontSmall,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
@@ -77,7 +80,7 @@ class _RulerCanvas extends StatelessWidget {
                     const Text(
                       '专注刻度',
                       style: TextStyle(
-                        fontSize: 11,
+                        fontSize: AppFocusPalette.fontLabel,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -104,7 +107,7 @@ class _RulerCanvas extends StatelessWidget {
                       Text(
                         date,
                         style: const TextStyle(
-                          fontSize: 9,
+                          fontSize: AppFocusPalette.fontNano,
                           color: _muted,
                           fontFeatures: [FontFeature.tabularFigures()],
                         ),
@@ -121,7 +124,7 @@ class _RulerCanvas extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: 25,
+                    fontSize: AppFocusPalette.fontRulerTitle,
                     height: 1.22,
                     fontWeight: FontWeight.w900,
                     fontFamily: 'serif',
@@ -138,7 +141,10 @@ class _RulerCanvas extends StatelessWidget {
                 left: 24,
                 child: Text(
                   durationLabel,
-                  style: const TextStyle(color: _muted, fontSize: 10),
+                  style: const TextStyle(
+                    color: _muted,
+                    fontSize: AppFocusPalette.fontCaption,
+                  ),
                 ),
               ),
               Positioned(
@@ -156,7 +162,7 @@ class _RulerCanvas extends StatelessWidget {
                           TextSpan(
                             text: part.value,
                             style: const TextStyle(
-                              fontSize: 56,
+                              fontSize: AppFocusPalette.fontDisplay,
                               height: 1,
                               fontWeight: FontWeight.w900,
                               letterSpacing: -2.5,
@@ -165,7 +171,7 @@ class _RulerCanvas extends StatelessWidget {
                           TextSpan(
                             text: ' ${part.unit}  ',
                             style: const TextStyle(
-                              fontSize: 13,
+                              fontSize: AppFocusPalette.fontNote,
                               fontWeight: FontWeight.w800,
                             ),
                           ),
@@ -201,8 +207,8 @@ class _RulerCanvas extends StatelessWidget {
                         Text(
                           panelTitle,
                           style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 14,
+                            color: AppFocusPalette.onCanvas,
+                            fontSize: AppFocusPalette.fontBody,
                             fontWeight: FontWeight.w800,
                           ),
                         ),
@@ -225,7 +231,7 @@ class _RulerCanvas extends StatelessWidget {
                         const Padding(
                           padding: EdgeInsets.only(right: 8),
                           child: ColoredBox(
-                            color: Color(0xffb5c5d2),
+                            color: AppFocusPalette.rulerGrid,
                             child: SizedBox(width: .65, height: 39),
                           ),
                         ),
@@ -259,7 +265,10 @@ class _RulerCanvas extends StatelessWidget {
                         '关联视频：$title',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: _muted, fontSize: 9),
+                        style: const TextStyle(
+                          color: _muted,
+                          fontSize: AppFocusPalette.fontNano,
+                        ),
                       ),
                     ],
                   ),
@@ -281,7 +290,13 @@ class _RulerMetric extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Text(label, style: const TextStyle(color: _muted, fontSize: 9)),
+      Text(
+        label,
+        style: const TextStyle(
+          color: _muted,
+          fontSize: AppFocusPalette.fontNano,
+        ),
+      ),
       const SizedBox(height: 3),
       FittedBox(
         alignment: Alignment.centerLeft,
@@ -293,13 +308,13 @@ class _RulerMetric extends StatelessWidget {
                 TextSpan(
                   text: part.group(0),
                   style: int.tryParse(part.group(0)!) == null
-                      ? const TextStyle(fontSize: 10)
+                      ? const TextStyle(fontSize: AppFocusPalette.fontCaption)
                       : null,
                 ),
             ],
           ),
           style: const TextStyle(
-            fontSize: 20,
+            fontSize: AppFocusPalette.fontBadge,
             fontWeight: FontWeight.w800,
             fontFeatures: [FontFeature.tabularFigures()],
           ),
@@ -414,7 +429,10 @@ class _SessionPanel extends StatelessWidget {
               else
                 const Text(
                   '尚未结束',
-                  style: TextStyle(fontSize: 10, color: _cool),
+                  style: TextStyle(
+                    fontSize: AppFocusPalette.fontCaption,
+                    color: _cool,
+                  ),
                 ),
             ],
           ),
@@ -435,7 +453,10 @@ class _SessionPanel extends StatelessWidget {
               const SizedBox(height: 3),
               Text(
                 '全圈 $scale 分钟',
-                style: const TextStyle(color: _cool, fontSize: 8),
+                style: const TextStyle(
+                  color: _cool,
+                  fontSize: AppFocusPalette.fontMicro,
+                ),
               ),
             ],
           ),
@@ -453,14 +474,17 @@ class _SessionPanel extends StatelessWidget {
           TextSpan(
             text: time,
             style: const TextStyle(
-              fontSize: 24,
+              fontSize: AppFocusPalette.fontTitle,
               fontWeight: FontWeight.w800,
-              color: Colors.white,
+              color: AppFocusPalette.onCanvas,
             ),
           ),
           TextSpan(
             text: '  $label',
-            style: const TextStyle(fontSize: 9, color: _cool),
+            style: const TextStyle(
+              fontSize: AppFocusPalette.fontNano,
+              color: _cool,
+            ),
           ),
         ],
       ),
@@ -471,7 +495,7 @@ class _SessionPanel extends StatelessWidget {
 
 /// Keep the same dial readable beyond an hour without resetting its hand.
 int focusRulerDialScale(Duration active) {
-  const hour = Duration(hours: 1);
+  const hour = Duration(hours: 1); // token-allow: 逻辑单位换算，一小时刻度上限
   if (active <= hour) return 60;
   return ((active.inMicroseconds + hour.inMicroseconds - 1) ~/
           hour.inMicroseconds) *
@@ -514,7 +538,9 @@ class _RulerDial extends CustomPainter {
       final major = i % 5 == 0;
       final spent = fraction > 0 && i < fraction * 60;
       final tick = Paint()
-        ..color = spent ? Colors.white : _cool.withValues(alpha: .39)
+        ..color = spent
+            ? AppFocusPalette.onCanvas
+            : _cool.withValues(alpha: AppFocusPalette.rulerTickDimAlpha)
         ..strokeWidth = major ? 1.2 : .75;
       canvas.drawLine(
         point(angle, radius - (major ? 6 : 3.5)),
@@ -606,8 +632,11 @@ class _DailyBars extends CustomPainter {
     final slot = plot.width / minutes.length;
     for (var i = 0; i <= 3; i++) {
       final y = plot.bottom - i * plot.height / 3;
+      final double gridAlpha = i == 0
+          ? AppFocusPalette.rulerTickPrimaryAlpha
+          : AppFocusPalette.rulerTickSecondaryAlpha;
       final grid = Paint()
-        ..color = _cool.withValues(alpha: i == 0 ? .5 : .38)
+        ..color = _cool.withValues(alpha: gridAlpha)
         ..strokeWidth = .5;
       if (i == 0) {
         canvas.drawLine(Offset(plot.left, y), Offset(plot.right, y), grid);
@@ -651,7 +680,7 @@ class _DailyBars extends CustomPainter {
           text,
           x,
           plot.bottom - barHeight - 10,
-          color: latest ? _orange : Colors.white,
+          color: latest ? _orange : AppFocusPalette.onCanvas,
           bold: true,
           clampWidth: size.width,
         );
@@ -753,7 +782,7 @@ class _RulerMark extends CustomPainter {
       canvas.drawPath(
         path,
         Paint()
-          ..color = Color.lerp(const Color(0xff9ebee1), _blue, i / 7)!
+          ..color = Color.lerp(AppFocusPalette.rulerShadeLight, _blue, i / 7)!
           ..style = PaintingStyle.stroke
           ..strokeWidth = i == 7 ? 1.2 : .86,
       );

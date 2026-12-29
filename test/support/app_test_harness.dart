@@ -23,6 +23,9 @@ MaterialApp appTestApp({
   GlobalKey<NavigatorState>? navigatorKey,
   ThemeData? theme,
   ThemeData? darkTheme,
+  Locale? locale,
+  Iterable<Locale>? supportedLocales,
+  Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates,
   bool debugShowCheckedModeBanner = true,
 }) {
   final ThemeMode effectiveMode = initialTheme?.mode ?? themeMode;
@@ -45,6 +48,9 @@ MaterialApp appTestApp({
     darkTheme: dark,
     themeMode: effectiveMode,
     home: home,
+    locale: locale,
+    supportedLocales: supportedLocales,
+    localizationsDelegates: localizationsDelegates,
     routes: routes ?? const <String, WidgetBuilder>{},
     onGenerateRoute: onGenerateRoute,
     builder: builder,

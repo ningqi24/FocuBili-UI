@@ -51,7 +51,8 @@ class _SubscriptionHistoryPageState extends State<SubscriptionHistoryPage> {
     ].where((date) => date.isAfter(now)).toList()..sort();
     if (deadlines.isNotEmpty) {
       final Duration retryBuffer = Duration(
-        milliseconds: 100, // token-allow: 逻辑时长，任务到期后触发重试回调的缓冲偏移
+        milliseconds:
+            100, // token-allow: 纯调度时钟偏移（防定时器早于 deadline 几毫秒触发空转），无视觉动画
       );
       _retryTimer = Timer(
         deadlines.first.difference(now) + retryBuffer,

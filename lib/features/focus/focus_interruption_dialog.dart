@@ -7,6 +7,7 @@ import '../../services/focus_encouragement_service.dart';
 import '../../services/focus_notification_service.dart';
 import 'focus_timer_controller.dart';
 import 'focus_reminder_background_guide.dart';
+import '../../core/ui/ui.dart';
 
 /// 显示鼓励、原因和可选提醒流程；返回 true 表示用户确认打断或退出。
 Future<bool> showFocusInterruptionFlow(
@@ -22,7 +23,8 @@ Future<bool> showFocusInterruptionFlow(
   }
   final bool nearCompletion =
       controller.progress >= 0.8 ||
-      controller.remainingDuration <= const Duration(minutes: 5);
+      controller.remainingDuration <=
+          const Duration(minutes: 5); // token-allow: 逻辑阈值，剩余 5 分钟视为临近结束
   final String message =
       await (encouragementService ?? FocusEncouragementService()).messageFor(
         nearCompletion: nearCompletion,
@@ -31,14 +33,15 @@ Future<bool> showFocusInterruptionFlow(
   if (!context.mounted) {
     return false;
   }
-  final bool? continueToReason = await showDialog<bool>(
+  final bool? continueToReason = await showAppGlassDialog<bool>(
     context: context,
-    builder: (BuildContext dialogContext) => AlertDialog(
+    builder: (BuildContext dialogContext) => AppGlassAlertDialog(
       icon: Icon(
         nearCompletion ? Icons.emoji_events_rounded : Icons.favorite_rounded,
       ),
-      title: Text(nearCompletion ? '马上就完成了' : '要不要再坚持一下？'),
-      content: Text(message),
+      title: nearCompletion ? '马上就完成了' : '要不要再坚持一下？',
+      content: message,
+      scrollable: true,
       actions: <Widget>[
         TextButton(
           // 坚持打断函数进入原因和可选提醒填写步骤。
@@ -111,11 +114,12 @@ Future<void> _scheduleReminderWithPermission(
 }) async {
   bool permitted = await service.hasPermission();
   if (!permitted && context.mounted) {
-    final bool? shouldRequest = await showDialog<bool>(
+    final bool? shouldRequest = await showAppGlassDialog<bool>(
       context: context,
-      builder: (BuildContext dialogContext) => AlertDialog(
-        title: const Text('需要通知权限'),
-        content: const Text('开启通知后，FocuBili-UI才能在你选择的时间提醒继续任务。'),
+      builder: (BuildContext dialogContext) => AppGlassAlertDialog(
+        title: '需要通知权限',
+        content: '开启通知后，FocuBili-UI才能在你选择的时间提醒继续任务。',
+        scrollable: true,
         actions: <Widget>[
           TextButton(
             // 暂不开启函数只跳过本次系统提醒，不影响打断记录。
@@ -135,11 +139,12 @@ Future<void> _scheduleReminderWithPermission(
     }
   }
   if (!permitted && context.mounted) {
-    final bool? openSettings = await showDialog<bool>(
+    final bool? openSettings = await showAppGlassDialog<bool>(
       context: context,
-      builder: (BuildContext dialogContext) => AlertDialog(
-        title: const Text('通知权限未开启'),
-        content: const Text('可以直接打开系统设置，在“通知”中允许FocuBili-UI发送提醒。'),
+      builder: (BuildContext dialogContext) => AppGlassAlertDialog(
+        title: '通知权限未开启',
+        content: '可以直接打开系统设置，在“通知”中允许FocuBili-UI发送提醒。',
+        scrollable: true,
         actions: <Widget>[
           TextButton(
             // 取消设置函数保留原因记录但不创建系统提醒。
@@ -198,13 +203,13 @@ Future<bool> _ensureExactAlarmPermission(
   if (!context.mounted) {
     return false;
   }
-  final bool? shouldOpenSettings = await showDialog<bool>(
+  final bool? shouldOpenSettings = await showAppGlassDialog<bool>(
     context: context,
-    builder: (BuildContext dialogContext) => AlertDialog(
-      title: const Text('需要“闹钟和提醒”权限'),
-      content: const Text(
-        '允许FocuBili-UI设置精确闹钟后，即使你清理应用后台，Android 仍能在所选时间唤醒并发送提醒。系统强制停止应用后，任何应用都无法继续提醒。',
-      ),
+    builder: (BuildContext dialogContext) => AppGlassAlertDialog(
+      title: '需要“闹钟和提醒”权限',
+      scrollable: true,
+      content:
+          '允许FocuBili-UI设置精确闹钟后，即使你清理应用后台，Android 仍能在所选时间唤醒并发送提醒。系统强制停止应用后，任何应用都无法继续提醒。',
       actions: <Widget>[
         TextButton(
           // 暂不开启函数放弃本次系统提醒，但保留已经记录的专注打断原因。
@@ -244,7 +249,7 @@ class _NextAppResumeWaiter with WidgetsBindingObserver {
     try {
       await openSettings();
       await _completer.future.timeout(
-        const Duration(minutes: 5),
+        const Duration(minutes: 5), // token-allow: 逻辑超时，等待系统设置返回兜底 5 分钟
         // 超时函数允许提醒流程退出，不让系统设置异常永久悬挂当前异步任务。
         onTimeout: () {},
       );
@@ -293,7 +298,9 @@ class _InterruptionReasonDialogState extends State<_InterruptionReasonDialog> {
       context: context,
       initialDate: _reminderAt ?? now,
       firstDate: DateTime(now.year, now.month, now.day),
-      lastDate: now.add(const Duration(days: 365)),
+      lastDate: now.add(
+        const Duration(days: 365), // token-allow: 逻辑日期范围，提醒最多排期一年
+      ),
     );
     if (date == null || !mounted) {
       return;
@@ -301,7 +308,9 @@ class _InterruptionReasonDialogState extends State<_InterruptionReasonDialog> {
     final TimeOfDay? time = await showTimePicker(
       context: context,
       initialTime: _reminderAt == null
-          ? TimeOfDay.fromDateTime(now.add(const Duration(hours: 1)))
+          ? TimeOfDay.fromDateTime(
+              now.add(const Duration(hours: 1)), // token-allow: 逻辑默认值，默认 1 小时后
+            )
           : TimeOfDay.fromDateTime(_reminderAt!),
       helpText: '选择提醒时间',
       cancelText: '取消',

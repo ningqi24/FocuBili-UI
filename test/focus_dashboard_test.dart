@@ -30,7 +30,7 @@ void main() {
     int openVideoCalls = 0;
 
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: Scaffold(
           body: FocusDashboard(
             controller: controller,
@@ -102,7 +102,7 @@ void main() {
     );
 
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: Scaffold(
           body: FocusDashboard(
             controller: controller,
@@ -125,7 +125,7 @@ void main() {
     addTearDown(controller.dispose);
     await controller.initialize();
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: FocusDashboard(
           controller: controller,
           onOpenVideo: () {},

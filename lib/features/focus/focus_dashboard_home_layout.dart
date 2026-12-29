@@ -225,7 +225,7 @@ extension _FocusDashboardHomeLayout on _FocusDashboardState {
               children: <Widget>[
                 Expanded(
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(999),
+                    borderRadius: context.tokens.radii.pill,
                     child: LinearProgressIndicator(
                       value: goalProgress,
                       minHeight: 8,
@@ -267,8 +267,8 @@ extension _FocusDashboardHomeLayout on _FocusDashboardState {
       unawaited(
         Scrollable.ensureVisible(
           cardContext,
-          duration: const Duration(milliseconds: 320),
-          curve: Curves.easeOutCubic,
+          duration: context.tokens.motion.panel,
+          curve: context.tokens.motion.easeOutCubic,
         ),
       );
       return;
@@ -277,8 +277,8 @@ extension _FocusDashboardHomeLayout on _FocusDashboardState {
       unawaited(
         _scrollController.animateTo(
           _scrollController.position.maxScrollExtent,
-          duration: const Duration(milliseconds: 320),
-          curve: Curves.easeOutCubic,
+          duration: context.tokens.motion.panel,
+          curve: context.tokens.motion.easeOutCubic,
         ),
       );
     }

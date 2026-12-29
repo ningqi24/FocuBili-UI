@@ -187,11 +187,12 @@ class _FocusDashboardState extends State<FocusDashboard> {
       return;
     }
     FocusScope.of(context).unfocus();
-    final bool? openVideo = await showDialog<bool>(
+    final bool? openVideo = await showAppGlassDialog<bool>(
       context: context,
-      builder: (BuildContext dialogContext) => AlertDialog(
-        title: const Text('专注任务已创建'),
-        content: const Text('请打开一个视频关联本次专注任务'),
+      builder: (BuildContext dialogContext) => AppGlassAlertDialog(
+        title: '专注任务已创建',
+        content: '请打开一个视频关联本次专注任务',
+        scrollable: true,
         actions: <Widget>[
           TextButton(
             // 稍后打开函数保留等待关联的首页 Pin。
@@ -267,7 +268,7 @@ class _FocusDashboardState extends State<FocusDashboard> {
   /// 给当前专注延长五分钟，超过三小时上限时显示可读提示。
   Future<void> _extendFocus() async {
     final bool extended = await widget.controller.extendFocus(
-      const Duration(minutes: 5),
+      const Duration(minutes: 5), // token-allow: 业务产品时长，每次续时固定 5 分钟
     );
     if (mounted && !extended) {
       _showMessage('计划总时长最多为 180 分钟。');
@@ -439,7 +440,9 @@ class _FocusDashboardState extends State<FocusDashboard> {
               children: <Widget>[
                 Icon(
                   paused ? Icons.pause_circle_outline : Icons.adjust_rounded,
-                  color: paused ? theme.colorScheme.tertiary : Colors.green,
+                  color: paused
+                      ? theme.colorScheme.tertiary
+                      : context.tokens.colors.success,
                 ),
                 const SizedBox(width: 8),
                 Text(statusLabel),
@@ -506,7 +509,7 @@ class _FocusDashboardState extends State<FocusDashboard> {
               const SizedBox(height: 14),
               InkWell(
                 key: const Key('focus-linked-video-pin'),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: context.tokens.radii.panelSmall,
                 // Pin 点击函数直接恢复关联视频与最后播放位置。
                 onTap: widget.onOpenLinkedVideo == null
                     ? null
@@ -540,15 +543,15 @@ class _FocusDashboardState extends State<FocusDashboard> {
                       if (session.sourceFramePath != null &&
                           File(session.sourceFramePath!).existsSync())
                         ClipRRect(
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: context.tokens.radii.chip,
                           child: AspectRatio(
                             aspectRatio: 16 / 9,
                             child: Image.file(
                               File(session.sourceFramePath!),
                               fit: BoxFit.cover,
-                              errorBuilder: (_, _, _) => const ColoredBox(
-                                color: Colors.black26,
-                                child: Center(
+                              errorBuilder: (_, _, _) => ColoredBox(
+                                color: context.tokens.colors.scrim,
+                                child: const Center(
                                   child: Icon(Icons.broken_image_outlined),
                                 ),
                               ),
@@ -556,11 +559,11 @@ class _FocusDashboardState extends State<FocusDashboard> {
                           ),
                         )
                       else
-                        const AspectRatio(
+                        AspectRatio(
                           aspectRatio: 16 / 9,
                           child: ColoredBox(
-                            color: Colors.black26,
-                            child: Center(
+                            color: context.tokens.colors.scrim,
+                            child: const Center(
                               child: Icon(Icons.ondemand_video_rounded),
                             ),
                           ),
@@ -693,11 +696,13 @@ class _FocusDashboardState extends State<FocusDashboard> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            const Padding(
-              padding: EdgeInsets.fromLTRB(18, 10, 18, 8),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 10, 18, 8),
               child: Text(
                 '最近记录',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
               ),
             ),
             if (recent.isEmpty)

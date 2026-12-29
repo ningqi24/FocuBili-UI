@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:focubili/features/focus/focus_interruption_dialog.dart';
 import 'package:focubili/features/focus/focus_timer_controller.dart';
 import 'package:focubili/models/focus_session.dart';
+import 'support/app_test_harness.dart';
 
 /// 注册专注打断表单的中文日期与时间选择器测试。
 void main() {
@@ -26,7 +27,7 @@ void main() {
       sourcePartCid: 1,
     );
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         locale: const Locale('zh', 'CN'),
         supportedLocales: const <Locale>[Locale('zh', 'CN')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,

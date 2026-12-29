@@ -26,7 +26,9 @@ class FocusTimerController extends ChangeNotifier with WidgetsBindingObserver {
   FocusTimerController({
     FocusSessionService? service,
     FocusClock? clock,
-    Duration tickInterval = const Duration(seconds: 1),
+    Duration tickInterval = const Duration(
+      seconds: 1, // token-allow: 逻辑时钟周期，界面每秒刷新
+    ),
     FocusNotificationService? notificationService,
     FocusPreferencesService? focusPreferencesService,
   }) : _service = service ?? FocusSessionService(),
@@ -38,8 +40,12 @@ class FocusTimerController extends ChangeNotifier with WidgetsBindingObserver {
        _tickInterval = tickInterval;
 
   static const int maximumGoalCharacters = 60;
-  static const Duration minimumDuration = Duration(minutes: 1);
-  static const Duration maximumDuration = Duration(hours: 3);
+  static const Duration minimumDuration = Duration(
+    minutes: 1, // token-allow: 业务约束，最短专注 1 分钟
+  );
+  static const Duration maximumDuration = Duration(
+    hours: 3, // token-allow: 业务约束，单次最长专注 3 小时
+  );
 
   final FocusSessionService _service;
   final FocusNotificationService _notificationService;

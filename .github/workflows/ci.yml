@@ -124,6 +124,11 @@ jobs:
             echo "=== running subscription scenario: $s ==="
             timeout 90s flutter test --no-pub --dart-define=BETA3_CAPTURE_DIR=captures/profile-theme --plain-name "$s" test/subscription_theme_capture_test.dart || rc=1
           done
+          focus_scenarios=('专注首页' '专注统计看板' '专注清空历史确认弹窗' '专注完成庆祝弹窗' '专注分享海报' '播放器专注面板')
+          for s in "${focus_scenarios[@]}"; do
+            echo "=== running focus scenario: $s ==="
+            timeout 90s flutter test --no-pub --dart-define=BETA3_CAPTURE_DIR=captures/profile-theme --plain-name "$s" test/focus_theme_capture_test.dart || rc=1
+          done
           ls -la captures/profile-theme || true
           exit $rc
 

@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:focubili/features/focus/player_focus_onboarding.dart';
 import 'package:focubili/platform/app_platform.dart';
 import 'package:focubili/services/focus_preferences_service.dart';
+import 'support/app_test_harness.dart';
 
 /// 注册播放器专注首次勿扰说明的显示、设置入口和只展示一次测试。
 void main() {
@@ -21,7 +22,7 @@ void main() {
     );
     int settingsOpenCount = 0;
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: Scaffold(
           body: Builder(
             builder: (BuildContext context) => FilledButton(
@@ -63,7 +64,7 @@ void main() {
       preferencesLoader: () async => preferences,
     );
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: Scaffold(
           body: Builder(
             builder: (BuildContext context) => FilledButton(

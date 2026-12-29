@@ -177,6 +177,67 @@ void main() {
       );
       expect(tester.takeException(), isNull);
     });
+    testWidgets('窄屏 360x720 + 2.5 倍字号 + 长标题与多行按钮不溢出且正文不超过 60% 屏高', (
+      WidgetTester tester,
+    ) async {
+      tester.view.physicalSize = const Size(360, 720);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(
+        appTestApp(
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: const TextScaler.linear(2.5)),
+            child: child!,
+          ),
+          home: Scaffold(
+            body: Builder(
+              builder: (BuildContext context) => TextButton(
+                onPressed: () => showAppGlassDialog<void>(
+                  context: context,
+                  barrierDismissible: false,
+                  builder: (BuildContext dialogContext) => AppGlassAlertDialog(
+                    title: '开启焦点订阅或系统后台定时检查权限说明',
+                    scrollable: true,
+                    content: List<String>.generate(
+                      12,
+                      (int index) => '第 ${index + 1} 条说明：调度会在后台按小时检查订阅内容。',
+                    ).join('\n'),
+                    actions: <Widget>[
+                      TextButton(
+                        onPressed: () => Navigator.of(dialogContext).pop(),
+                        child: const Text('我不需要焦点订阅'),
+                      ),
+                      FilledButton(
+                        onPressed: () => Navigator.of(dialogContext).pop(),
+                        child: const Text('好，开启焦点订阅'),
+                      ),
+                    ],
+                  ),
+                ),
+                child: const Text('打开'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('打开'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.byType(AppGlassAlertDialog), findsOneWidget);
+      final Finder scroll = find.descendant(
+        of: find.byType(AppGlassDialog),
+        matching: find.byType(SingleChildScrollView),
+      );
+      expect(scroll, findsOneWidget);
+      expect(tester.getSize(scroll).height, lessThanOrEqualTo(720 * 0.6 + 0.5));
+      expect(
+        tester.getRect(find.byType(AppGlassDialog)).height,
+        lessThanOrEqualTo(720),
+      );
+    });
   });
 
   group('AppGlassSheet', () {

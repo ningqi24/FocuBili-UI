@@ -8,6 +8,7 @@ import 'package:focubili/features/focus/focus_storage_notice.dart';
 import 'package:focubili/models/course_cache_diagnostic.dart';
 import 'package:focubili/models/video_metadata_request_diagnostic.dart';
 import 'package:focubili/services/course_cache_container.dart';
+import 'support/app_test_harness.dart';
 
 /// 把一个 box 追加到目标列表；size 含 8 字节头。
 void _appendBox(List<int> into, String kind, List<int> body) {
@@ -169,7 +170,7 @@ void main() {
   ) async {
     var calls = 0;
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: Scaffold(
           body: FocusStorageNotice(
             onRetry: () async {

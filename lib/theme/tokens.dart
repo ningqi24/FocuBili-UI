@@ -120,6 +120,9 @@ abstract final class AppMotionRaw {
   static const Duration shimmer = Duration(milliseconds: 1800);
   static const Duration shimmerPause = Duration(milliseconds: 850);
 
+  /// 专注完成庆祝礼花单次飘落时长（3000ms）。
+  static const Duration celebration = Duration(milliseconds: 3000);
+
   /// 缓入缓出曲线：用于双色插值的呼吸过渡。
   static const Curve easeInOut = Curves.easeInOut;
 
@@ -184,13 +187,28 @@ class AppSemanticOpacity {
   double get chapterActive => AppOpacityRaw.chapterActive;
   double get chapterIdle => AppOpacityRaw.chapterIdle;
 
-  /// 新内容辉光描边透明度基数与振幅（0.55 ~ 0.95）。
-  double get glowBorderBase => 0.55;
-  double get glowBorderSpan => 0.4;
+  /// 订阅源「有新内容」辉光描边透明度基数（0.55）。
+  /// 用途边界：仅订阅源轨道 _SourceChip 未读辉光脉冲使用，非通用透明度。
+  double get subscriptionGlowBorderBase => 0.55;
 
-  /// 新内容辉光阴影透明度基数与振幅（0.08 ~ 0.25）。
-  double get glowShadowBase => 0.08;
-  double get glowShadowSpan => 0.17;
+  /// 订阅源新内容辉光描边透明度振幅（0.4，峰值 0.95）。
+  double get subscriptionGlowBorderSpan => 0.4;
+
+  /// 订阅源新内容辉光阴影透明度基数（0.08）。
+  double get subscriptionGlowShadowBase => 0.08;
+
+  /// 订阅源新内容辉光阴影透明度振幅（0.17，峰值 0.25）。
+  double get subscriptionGlowShadowSpan => 0.17;
+
+  /// 专注统计趋势图网格线不透明度（0.55）。
+  double get focusChartGrid => 0.55;
+
+  /// 专注统计趋势面积渐变起始/结束透明度（0.28 / 0.02）。
+  double get focusChartFillTop => 0.28;
+  double get focusChartFillBottom => 0.02;
+
+  /// 播放器专注进度轨道未激活段不透明度（0.3）。
+  double get focusTrackMuted => 0.3;
 }
 
 /// 模糊半径原始值。
@@ -533,6 +551,7 @@ class AppSemanticMotion {
   Duration get breatheSlow => AppMotionRaw.breatheSlow;
   Duration get shimmer => AppMotionRaw.shimmer;
   Duration get shimmerPause => AppMotionRaw.shimmerPause;
+  Duration get celebration => AppMotionRaw.celebration;
   Curve get easeInOut => AppMotionRaw.easeInOut;
   Duration get feedbackAnim => AppMotionRaw.feedbackAnim;
   Duration get chapterFill => AppMotionRaw.chapterFill;

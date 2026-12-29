@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'focus_timer_controller.dart';
+import '../../core/ui/ui.dart';
 
 /// 专注创建后检查勿扰开关；缺少特殊访问权限时解释用途并由用户决定是否打开系统设置。
 Future<void> handleDoNotDisturbAfterFocusStart(
@@ -13,13 +14,13 @@ Future<void> handleDoNotDisturbAfterFocusStart(
     return;
   }
   if (result == FocusDoNotDisturbResult.manualWindowsRequired) {
-    final bool? openSettings = await showDialog<bool>(
+    final bool? openSettings = await showAppGlassDialog<bool>(
       context: context,
-      builder: (BuildContext dialogContext) => AlertDialog(
-        title: const Text('请手动启动 Windows 系统专注'),
-        content: const Text(
-          'Windows 只允许获得微软专用授权的应用自动启动系统专注。FocuBili-UI当前会保留计时，但需要你在 Windows“时钟”中手动开始系统专注；也可以先打开勿扰设置。',
-        ),
+      builder: (BuildContext dialogContext) => AppGlassAlertDialog(
+        title: '请手动启动 Windows 系统专注',
+        scrollable: true,
+        content:
+            'Windows 只允许获得微软专用授权的应用自动启动系统专注。FocuBili-UI当前会保留计时，但需要你在 Windows“时钟”中手动开始系统专注；也可以先打开勿扰设置。',
         actions: <Widget>[
           TextButton(
             // 知道了按钮只关闭说明，当前FocuBili-UI专注任务继续运行。
@@ -40,13 +41,13 @@ Future<void> handleDoNotDisturbAfterFocusStart(
     return;
   }
   if (result == FocusDoNotDisturbResult.permissionRequired) {
-    final bool? openSettings = await showDialog<bool>(
+    final bool? openSettings = await showAppGlassDialog<bool>(
       context: context,
-      builder: (BuildContext dialogContext) => AlertDialog(
-        title: const Text('需要勿扰模式权限'),
-        content: const Text(
-          '你已开启“专注状态将手机设为勿扰模式”。Android 要求你在特殊访问设置中允许FocuBili-UI控制勿扰模式；每次开始专注都会重新检查。',
-        ),
+      builder: (BuildContext dialogContext) => AppGlassAlertDialog(
+        title: '需要勿扰模式权限',
+        scrollable: true,
+        content:
+            '你已开启“专注状态将手机设为勿扰模式”。Android 要求你在特殊访问设置中允许FocuBili-UI控制勿扰模式；每次开始专注都会重新检查。',
         actions: <Widget>[
           TextButton(
             // 暂不授权函数保留专注任务，但本次不会修改手机的勿扰状态。

@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:focubili/features/focus/focus_reminder_background_guide.dart';
 import 'package:focubili/services/focus_notification_service.dart';
 import 'package:focubili/services/focus_preferences_service.dart';
+import 'support/app_test_harness.dart';
 
 /// 提供一个按钮宿主，用来从有效 BuildContext 触发一次后台提醒保护引导。
 class _BackgroundGuideHost extends StatelessWidget {
@@ -85,7 +86,7 @@ void main() {
     );
     int openedPermissions = 0;
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: _BackgroundGuideHost(
           notificationService: const FocusNotificationService(channel: channel),
           preferencesService: preferencesService,

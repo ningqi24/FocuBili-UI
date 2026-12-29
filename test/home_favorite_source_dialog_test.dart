@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:focubili/features/focus/home_favorite_source_dialog.dart';
+import 'support/app_test_harness.dart';
 
 /// 验证首页收藏来源弹窗的两个平级入口与取消语义。
 void main() {
-  Widget host(void Function(bool?) onResult) => MaterialApp(
+  Widget host(void Function(bool?) onResult) => appTestApp(
     home: Builder(
       builder: (context) => Scaffold(
         body: Center(

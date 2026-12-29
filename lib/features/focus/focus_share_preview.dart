@@ -7,6 +7,7 @@ import '../../models/focus_statistics.dart';
 import '../../services/focus_share_service.dart';
 import 'focus_timer_controller.dart';
 import 'focus_timer_scope.dart';
+import '../../theme/palettes/focus.dart';
 
 /// 打开单次专注分享预览，用户确认后才调用系统分享面板。
 Future<void> showFocusSessionSharePreview(
@@ -225,15 +226,15 @@ class FocusSessionShareCard extends StatelessWidget {
           const Spacer(),
           const Icon(
             Icons.auto_awesome_rounded,
-            color: Color(0xFFFFD166),
+            color: AppFocusPalette.posterStarGold,
             size: 42,
           ),
           const SizedBox(height: 18),
           const Text(
             '今天，也认真完成了一件事。',
             style: TextStyle(
-              color: Colors.white70,
-              fontSize: 15,
+              color: AppFocusPalette.onCanvasMuted,
+              fontSize: AppFocusPalette.fontLead,
               letterSpacing: 0.4,
             ),
           ),
@@ -243,8 +244,8 @@ class FocusSessionShareCard extends StatelessWidget {
             maxLines: 4,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
-              color: Colors.white,
-              fontSize: 30,
+              color: AppFocusPalette.onCanvas,
+              fontSize: AppFocusPalette.fontHero,
               height: 1.18,
               fontWeight: FontWeight.w800,
             ),
@@ -266,22 +267,32 @@ class FocusSessionShareCard extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.all(13),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.09),
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: Colors.white12),
+                color: AppFocusPalette.onCanvas.withValues(
+                  alpha: AppFocusPalette.posterCardFillAlpha,
+                ),
+                borderRadius: BorderRadius.circular(
+                  AppFocusPalette.posterCardRadius,
+                ),
+                border: Border.all(color: AppFocusPalette.onCanvasHairline),
               ),
               child: Text(
                 '关联视频 · ${session.sourceVideoTitle}',
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Colors.white70, height: 1.35),
+                style: const TextStyle(
+                  color: AppFocusPalette.onCanvasMuted,
+                  height: 1.35,
+                ),
               ),
             ),
           ],
           const SizedBox(height: 18),
           Text(
             _formatShareDate(session.finishedAt ?? session.startedAt),
-            style: const TextStyle(color: Colors.white54, fontSize: 12),
+            style: const TextStyle(
+              color: AppFocusPalette.onCanvasFaint,
+              fontSize: AppFocusPalette.fontSmall,
+            ),
           ),
         ],
       ),
@@ -309,15 +320,18 @@ class FocusStatisticsShareCard extends StatelessWidget {
           const Text(
             '我的专注足迹',
             style: TextStyle(
-              color: Colors.white,
-              fontSize: 30,
+              color: AppFocusPalette.onCanvas,
+              fontSize: AppFocusPalette.fontHero,
               fontWeight: FontWeight.w800,
             ),
           ),
           const SizedBox(height: 8),
           const Text(
             '每一次投入，都在让目标变得更清晰。',
-            style: TextStyle(color: Colors.white60, fontSize: 14),
+            style: TextStyle(
+              color: AppFocusPalette.onCanvasSubtle,
+              fontSize: AppFocusPalette.fontBody,
+            ),
           ),
           const SizedBox(height: 24),
           Wrap(
@@ -351,9 +365,13 @@ class FocusStatisticsShareCard extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.08),
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: Colors.white12),
+              color: AppFocusPalette.onCanvas.withValues(
+                alpha: AppFocusPalette.posterMetricFillAlpha,
+              ),
+              borderRadius: BorderRadius.circular(
+                AppFocusPalette.posterMetricRadius,
+              ),
+              border: Border.all(color: AppFocusPalette.onCanvasHairline),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -363,7 +381,7 @@ class FocusStatisticsShareCard extends StatelessWidget {
                       ? '近 30 天专注趋势'
                       : '专注趋势',
                   style: const TextStyle(
-                    color: Colors.white70,
+                    color: AppFocusPalette.onCanvasMuted,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -385,7 +403,10 @@ class FocusStatisticsShareCard extends StatelessWidget {
           const Spacer(),
           Text(
             '完成 ${snapshot.completedCount} 次  ·  打断 ${snapshot.interruptionCount} 次  ·  关联视频 ${snapshot.linkedVideoCount} 个',
-            style: const TextStyle(color: Colors.white54, fontSize: 12),
+            style: const TextStyle(
+              color: AppFocusPalette.onCanvasFaint,
+              fontSize: AppFocusPalette.fontSmall,
+            ),
           ),
         ],
       ),
@@ -408,16 +429,16 @@ class _FocusShareCanvas extends StatelessWidget {
       width: 360,
       height: height,
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(AppFocusPalette.posterCanvasRadius),
         child: DecoratedBox(
           decoration: const BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: <Color>[
-                Color(0xFF111A3A),
-                Color(0xFF223A75),
-                Color(0xFF4F3A78),
+                AppFocusPalette.posterGradientStart,
+                AppFocusPalette.posterGradientMiddle,
+                AppFocusPalette.posterGradientEnd,
               ],
             ),
           ),
@@ -426,12 +447,18 @@ class _FocusShareCanvas extends StatelessWidget {
               const Positioned(
                 top: -70,
                 right: -55,
-                child: _GlowCircle(size: 190, color: Color(0x334FC3F7)),
+                child: _GlowCircle(
+                  size: 190,
+                  color: AppFocusPalette.posterGlowBlue,
+                ),
               ),
               const Positioned(
                 bottom: -85,
                 left: -70,
-                child: _GlowCircle(size: 210, color: Color(0x33FF8A65)),
+                child: _GlowCircle(
+                  size: 210,
+                  color: AppFocusPalette.posterGlowCoral,
+                ),
               ),
               Padding(padding: const EdgeInsets.all(26), child: child),
             ],
@@ -455,7 +482,7 @@ class _ShareBrandHeader extends StatelessWidget {
     return Row(
       children: <Widget>[
         ClipRRect(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(AppFocusPalette.posterChipRadius),
           child: Image.asset(
             'assets/icon/focubili_icon.png',
             width: 38,
@@ -468,8 +495,8 @@ class _ShareBrandHeader extends StatelessWidget {
           child: Text(
             'FocuBili-UI',
             style: TextStyle(
-              color: Colors.white,
-              fontSize: 17,
+              color: AppFocusPalette.onCanvas,
+              fontSize: AppFocusPalette.fontHeading,
               fontWeight: FontWeight.w800,
             ),
           ),
@@ -477,8 +504,8 @@ class _ShareBrandHeader extends StatelessWidget {
         Text(
           kicker,
           style: const TextStyle(
-            color: Colors.white54,
-            fontSize: 9,
+            color: AppFocusPalette.onCanvasFaint,
+            fontSize: AppFocusPalette.fontNano,
             fontWeight: FontWeight.w600,
             letterSpacing: 1.1,
           ),
@@ -508,16 +535,21 @@ class _ShareMetric extends StatelessWidget {
       width: width,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(15),
-        border: Border.all(color: Colors.white12),
+        color: AppFocusPalette.onCanvas.withValues(
+          alpha: AppFocusPalette.posterTileFillAlpha,
+        ),
+        borderRadius: BorderRadius.circular(AppFocusPalette.posterTileRadius),
+        border: Border.all(color: AppFocusPalette.onCanvasHairline),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Text(
             label,
-            style: const TextStyle(color: Colors.white60, fontSize: 11),
+            style: const TextStyle(
+              color: AppFocusPalette.onCanvasSubtle,
+              fontSize: AppFocusPalette.fontLabel,
+            ),
           ),
           const SizedBox(height: 6),
           Text(
@@ -525,8 +557,8 @@ class _ShareMetric extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
-              color: Colors.white,
-              fontSize: 19,
+              color: AppFocusPalette.onCanvas,
+              fontSize: AppFocusPalette.fontMetric,
               fontWeight: FontWeight.w800,
             ),
           ),
@@ -559,8 +591,8 @@ class _ShareTrendPainter extends CustomPainter {
     final int verticalStepMinutes = _shareTrendAxisStepMinutes(maximum);
     final int verticalMaximumMinutes = verticalStepMinutes * 3;
     const TextStyle labelStyle = TextStyle(
-      color: Color(0x99FFFFFF),
-      fontSize: 7,
+      color: AppFocusPalette.onCanvasSubtle,
+      fontSize: AppFocusPalette.fontTiny,
     );
     final TextPainter widestVerticalLabel = TextPainter(
       text: TextSpan(
@@ -576,7 +608,7 @@ class _ShareTrendPainter extends CustomPainter {
       size.height - 19,
     );
     final Paint gridPaint = Paint()
-      ..color = const Color(0x33FFFFFF)
+      ..color = AppFocusPalette.posterAxisLine
       ..strokeWidth = 0.7;
     for (int row = 0; row <= 3; row += 1) {
       final double y = chart.top + chart.height * row / 3;
@@ -622,11 +654,14 @@ class _ShareTrendPainter extends CustomPainter {
         ..shader = const LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: <Color>[Color(0x66AFCBFF), Color(0x00AFCBFF)],
+          colors: <Color>[
+            AppFocusPalette.posterChartFillTop,
+            AppFocusPalette.posterChartFillBottom,
+          ],
         ).createShader(chart),
     );
     final Paint linePaint = Paint()
-      ..color = const Color(0xFFAFCBFF)
+      ..color = AppFocusPalette.posterChartAccent
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.5
       ..strokeCap = StrokeCap.round

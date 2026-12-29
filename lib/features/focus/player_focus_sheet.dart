@@ -7,6 +7,7 @@ import 'custom_focus_duration_dialog.dart';
 import 'focus_do_not_disturb.dart';
 import 'focus_interruption_dialog.dart';
 import 'focus_timer_controller.dart';
+import '../../core/ui/ui.dart';
 
 /// 显示首页任务与当前视频的关联确认面板，并返回用户是否确认。
 Future<bool?> showFocusVideoAssociationSheet(
@@ -133,10 +134,10 @@ class _PlayerFocusSheetState extends State<PlayerFocusSheet> {
   Duration _selectedDuration() {
     return switch (_choice) {
       _PlayerFocusDurationChoice.twentyFiveMinutes => const Duration(
-        minutes: 25,
+        minutes: 25, // token-allow: 业务产品时长，25 分钟预设专注档
       ),
       _PlayerFocusDurationChoice.fortyFiveMinutes => const Duration(
-        minutes: 45,
+        minutes: 45, // token-allow: 业务产品时长，45 分钟预设专注档
       ),
       _PlayerFocusDurationChoice.part => widget.partRemainingDuration,
       _PlayerFocusDurationChoice.custom => Duration(minutes: _customMinutes),
@@ -189,7 +190,7 @@ class _PlayerFocusSheetState extends State<PlayerFocusSheet> {
   /// 给当前专注延长五分钟，并在达到三小时上限时显示提示。
   Future<void> _extendFiveMinutes() async {
     final bool extended = await widget.controller.extendFocus(
-      const Duration(minutes: 5),
+      const Duration(minutes: 5), // token-allow: 业务产品时长，每次续时固定 5 分钟
     );
     if (mounted && !extended) {
       _showMessage('计划总时长最多为 180 分钟。');
@@ -333,7 +334,9 @@ class _PlayerFocusSheetState extends State<PlayerFocusSheet> {
           session.goal,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+          style: Theme.of(
+            context,
+          ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
         ),
         if (!matches) ...[
           const SizedBox(height: 12),
@@ -377,13 +380,15 @@ class _PlayerFocusSheetState extends State<PlayerFocusSheet> {
               : _formatCountdown(widget.controller.remainingDuration),
           key: const Key('player-focus-countdown'),
           textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 38, fontWeight: FontWeight.w800),
+          style: Theme.of(
+            context,
+          ).textTheme.displaySmall?.copyWith(fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 8),
         LinearProgressIndicator(
           value: widget.controller.progress,
           minHeight: 7,
-          borderRadius: BorderRadius.circular(999),
+          borderRadius: context.tokens.radii.pill,
         ),
         const SizedBox(height: 18),
         Wrap(
@@ -451,21 +456,21 @@ class _PlayerFocusSheetState extends State<PlayerFocusSheet> {
                     width: 36,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: Theme.of(
-                        context,
-                      ).colorScheme.onSurfaceVariant.withValues(alpha: 0.3),
-                      borderRadius: BorderRadius.circular(999),
+                      color: Theme.of(context).colorScheme.onSurfaceVariant
+                          .withValues(
+                            alpha: context.tokens.opacity.focusTrackMuted,
+                          ),
+                      borderRadius: context.tokens.radii.pill,
                     ),
                   ),
                 ),
                 const SizedBox(height: 16),
                 Row(
                   children: <Widget>[
-                    const Expanded(
+                    Expanded(
                       child: Text(
                         '播放器专注',
-                        style: TextStyle(
-                          fontSize: 22,
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
                           fontWeight: FontWeight.w800,
                         ),
                       ),

@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:focubili/features/focus/focus_completion_dialog.dart';
 import 'package:focubili/models/focus_session.dart';
+import 'support/app_test_harness.dart';
 
 /// 注册正常完成庆祝动画和续时操作的组件测试。
 void main() {
@@ -20,7 +21,7 @@ void main() {
           finalStatus: FocusSessionStatus.completed,
         );
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: Builder(
           builder: (BuildContext context) => Scaffold(
             body: FilledButton(

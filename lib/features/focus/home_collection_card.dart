@@ -20,6 +20,7 @@ import '../profile/followed_creators_page.dart';
 import '../profile/following_groups_page.dart';
 import '../profile/user_profile_page.dart';
 import 'home_favorite_source_dialog.dart';
+import '../../core/ui/ui.dart';
 
 /// 首页选择项保存稳定身份、名称及可选公开头像，不保存会话或收藏封面地址。
 class _HomeChoice {
@@ -373,10 +374,12 @@ class _HomeCollectionCardState extends State<HomeCollectionCard> {
   Future<AccountDataPage<FavoriteFolder>> _favoriteFolders() {
     final pending = _remoteFoldersPending;
     if (pending != null) return pending;
+    const Duration folderCacheTtl = Duration(
+      minutes: 2, // token-allow: 逻辑缓存有效期，远端合集目录缓存 2 分钟
+    );
     if (_remoteFoldersSnapshot != null &&
         _remoteFoldersLoadedAt != null &&
-        DateTime.now().difference(_remoteFoldersLoadedAt!) <
-            const Duration(minutes: 2)) {
+        DateTime.now().difference(_remoteFoldersLoadedAt!) < folderCacheTtl) {
       return Future.value(_remoteFoldersSnapshot);
     }
     _fallbackCoverRequests = {};
@@ -831,7 +834,7 @@ class _HomeCollectionCardState extends State<HomeCollectionCard> {
     if (snapshot != null &&
         _followingReadAt != null &&
         DateTime.now().difference(_followingReadAt!) <
-            const Duration(minutes: 5) &&
+            const Duration(minutes: 5) && // token-allow: 逻辑缓存有效期，关注列表缓存 5 分钟
         (!retryFailure || snapshot.isSuccess)) {
       return Future.value(snapshot);
     }
@@ -1376,7 +1379,7 @@ class _HomeChoiceEditorState extends State<_HomeChoiceEditor> {
               : colors.surfaceContainerHigh,
           foregroundColor: foreground,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(22),
+            borderRadius: context.tokens.radii.card,
           ),
         ),
         onPressed: custom
@@ -1396,7 +1399,7 @@ class _HomeChoiceEditorState extends State<_HomeChoiceEditor> {
                   color: selected
                       ? colors.primary
                       : colors.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: context.tokens.radii.panelSmall,
                 ),
                 child: Icon(
                   icon,
@@ -1552,7 +1555,7 @@ class _HomeChoiceEditorState extends State<_HomeChoiceEditor> {
               _opening = false;
             }
           },
-    borderRadius: BorderRadius.circular(8),
+    borderRadius: context.tokens.radii.controlSmall,
     child: Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(

@@ -10,6 +10,7 @@ import 'focus_timer_controller.dart';
 import 'focus_timer_scope.dart';
 import 'focus_share_preview.dart';
 import 'focus_video_launcher.dart';
+import '../../core/ui/ui.dart';
 
 /// 定义记录列表可以使用的完成状态筛选条件。
 enum _FocusRecordStatusFilter { all, completed, endedEarly }
@@ -60,9 +61,11 @@ class _FocusStatisticsPageState extends State<FocusStatisticsPage> {
     final String keyword = _searchController.text.trim().toLowerCase();
     final DateTime today = DateTime(now.year, now.month, now.day);
     final DateTime? rangeStart = switch (_range) {
-      FocusStatisticsRange.sevenDays => today.subtract(const Duration(days: 6)),
+      FocusStatisticsRange.sevenDays => today.subtract(
+        const Duration(days: 6), // token-allow: 逻辑日期范围，近 7 天窗口
+      ),
       FocusStatisticsRange.thirtyDays => today.subtract(
-        const Duration(days: 29),
+        const Duration(days: 29), // token-allow: 逻辑日期范围，近 30 天窗口
       ),
       FocusStatisticsRange.all => null,
     };
@@ -131,11 +134,12 @@ class _FocusStatisticsPageState extends State<FocusStatisticsPage> {
     FocusTimerController controller,
     FocusSession session,
   ) async {
-    final bool? confirmed = await showDialog<bool>(
+    final bool? confirmed = await showAppGlassDialog<bool>(
       context: context,
-      builder: (BuildContext dialogContext) => AlertDialog(
-        title: const Text('删除这条专注记录？'),
-        content: Text('“${session.goal}”删除后无法恢复。'),
+      builder: (BuildContext dialogContext) => AppGlassAlertDialog(
+        title: '删除这条专注记录？',
+        content: '“${session.goal}”删除后无法恢复。',
+        scrollable: true,
         actions: <Widget>[
           TextButton(
             // 取消删除函数只关闭弹窗，保留原始记录。
@@ -157,11 +161,12 @@ class _FocusStatisticsPageState extends State<FocusStatisticsPage> {
 
   /// 清空前显示二次确认，活动专注不会随历史记录一起删除。
   Future<void> _confirmClearHistory(FocusTimerController controller) async {
-    final bool? confirmed = await showDialog<bool>(
+    final bool? confirmed = await showAppGlassDialog<bool>(
       context: context,
-      builder: (BuildContext dialogContext) => AlertDialog(
-        title: const Text('清空全部专注历史？'),
-        content: const Text('已结束记录和统计会被清空，当前正在进行的专注会保留。'),
+      builder: (BuildContext dialogContext) => AppGlassAlertDialog(
+        title: '清空全部专注历史？',
+        content: '已结束记录和统计会被清空，当前正在进行的专注会保留。',
+        scrollable: true,
         actions: <Widget>[
           TextButton(
             // 取消清空函数关闭弹窗，不修改本机数据。
@@ -276,15 +281,17 @@ class _FocusStatisticsPageState extends State<FocusStatisticsPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            const Text(
+            Text(
               '完成情况',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 12),
             LinearProgressIndicator(
               value: snapshot.completionRate,
               minHeight: 8,
-              borderRadius: BorderRadius.circular(999),
+              borderRadius: context.tokens.radii.pill,
             ),
             const SizedBox(height: 8),
             Text(
@@ -411,7 +418,7 @@ class _FocusStatisticsPageState extends State<FocusStatisticsPage> {
     return Card(
       key: Key('focus-history-${session.id}'),
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: context.tokens.radii.panelSmall,
         // 记录点击函数查询关联 BV 并恢复到对应分P；无关联记录保持只读。
         onTap: session.hasBrowsableVideo
             ? () => unawaited(FocusVideoLauncher.open(context, session))
@@ -433,8 +440,7 @@ class _FocusStatisticsPageState extends State<FocusStatisticsPage> {
                   children: <Widget>[
                     Text(
                       session.goal,
-                      style: const TextStyle(
-                        fontSize: 16,
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -566,10 +572,12 @@ class _FocusStatisticsPageState extends State<FocusStatisticsPage> {
     return <Widget>[
       Row(
         children: <Widget>[
-          const Expanded(
+          Expanded(
             child: Text(
               '专注记录管理',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+              style: Theme.of(
+                context,
+              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
             ),
           ),
           Text('${visibleHistory.length} 条'),
@@ -744,10 +752,9 @@ class _FocusMetricCard extends StatelessWidget {
               const SizedBox(height: 4),
               Text(
                 value,
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w800,
-                ),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
               ),
             ],
           ),
@@ -784,7 +791,9 @@ class _FocusTrendCard extends StatelessWidget {
           children: <Widget>[
             Text(
               sevenDay ? '近 7 天趋势' : '近 30 天趋势',
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 4),
             Text(
@@ -804,6 +813,12 @@ class _FocusTrendCard extends StatelessWidget {
                   lineColor: Theme.of(context).colorScheme.primary,
                   gridColor: Theme.of(context).colorScheme.outlineVariant,
                   labelColor: Theme.of(context).colorScheme.onSurfaceVariant,
+                  axisLabelFontSize:
+                      Theme.of(context).textTheme.labelSmall?.fontSize ?? 11,
+                  gridOpacity: context.tokens.opacity.focusChartGrid,
+                  areaTopOpacity: context.tokens.opacity.focusChartFillTop,
+                  areaBottomOpacity:
+                      context.tokens.opacity.focusChartFillBottom,
                 ),
               ),
             ),
@@ -823,6 +838,10 @@ class _FocusTrendPainter extends CustomPainter {
     required this.lineColor,
     required this.gridColor,
     required this.labelColor,
+    required this.axisLabelFontSize,
+    required this.gridOpacity,
+    required this.areaTopOpacity,
+    required this.areaBottomOpacity,
   });
 
   final List<FocusDailyStatistic> trend;
@@ -830,6 +849,10 @@ class _FocusTrendPainter extends CustomPainter {
   final Color lineColor;
   final Color gridColor;
   final Color labelColor;
+  final double axisLabelFontSize;
+  final double gridOpacity;
+  final double areaTopOpacity;
+  final double areaBottomOpacity;
 
   /// 在任意宽度上等距分布数据点，并为零数据保留可见基线。
   @override
@@ -839,7 +862,10 @@ class _FocusTrendPainter extends CustomPainter {
     }
     final int verticalStepMinutes = _trendAxisStepMinutes(maximumMilliseconds);
     final int verticalMaximumMinutes = verticalStepMinutes * 3;
-    final TextStyle axisLabelStyle = TextStyle(color: labelColor, fontSize: 9);
+    final TextStyle axisLabelStyle = TextStyle(
+      color: labelColor,
+      fontSize: axisLabelFontSize,
+    );
     final TextPainter widestVerticalLabel = TextPainter(
       text: TextSpan(
         text: _formatTrendAxisDuration(verticalMaximumMinutes),
@@ -858,7 +884,7 @@ class _FocusTrendPainter extends CustomPainter {
       size.height - bottom,
     );
     final Paint gridPaint = Paint()
-      ..color = gridColor.withValues(alpha: 0.55)
+      ..color = gridColor.withValues(alpha: gridOpacity)
       ..strokeWidth = 1;
     for (int row = 0; row <= 3; row += 1) {
       final double y = chart.top + chart.height * row / 3;
@@ -903,8 +929,8 @@ class _FocusTrendPainter extends CustomPainter {
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
         colors: <Color>[
-          lineColor.withValues(alpha: 0.28),
-          lineColor.withValues(alpha: 0.02),
+          lineColor.withValues(alpha: areaTopOpacity),
+          lineColor.withValues(alpha: areaBottomOpacity),
         ],
       ).createShader(chart);
     canvas.drawPath(areaPath, areaPaint);
@@ -935,7 +961,7 @@ class _FocusTrendPainter extends CustomPainter {
       final TextPainter painter = TextPainter(
         text: TextSpan(
           text: '${date.month}/${date.day}',
-          style: TextStyle(color: labelColor, fontSize: 9),
+          style: TextStyle(color: labelColor, fontSize: axisLabelFontSize),
         ),
         textDirection: TextDirection.ltr,
       )..layout();

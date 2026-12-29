@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:focubili/features/focus/focus_ruler_share_cards.dart';
 import 'package:focubili/models/focus_session.dart';
 import 'package:focubili/models/focus_statistics.dart';
+import 'support/app_test_harness.dart';
 
 FocusSession _session({String goal = '读完一章', String? videoTitle}) {
   final start = DateTime(2026, 7, 15, 19, 1);
@@ -20,7 +21,7 @@ FocusSession _session({String goal = '读完一章', String? videoTitle}) {
 }
 
 void main() {
-  Widget host(Widget child) => MaterialApp(
+  Widget host(Widget child) => appTestApp(
     home: Scaffold(
       body: SingleChildScrollView(child: SizedBox(width: 360, child: child)),
     ),
