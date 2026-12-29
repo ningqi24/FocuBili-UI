@@ -52,12 +52,10 @@ class _FocusCompletionDialogState extends State<_FocusCompletionDialog>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_controller == null) {
-      _controller = AnimationController(
-        vsync: this,
-        duration: context.tokens.motion.celebration,
-      )..forward();
-    }
+    _controller ??= AnimationController(
+      vsync: this,
+      duration: context.tokens.motion.celebration,
+    )..forward();
   }
 
   /// 构建礼花、完成说明和续时按钮。
@@ -69,7 +67,7 @@ class _FocusCompletionDialogState extends State<_FocusCompletionDialog>
           child: IgnorePointer(
             child: AnimatedBuilder(
               key: const Key('focus-completion-confetti'),
-              animation: _controller,
+              animation: _controller!,
               // 礼花构建函数让整幕彩片同时从全屏顶部落到底部。
               builder: (BuildContext context, Widget? child) => CustomPaint(
                 painter: _ConfettiPainter(

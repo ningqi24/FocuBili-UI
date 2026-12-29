@@ -49,7 +49,7 @@ MaterialApp appTestApp({
     themeMode: effectiveMode,
     home: home,
     locale: locale,
-    supportedLocales: supportedLocales,
+    supportedLocales: supportedLocales ?? const <Locale>[Locale('en', 'US')],
     localizationsDelegates: localizationsDelegates,
     routes: routes ?? const <String, WidgetBuilder>{},
     onGenerateRoute: onGenerateRoute,
