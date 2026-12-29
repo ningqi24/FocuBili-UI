@@ -135,7 +135,7 @@
 ### subscriptions 批次（subscriptions commit）
 
 - **测试壳迁移**：checklist subscriptions 组 5 文件 / 18 处（`native_subscription_background_test`、`subscription_history_page_test`、`subscription_performance_probe_test`、`subscription_timeline_components_test`、`subscription_updates_page_test`）全部换 `appTestApp`（不含已随 player 批提前迁移的 `subscription_compact_ui_test`）。`subscription_history_page_test` 第 3 处自定义主题壳补 `themeMode`，保证 dark 分支走 `darkTheme`。
-- **额外同步迁移（因本批玻璃弹窗断言需要 token 壳）**：`subscription_release_test` 剩余 6 处裸壳、`home_subscription_onboarding_backport_test` 1 处裸壳（该文件属 focus 组，一并勾掉）。合计 checklist 剩余 **26 个文件 / 50 处**（focus 10 / 14，其余不变；下方重算脚本精确核对）。
+- **额外同步迁移（因本批玻璃弹窗断言需要 token 壳）**：`subscription_release_test` 剩余 6 处裸壳、`home_subscription_onboarding_backport_test` 1 处裸壳（该文件属 focus 组，一并勾掉）。合计 checklist 剩余 **27 个文件 / 52 处**（focus 10 / 15、subscriptions 0 / 0、common 7 / 12、notes 3 / 11、search 4 / 9、onboarding 1 / 1、classroom 1 / 2、learning 1 / 2）。另：`tablet_layout_test.dart`（5 处，因该文件早已引用 `appTestApp` 不在 88 基线口径内）因内嵌首页订阅引导缺 token 在本次一并换成 `appTestApp`（MaterialApp 0 处）。
 - **lib 令牌迁移**：`lib/features/subscriptions` 原 14 处 token 审计命中全部清零（6 个文件），新增 1 处 `token-allow`（历史导入定时器 100ms 回调偏移）。全库设计令牌审计从 504/90 变为 `490 处 / 84 文件`（非 486/85 的原因：checklist 的 33/71、5/18 是**测试壳裸 MaterialApp** 口径，而 504/90 是 `lib/` 设计令牌口径，两者不同；本批清零的 14 处来自 `lib/features/subscriptions` 的 7 个文件，扣除后在册文件数为 84→减少 4 个文件净余其他批次）。
 - **弹窗**：确认/信息型弹窗改 `showAppGlassDialog` + `AppGlassAlertDialog`（开启焦点订阅确认、开启成功信息提示、删除订阅源确认、取消焦点订阅确认、省电与自启动说明共 5 处）；添加/编辑订阅源输入弹窗 `_AddSourceDialog` 保留不透明 `AlertDialog`；`dialogTheme` 未改，仍不透明。
 - **列表与玻璃**：订阅 feed 列表项与时间线列表项不加任何玻璃/模糊组件，截图测试内含 `BackdropFilter` 在 `SubscriptionFeedTile` 内为 0 的断言。
