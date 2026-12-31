@@ -205,6 +205,7 @@ profile 批次处理：`favorite_folder_card.dart` 保留 `Card` + `shape: Round
 - 回归测试：`test/glass_test.dart` 增加 360×720 + textScaler 2.5 + 长标题 + 多行按钮的 `AppGlassAlertDialog(scrollable: true)` 用例，断言无溢出且正文滚动区 ≤ 60% 屏高（覆盖 subscriptions 批走查发现并修复的溢出）。
 - 订阅历史页 100ms `token-allow` 确认：`deadlines.first.difference(now) + retryBuffer` 是调度时钟偏移，避免 `Timer` 早于 deadline 毫秒级唤醒后空转；无任何视觉动画/刷新，注释已改为“纯调度时钟偏移（防定时器早于 deadline 几毫秒触发空转），无视觉动画”。
 - 统一口径核对（focus commit 后）：剩余 **19 文件 / 49 处** —— common 7/12、notes 3/11、search 4/9、learning 2/7（`learning_add_sheet_test` 2、`learning_list_page_test` 5）、onboarding 1/1（`first_launch_gate_test`）、classroom 1/2、splash_screen 1/7（新口径首次纳入）。全库 `lib/` 设计令牌审计 490/84 → **346 处 / 72 文件**（focus 清零 144 处），`token-allow` 豁免 41 处。
+- **focus 走查结果（已完成，修复 commit 39269b1）**：6 个场景明/暗 12 张图全部人工复核通过（专注首页、专注统计看板、清空历史玻璃确认弹窗、完成庆祝弹窗、分享海报、播放器专注面板）。首轮走查发现并修复 3 个问题：统计趋势图 Canvas 坐标文字只传 `fontSize` 未带字体族（显示成方块）→ 改传主题 `textTheme.labelSmall` 的完整 `TextStyle`（`_focusTrendLabelStyle`），分享卡趋势图同样传 `DefaultTextStyle` 字体族；分享海报浅色图左上角 app icon 未解码（`Image.asset` 在 FakeAsync 下未完成）→ 海报场景改在 `runAsync` 内推进帧；完成弹窗 🎉 因 CI 无 emoji 字体显示豆腐块 → CI 安装 `fonts-noto-color-emoji`，字体助手可选加载 `NotoColorEmoji` 并加入 capture 的 `fontFamilyFallback`。修复后重跑 workflow_dispatch（run 52976435904）4/4 成功，12 张图复核通过。
 
 ### `token-allow` 附录（当前累计 41 处，全部为逻辑定时/超时/业务约束/系统回调）
 
