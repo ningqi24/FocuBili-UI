@@ -392,7 +392,10 @@ class FocusStatisticsShareCard extends StatelessWidget {
                     label: '专注趋势图，纵轴为专注时长，横轴为日期',
                     image: true,
                     child: CustomPaint(
-                      painter: _ShareTrendPainter(snapshot.dailyTrend),
+                      painter: _ShareTrendPainter(
+                        snapshot.dailyTrend,
+                        DefaultTextStyle.of(context).style.fontFamily,
+                      ),
                       size: const Size(double.infinity, 124),
                     ),
                   ),
@@ -571,9 +574,12 @@ class _ShareMetric extends StatelessWidget {
 /// 绘制分享卡内带自适应日期与完整时长纵轴的简洁专注趋势线。
 class _ShareTrendPainter extends CustomPainter {
   /// 创建读取逐日趋势的画笔。
-  const _ShareTrendPainter(this.trend);
+  const _ShareTrendPainter(this.trend, this.fontFamily);
 
   final List<FocusDailyStatistic> trend;
+
+  /// 画布坐标文字使用的主题字体族，避免 Canvas 文字退回未加载的默认字体。
+  final String? fontFamily;
 
   /// 按卡片宽度等距绘制折线和底部淡色填充，不绘制数据圆点。
   @override
@@ -590,9 +596,10 @@ class _ShareTrendPainter extends CustomPainter {
     );
     final int verticalStepMinutes = _shareTrendAxisStepMinutes(maximum);
     final int verticalMaximumMinutes = verticalStepMinutes * 3;
-    const TextStyle labelStyle = TextStyle(
+    final TextStyle labelStyle = TextStyle(
       color: AppFocusPalette.onCanvasSubtle,
       fontSize: AppFocusPalette.fontTiny,
+      fontFamily: fontFamily,
     );
     final TextPainter widestVerticalLabel = TextPainter(
       text: TextSpan(
@@ -688,7 +695,7 @@ class _ShareTrendPainter extends CustomPainter {
   /// 趋势列表对象变化时重新绘制分享图。
   @override
   bool shouldRepaint(covariant _ShareTrendPainter oldDelegate) {
-    return oldDelegate.trend != trend;
+    return oldDelegate.trend != trend || oldDelegate.fontFamily != fontFamily;
   }
 }
 

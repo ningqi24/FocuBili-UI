@@ -112,6 +112,13 @@ Future<void> loadBetaReviewFonts(WidgetTester tester) async {
         entry.key,
       )..addFont(Future.value(ByteData.sublistView(bytes)))).load();
     }
+    final emojiFile = File('/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf');
+    if (await emojiFile.exists()) {
+      final emojiBytes = await emojiFile.readAsBytes();
+      await (FontLoader(
+        'NotoColorEmoji',
+      )..addFont(Future.value(ByteData.sublistView(emojiBytes)))).load();
+    }
   });
 }
 

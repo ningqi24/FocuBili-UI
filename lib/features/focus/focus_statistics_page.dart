@@ -812,9 +812,7 @@ class _FocusTrendCard extends StatelessWidget {
                   maximumMilliseconds: maximumMilliseconds,
                   lineColor: Theme.of(context).colorScheme.primary,
                   gridColor: Theme.of(context).colorScheme.outlineVariant,
-                  labelColor: Theme.of(context).colorScheme.onSurfaceVariant,
-                  axisLabelFontSize:
-                      Theme.of(context).textTheme.labelSmall?.fontSize ?? 11,
+                  labelStyle: _focusTrendLabelStyle(context),
                   gridOpacity: context.tokens.opacity.focusChartGrid,
                   areaTopOpacity: context.tokens.opacity.focusChartFillTop,
                   areaBottomOpacity:
@@ -837,8 +835,7 @@ class _FocusTrendPainter extends CustomPainter {
     required this.maximumMilliseconds,
     required this.lineColor,
     required this.gridColor,
-    required this.labelColor,
-    required this.axisLabelFontSize,
+    required this.labelStyle,
     required this.gridOpacity,
     required this.areaTopOpacity,
     required this.areaBottomOpacity,
@@ -848,8 +845,7 @@ class _FocusTrendPainter extends CustomPainter {
   final int maximumMilliseconds;
   final Color lineColor;
   final Color gridColor;
-  final Color labelColor;
-  final double axisLabelFontSize;
+  final TextStyle labelStyle;
   final double gridOpacity;
   final double areaTopOpacity;
   final double areaBottomOpacity;
@@ -862,10 +858,7 @@ class _FocusTrendPainter extends CustomPainter {
     }
     final int verticalStepMinutes = _trendAxisStepMinutes(maximumMilliseconds);
     final int verticalMaximumMinutes = verticalStepMinutes * 3;
-    final TextStyle axisLabelStyle = TextStyle(
-      color: labelColor,
-      fontSize: axisLabelFontSize,
-    );
+    final TextStyle axisLabelStyle = labelStyle;
     final TextPainter widestVerticalLabel = TextPainter(
       text: TextSpan(
         text: _formatTrendAxisDuration(verticalMaximumMinutes),
@@ -959,10 +952,7 @@ class _FocusTrendPainter extends CustomPainter {
     for (final int index in labelIndexes) {
       final DateTime date = trend[index].date;
       final TextPainter painter = TextPainter(
-        text: TextSpan(
-          text: '${date.month}/${date.day}',
-          style: TextStyle(color: labelColor, fontSize: axisLabelFontSize),
-        ),
+        text: TextSpan(text: '${date.month}/${date.day}', style: labelStyle),
         textDirection: TextDirection.ltr,
       )..layout();
       final double x = (points[index].dx - painter.width / 2).clamp(
@@ -980,8 +970,16 @@ class _FocusTrendPainter extends CustomPainter {
         oldDelegate.maximumMilliseconds != maximumMilliseconds ||
         oldDelegate.lineColor != lineColor ||
         oldDelegate.gridColor != gridColor ||
-        oldDelegate.labelColor != labelColor;
+        oldDelegate.labelStyle != labelStyle;
   }
+}
+
+/// 趋势图坐标文字沿用主题字体族，避免 Canvas 文字落到未加载的默认字体。
+TextStyle _focusTrendLabelStyle(BuildContext context) {
+  final ThemeData theme = Theme.of(context);
+  return (theme.textTheme.labelSmall ?? const TextStyle()).copyWith(
+    color: theme.colorScheme.onSurfaceVariant,
+  );
 }
 
 /// 返回趋势图三等分纵轴使用的易读分钟步长。

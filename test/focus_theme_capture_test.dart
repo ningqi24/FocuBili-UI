@@ -33,7 +33,7 @@ void main() {
       final TextStyle base = (theme.textTheme.bodyMedium ?? const TextStyle())
           .copyWith(
             fontFamily: 'BetaReview',
-            fontFamilyFallback: const <String>['BetaReview'],
+            fontFamilyFallback: const <String>['BetaReview', 'NotoColorEmoji'],
           );
       return MediaQuery(
         data: MediaQuery.of(context).copyWith(
@@ -44,11 +44,17 @@ void main() {
           data: theme.copyWith(
             textTheme: theme.textTheme.apply(
               fontFamily: 'BetaReview',
-              fontFamilyFallback: const <String>['BetaReview'],
+              fontFamilyFallback: const <String>[
+                'BetaReview',
+                'NotoColorEmoji',
+              ],
             ),
             primaryTextTheme: theme.primaryTextTheme.apply(
               fontFamily: 'BetaReview',
-              fontFamilyFallback: const <String>['BetaReview'],
+              fontFamilyFallback: const <String>[
+                'BetaReview',
+                'NotoColorEmoji',
+              ],
             ),
             textButtonTheme: TextButtonThemeData(
               style: (theme.textButtonTheme.style ?? const ButtonStyle())
@@ -56,7 +62,10 @@ void main() {
                     textStyle: const WidgetStatePropertyAll<TextStyle>(
                       TextStyle(
                         fontFamily: 'BetaReview',
-                        fontFamilyFallback: <String>['BetaReview'],
+                        fontFamilyFallback: <String>[
+                          'BetaReview',
+                          'NotoColorEmoji',
+                        ],
                       ),
                     ),
                   ),
@@ -67,7 +76,10 @@ void main() {
                     textStyle: const WidgetStatePropertyAll<TextStyle>(
                       TextStyle(
                         fontFamily: 'BetaReview',
-                        fontFamilyFallback: <String>['BetaReview'],
+                        fontFamilyFallback: <String>[
+                          'BetaReview',
+                          'NotoColorEmoji',
+                        ],
                       ),
                     ),
                   ),
@@ -78,7 +90,10 @@ void main() {
                     textStyle: const WidgetStatePropertyAll<TextStyle>(
                       TextStyle(
                         fontFamily: 'BetaReview',
-                        fontFamilyFallback: <String>['BetaReview'],
+                        fontFamilyFallback: <String>[
+                          'BetaReview',
+                          'NotoColorEmoji',
+                        ],
                       ),
                     ),
                   ),
@@ -87,13 +102,19 @@ void main() {
               labelStyle: (theme.chipTheme.labelStyle ?? const TextStyle())
                   .copyWith(
                     fontFamily: 'BetaReview',
-                    fontFamilyFallback: const <String>['BetaReview'],
+                    fontFamilyFallback: const <String>[
+                      'BetaReview',
+                      'NotoColorEmoji',
+                    ],
                   ),
             ),
             appBarTheme: theme.appBarTheme.copyWith(
               titleTextStyle: theme.appBarTheme.titleTextStyle?.copyWith(
                 fontFamily: 'BetaReview',
-                fontFamilyFallback: const <String>['BetaReview'],
+                fontFamilyFallback: const <String>[
+                  'BetaReview',
+                  'NotoColorEmoji',
+                ],
               ),
             ),
           ),
@@ -122,6 +143,18 @@ void main() {
     for (var i = 0; i < 20; i++) {
       await tester.pump(const Duration(milliseconds: 40));
     }
+  }
+
+  /// 在真实异步区推进带本地图标（Image.asset）的共享海报，让图片解码完成后才截图。
+  Future<void> pumpWithImages(WidgetTester tester, Widget host) async {
+    await tester.runAsync(() async {
+      await tester.pumpWidget(host);
+      for (var i = 0; i < 30; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+        await Future<void>.delayed(const Duration(milliseconds: 40));
+      }
+      await tester.pump(const Duration(milliseconds: 100));
+    });
   }
 
   Future<void> capture(WidgetTester tester, GlobalKey key, String name) async {
@@ -338,7 +371,8 @@ void main() {
     final session = shareSession();
     for (final mode in <ThemeMode>[ThemeMode.light, ThemeMode.dark]) {
       final key = GlobalKey();
-      await tester.pumpWidget(
+      await pumpWithImages(
+        tester,
         host(
           key: key,
           mode: mode,
@@ -353,7 +387,6 @@ void main() {
           ),
         ),
       );
-      await settleFrames(tester);
       expect(find.text('FocuBili-UI'), findsOneWidget);
       expect(find.text('看完集合课程'), findsOneWidget);
       expect(tester.takeException(), isNull);
