@@ -171,8 +171,8 @@ void main() {
     });
   }
 
-  void setViewport(WidgetTester tester) {
-    tester.view.physicalSize = const Size(390, 844);
+  void setViewport(WidgetTester tester, {Size size = const Size(390, 844)}) {
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetDevicePixelRatio);
     addTearDown(tester.view.resetPhysicalSize);
@@ -301,7 +301,8 @@ void main() {
   testWidgets('笔记分享海报纸页与经典长图明暗预览截图', (tester) async {
     if (!_captureEnabled) return;
     await loadBetaReviewFonts(tester);
-    setViewport(tester);
+    // 长图卡片高度随正文与截图自适应，放大视口避免居中 RenderFlex 溢出。
+    setViewport(tester, size: const Size(460, 1500));
     final File frame = File('assets/icon/focubili_icon.png').absolute;
     final note = sampleNote(framePath: frame.path);
     for (final mode in <ThemeMode>[ThemeMode.light, ThemeMode.dark]) {
