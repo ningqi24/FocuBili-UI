@@ -10,8 +10,6 @@ import 'package:focubili/core/ui/ui.dart';
 import 'package:focubili/core/widgets/editable_card_board.dart';
 import 'package:focubili/core/widgets/home_theme_background.dart';
 import 'package:focubili/features/common/video_save_destination_dialog.dart';
-import 'package:focubili/models/dashboard_layout.dart'
-    show DashboardCardDefinition;
 import 'package:focubili/theme/theme.dart' show AppTheme;
 
 import 'subscription_compact_ui_test.dart' show loadBetaReviewFonts;

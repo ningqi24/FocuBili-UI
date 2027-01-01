@@ -217,7 +217,8 @@ profile 批次处理：`favorite_folder_card.dart` 保留 `Card` + `shape: Round
 - `token-allow`：本批新增 **2 处**（41 → 43）—— `lib/core/widgets/editable_card_board.dart:472` `Duration(milliseconds: 16)`（拖动边缘自动滚动 60fps 轮询，逻辑调度节拍）、`lib/features/common/video_favorites_batch_dialog.dart:264` `Duration(seconds: 30)`（lookupVideo 逐条详情查询超时）。两处已进附录表。
 - 测试壳：common 组 7 文件 / 12 处全部换 `appTestApp`（adaptive_two_column_list 1、core_ui_motion 2、design_tokens 2、drag_checkbox_selection 2、editable_card_board 1、flutter_video_frame_capture 3、video_save_destination_dialog 1）。`core_ui_motion_test` 的深色壳与 `design_tokens_test` 的 `AppTheme.dark()` 壳改 `themeMode: ThemeMode.dark`；`design_tokens_test` 的「缺少扩展时触发断言」保留 `theme: ThemeData()`。
 - **CI 渲染走查**：新增 `test/common_theme_capture_test.dart`，4 个场景明/暗各 1 张 —— 公共组件样张（AppButton 四态/AppCard 三档/AppSkeleton/AppEmptyState）、国庆首页主题背景（`AppTheme.nationalDayRed` + `HomeThemeBackground`）、可编辑卡片看板编辑态（`EditableCardBoard.initialEditing: true`）、视频保存目标对话框；`workflow_dispatch` 增加 `common_scenarios` 列表（`captures/profile-theme` 同一 artifact）。
-- 统一口径核对（common commit 后）：剩余 **12 文件 / 37 处** —— notes 3/11、search 4/9、learning 2/7（`learning_add_sheet_test` 2、`learning_list_page_test` 5）、onboarding 1/1（`first_launch_gate_test`）、classroom 1/2（`course_page_test`）、splash_screen 1/7。全库 `lib/` 设计令牌审计 **311 处 / 62 文件**，`token-allow` 豁免 43 处。
+- 统一口径核对（common commit 后）：剩余 **11 文件 / 32 处** —— notes 3/11、search 4/9、learning 1/2（`learning_add_sheet_test` 2）、onboarding 1/1（`first_launch_gate_test`）、classroom 1/2（`course_page_test`）、splash_screen 1/7。全库 `lib/` 设计令牌审计 **311 处 / 62 文件**，`token-allow` 豁免 43 处。
+- **意外顺带修复**：`test/learning_list_page_test.dart` 5 处裸壳在 common 批之后失败（`AppSkeleton` 改读 `context.tokens` 后裸 `MaterialApp` 无 `AppSemanticTokens` 触发断言，3 个用例红）→ 该文件 5 处一并换 `appTestApp`（其中 2 处 `theme: AppTheme.dark()/light()` 改走 `appTestApp(theme: ...)`，语义不变）。统一口径因此从 12/37 降到 11/32（不是 common 组清单内的 12 处）。
 
 ### `token-allow` 附录（当前累计 43 处，全部为逻辑定时/超时/业务约束/系统回调）
 

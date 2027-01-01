@@ -89,7 +89,7 @@ void main() {
     final LearningListService service = await _learningListService();
     await service.addVideo(_learningVideo());
     await tester.pumpWidget(
-      MaterialApp(home: LearningListPage(learningListService: service)),
+      appTestApp(home: LearningListPage(learningListService: service)),
     );
     await tester.pumpAndSettle();
 
@@ -130,7 +130,7 @@ void main() {
     final LearningListService service = await _learningListService();
     await service.addVideo(_learningVideo());
     await tester.pumpWidget(
-      MaterialApp(home: LearningListPage(learningListService: service)),
+      appTestApp(home: LearningListPage(learningListService: service)),
     );
     await tester.pumpAndSettle();
 
@@ -161,7 +161,7 @@ void main() {
     await service.addVideo(video, part: video.parts.first);
     await service.addVideo(video, part: video.parts.last);
     await tester.pumpWidget(
-      MaterialApp(home: LearningListPage(learningListService: service)),
+      appTestApp(home: LearningListPage(learningListService: service)),
     );
     await tester.pumpAndSettle();
 
@@ -215,7 +215,7 @@ void main() {
       AppTheme.dark(),
     ]) {
       await tester.pumpWidget(
-        MaterialApp(
+        appTestApp(
           theme: theme,
           home: FocusTimerScope(
             controller: focusController,
@@ -289,7 +289,7 @@ void main() {
       ),
     );
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         theme: AppTheme.light(),
         home: FocusTimerScope(
           controller: focusController,
