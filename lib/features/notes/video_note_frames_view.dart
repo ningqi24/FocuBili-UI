@@ -99,56 +99,59 @@ class VideoNoteFramesView extends StatelessWidget {
     );
   }
 
-  Widget _buildFrames(ValueChanged<String>? saveFrame) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      for (int index = 0; index < frames.length; index++)
-        Padding(
-          key: ValueKey('note-frame-$index'),
-          padding: const EdgeInsets.only(top: 12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _buildFrameHeader(
-                index,
-                saveFrame == null ? null : () => saveFrame(frames[index].path),
-              ),
-              InkWell(
-                key: index == 0
-                    ? const Key('open-note-frame-fullscreen')
-                    : ValueKey('open-note-frame-$index'),
-                onTap: onOpen == null ? null : () => onOpen!(frames[index]),
-                onLongPress: saveFrame == null
-                    ? null
-                    : () => saveFrame(frames[index].path),
-                child: ClipRRect(
-                  borderRadius: context.tokens.radii.panelSmall,
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(maxHeight: maxFrameHeight),
-                    child: Image.file(
-                      File(frames[index].path),
-                      fit: BoxFit.contain,
-                      errorBuilder: (context, error, stack) => Container(
-                        height: 100,
-                        alignment: Alignment.center,
-                        color: Theme.of(
-                          context,
-                        ).colorScheme.surfaceContainerHighest,
-                        child: const Text('画面文件缺失或无法读取'),
+  Widget _buildFrames(BuildContext context, ValueChanged<String>? saveFrame) =>
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (int index = 0; index < frames.length; index++)
+            Padding(
+              key: ValueKey('note-frame-$index'),
+              padding: const EdgeInsets.only(top: 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _buildFrameHeader(
+                    index,
+                    saveFrame == null
+                        ? null
+                        : () => saveFrame(frames[index].path),
+                  ),
+                  InkWell(
+                    key: index == 0
+                        ? const Key('open-note-frame-fullscreen')
+                        : ValueKey('open-note-frame-$index'),
+                    onTap: onOpen == null ? null : () => onOpen!(frames[index]),
+                    onLongPress: saveFrame == null
+                        ? null
+                        : () => saveFrame(frames[index].path),
+                    child: ClipRRect(
+                      borderRadius: context.tokens.radii.panelSmall,
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(maxHeight: maxFrameHeight),
+                        child: Image.file(
+                          File(frames[index].path),
+                          fit: BoxFit.contain,
+                          errorBuilder: (context, error, stack) => Container(
+                            height: 100,
+                            alignment: Alignment.center,
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.surfaceContainerHighest,
+                            child: const Text('画面文件缺失或无法读取'),
+                          ),
+                        ),
                       ),
                     ),
                   ),
-                ),
+                ],
               ),
-            ],
-          ),
-        ),
-    ],
-  );
+            ),
+        ],
+      );
 
   @override
   Widget build(BuildContext context) => VideoNoteFrameSave(
     localExportService: localExportService,
-    builder: (context, saveFrame) => _buildFrames(saveFrame),
+    builder: (context, saveFrame) => _buildFrames(context, saveFrame),
   );
 }

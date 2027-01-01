@@ -352,7 +352,11 @@ class _VideoNoteDetailPageState extends State<VideoNoteDetailPage> {
   }
 
   /// 构建可点击的视频来源卡，手机单列和横屏参考区共用同一份内容。
-  Widget _buildSourceCard(ThemeData theme, ColorScheme colors) {
+  Widget _buildSourceCard(
+    BuildContext context,
+    ThemeData theme,
+    ColorScheme colors,
+  ) {
     return Material(
       key: const Key('note-video-source-card'),
       color: colors.surfaceContainerHighest.withValues(
@@ -498,7 +502,7 @@ class _VideoNoteDetailPageState extends State<VideoNoteDetailPage> {
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 36),
       children: <Widget>[
-        _buildSourceCard(theme, colors),
+        _buildSourceCard(context, theme, colors),
         const SizedBox(height: 22),
         _buildMetadataChips(),
         const SizedBox(height: 24),
@@ -508,7 +512,11 @@ class _VideoNoteDetailPageState extends State<VideoNoteDetailPage> {
   }
 
   /// 构建横屏左侧参考区，让视频来源、时间和截图在编辑正文时始终可见且独立滚动。
-  Widget _buildWideReferencePane(ThemeData theme, ColorScheme colors) {
+  Widget _buildWideReferencePane(
+    BuildContext context,
+    ThemeData theme,
+    ColorScheme colors,
+  ) {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colors.surfaceContainerLow.withValues(
@@ -530,7 +538,7 @@ class _VideoNoteDetailPageState extends State<VideoNoteDetailPage> {
               ),
             ),
             const SizedBox(height: 12),
-            _buildSourceCard(theme, colors),
+            _buildSourceCard(context, theme, colors),
             const SizedBox(height: 16),
             _buildMetadataChips(),
             _buildFrameSection(),
@@ -541,7 +549,11 @@ class _VideoNoteDetailPageState extends State<VideoNoteDetailPage> {
   }
 
   /// 构建横屏右侧写作区，提供更宽的正文行宽并与参考资料分开滚动。
-  Widget _buildWideEditorPane(ThemeData theme, ColorScheme colors) {
+  Widget _buildWideEditorPane(
+    BuildContext context,
+    ThemeData theme,
+    ColorScheme colors,
+  ) {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colors.surface,
@@ -580,9 +592,15 @@ class _VideoNoteDetailPageState extends State<VideoNoteDetailPage> {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              Expanded(flex: 4, child: _buildWideReferencePane(theme, colors)),
+              Expanded(
+                flex: 4,
+                child: _buildWideReferencePane(context, theme, colors),
+              ),
               const SizedBox(width: 16),
-              Expanded(flex: 6, child: _buildWideEditorPane(theme, colors)),
+              Expanded(
+                flex: 6,
+                child: _buildWideEditorPane(context, theme, colors),
+              ),
             ],
           ),
         );

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../tokens.dart';
+
 /// 笔记域内容型调色板：仅用于时间点笔记分享长图卡片（纸页 / 经典两套固定美术稿）。
 ///
 /// 边界：

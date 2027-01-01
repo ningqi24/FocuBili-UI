@@ -76,7 +76,7 @@ class VideoNoteListTile extends StatelessWidget {
     );
   }
 
-  Widget _source(ThemeData theme) {
+  Widget _source(BuildContext context, ThemeData theme) {
     final colors = theme.colorScheme;
     final time = formatVideoNotePosition(note.position);
     final metadata = theme.textTheme.bodySmall?.copyWith(
@@ -213,7 +213,7 @@ class VideoNoteListTile extends StatelessWidget {
                 _excerpt(theme),
                 const SizedBox(height: 10),
               ],
-              _source(theme),
+              _source(context, theme),
             ],
           ),
         ),
