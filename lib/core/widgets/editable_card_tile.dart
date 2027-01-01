@@ -21,7 +21,6 @@ class _DashboardCardPlacementState extends State<_DashboardCardPlacement>
     with SingleTickerProviderStateMixin {
   late final AnimationController _movement = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 160),
     value: 1,
   );
   Offset? _position;
@@ -46,7 +45,11 @@ class _DashboardCardPlacementState extends State<_DashboardCardPlacement>
       _from =
           previous -
           next +
-          _from * (1 - Curves.easeOutCubic.transform(_movement.value));
+          _from *
+              (1 -
+                  context
+                      .motionCurve(context.tokens.motion.easeOutCubic)
+                      .transform(_movement.value));
       _movement.forward(from: 0);
     });
   }
@@ -55,6 +58,12 @@ class _DashboardCardPlacementState extends State<_DashboardCardPlacement>
   void initState() {
     super.initState();
     _measure();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _movement.duration = context.tokens.motion.cardShift;
   }
 
   @override
@@ -69,7 +78,12 @@ class _DashboardCardPlacementState extends State<_DashboardCardPlacement>
       animation: _movement,
       child: widget.child,
       builder: (context, child) => Transform.translate(
-        offset: _from * (1 - Curves.easeOutCubic.transform(_movement.value)),
+        offset:
+            _from *
+            (1 -
+                context
+                    .motionCurve(context.tokens.motion.easeOutCubic)
+                    .transform(_movement.value)),
         transformHitTests: false,
         child: child,
       ),
@@ -132,10 +146,13 @@ class _EditableCardTileState extends State<_EditableCardTile>
   @override
   void initState() {
     super.initState();
-    _burst = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 360),
-    );
+    _burst = AnimationController(vsync: this);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _burst.duration = context.tokens.motion.cardBurst;
   }
 
   /// 点击即保存隐藏，同时播放十二片散开；任一路径都释放截图并恢复占位。
@@ -190,7 +207,7 @@ class _EditableCardTileState extends State<_EditableCardTile>
     return Material(
       color: Theme.of(context).colorScheme.surfaceContainerHigh,
       elevation: 8,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: context.tokens.radii.card,
       child: SizedBox(
         width: widget.width,
         height: height,
@@ -282,7 +299,11 @@ class _EditableCardTileState extends State<_EditableCardTile>
               onPressed: _removing ? null : _remove,
               constraints: const BoxConstraints.tightFor(width: 44, height: 44),
               padding: EdgeInsets.zero,
-              icon: const Icon(Icons.cancel, color: Colors.red, size: 20),
+              icon: Icon(
+                Icons.cancel,
+                color: context.tokens.colors.error,
+                size: 20,
+              ),
             ),
           ),
       ],
@@ -339,7 +360,13 @@ class _EditableCardTileState extends State<_EditableCardTile>
                     top: widget.editing ? 24 : 0,
                     child: IgnorePointer(
                       child: CustomPaint(
-                        painter: _CardShardPainter(_image!, _burst.value),
+                        painter: _CardShardPainter(
+                          _image!,
+                          _burst.value,
+                          context.motionCurve(
+                            context.tokens.motion.easeOutCubic,
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -386,16 +413,20 @@ class _EditableCardTileState extends State<_EditableCardTile>
 /// 把真实卡片截图按三行四列拆开，各片独立向外位移、旋转和淡出。
 class _CardShardPainter extends CustomPainter {
   /// 接收截图及零至一的动画进度，不拥有截图的生命周期。
-  _CardShardPainter(this.image, this.progress);
+  _CardShardPainter(this.image, this.progress, this.curve);
 
   final ui.Image image;
   final double progress;
 
+  /// 散片位移曲线（由调用方从主题 motion token 传入）。
+  final Curve curve;
+
   /// 每片使用独立源矩形与方向，避免整体缩放冒充散开效果。
   @override
   void paint(Canvas canvas, Size size) {
-    final t = Curves.easeOutCubic.transform(progress);
-    final paint = Paint()..color = Colors.white.withValues(alpha: 1 - progress);
+    final double t = curve.transform(progress);
+    final double fade = 1 - progress;
+    final paint = Paint()..color = AppPalette.white.withValues(alpha: fade);
     for (var row = 0; row < 3; row++) {
       for (var column = 0; column < 4; column++) {
         final index = row * 4 + column;
@@ -434,5 +465,7 @@ class _CardShardPainter extends CustomPainter {
   /// 仅在动画进度或截图发生变化时重绘。
   @override
   bool shouldRepaint(covariant _CardShardPainter oldDelegate) =>
-      oldDelegate.image != image || oldDelegate.progress != progress;
+      oldDelegate.image != image ||
+      oldDelegate.progress != progress ||
+      oldDelegate.curve != curve;
 }

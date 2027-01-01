@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:focubili/core/layout/adaptive_two_column_list.dart';
+import 'support/app_test_harness.dart';
 
 /// 构建使用真实 Material 约束的响应式列表测试宿主。
 Widget _host() {
-  return MaterialApp(
+  return appTestApp(
     home: Scaffold(
       body: AdaptiveTwoColumnList(
         key: const Key('adaptive-test-list'),

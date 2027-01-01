@@ -2,14 +2,14 @@
 
 > 基线：`684a341`（Phase 3a 完成后的 dev HEAD）。这份清单只登记**尚未迁移**的裸 `MaterialApp(`，迁移一批就在这里勾掉。
 
-## 口径（统一口径，focus 批起生效）
+## 口径（统一口径，唯一现行口径）
 
 - 扫描 `test/**/*.dart`，**仅排除** `test/support/**` 测试夹具支持文件；包含 `test/widget_test.dart`、`test/splash_screen_test.dart`。
 - 统计 `(?<![A-Za-z0-9_])MaterialApp\s*\(` 的**全部剩余出现次数**，不因文件已引用 `appTestApp` 就整文件跳过（同一文件内混合使用的裸壳也计入）。
-- 统一基线（`684a341` 重算）：**93 个文件 / 321 处**。下方按 feature 分组沿用旧口径（88 文件 / 188 处）登记的条目作为历史跟踪；`focus_dashboard_test` 等混合文件按新口径补入对应分组，当前统一口径剩余数见迁移状态「统一口径核对」。
+- **统一基线（`684a341` 重算）：93 个文件 / 321 处。** 此前旧口径为 88 文件 / 188 处（只统计整文件未引用 `appTestApp` 的裸壳，且排除 `widget_test` 与 `splash_screen_test`），已废止：188 + `widget_test` 112 + `splash_screen_test` 7 + 混合文件 `tablet_layout_test` 6 + `focus_dashboard_test` 3 + `learning_list_page_test` 5 = 321。此前批次记录里的旧数字只作历史留档；**现行一律以统一口径（93/321）为准**，各批次后的统一口径剩余数见「迁移状态 › 统一口径核对」。
 - 用法：`appTestApp(home: ...)`，来自 `test/support/app_test_harness.dart`；带 `textScaler` / 字体 `builder` 的用例用 `builder:` 参数接原 lambda，`ThemeData(fontFamily: ...)` 改为在 `builder` 里 `Theme.of(context).copyWith(textTheme: ...apply(...))`。
 
-## 按 feature 分组（基线 88 文件 · 188 处；当前剩余见文末）
+## 按 feature 分组（统一基线 93 文件 · 321 处；当前剩余见文末）
 
 ### profile — 29 文件 / 57 处（本批全部划掉）
 
@@ -97,15 +97,15 @@
 - [x] `test/player_focus_onboarding_test.dart` (2)
 - [x] `test/player_focus_sheet_test.dart` (2)
 
-### common — 7 文件 / 12 处
+### common — 7 文件 / 12 处（本批全部划掉）
 
-- [ ] `test/adaptive_two_column_list_test.dart` (1)
-- [ ] `test/core_ui_motion_test.dart` (2)
-- [ ] `test/design_tokens_test.dart` (2)
-- [ ] `test/drag_checkbox_selection_test.dart` (2)
-- [ ] `test/editable_card_board_test.dart` (1)
-- [ ] `test/flutter_video_frame_capture_test.dart` (3)
-- [ ] `test/video_save_destination_dialog_test.dart` (1)
+- [x] `test/adaptive_two_column_list_test.dart` (1)
+- [x] `test/core_ui_motion_test.dart` (2)
+- [x] `test/design_tokens_test.dart` (2)
+- [x] `test/drag_checkbox_selection_test.dart` (2)
+- [x] `test/editable_card_board_test.dart` (1)
+- [x] `test/flutter_video_frame_capture_test.dart` (3)
+- [x] `test/video_save_destination_dialog_test.dart` (1)
 
 ### notes — 3 文件 / 11 处
 
@@ -207,9 +207,21 @@ profile 批次处理：`favorite_folder_card.dart` 保留 `Card` + `shape: Round
 - 统一口径核对（focus commit 后）：剩余 **19 文件 / 49 处** —— common 7/12、notes 3/11、search 4/9、learning 2/7（`learning_add_sheet_test` 2、`learning_list_page_test` 5）、onboarding 1/1（`first_launch_gate_test`）、classroom 1/2、splash_screen 1/7（新口径首次纳入）。全库 `lib/` 设计令牌审计 490/84 → **346 处 / 72 文件**（focus 清零 144 处），`token-allow` 豁免 41 处。
 - **focus 走查结果（已完成，修复 commit 39269b1）**：6 个场景明/暗 12 张图全部人工复核通过（专注首页、专注统计看板、清空历史玻璃确认弹窗、完成庆祝弹窗、分享海报、播放器专注面板）。首轮走查发现并修复 3 个问题：统计趋势图 Canvas 坐标文字只传 `fontSize` 未带字体族（显示成方块）→ 改传主题 `textTheme.labelSmall` 的完整 `TextStyle`（`_focusTrendLabelStyle`），分享卡趋势图同样传 `DefaultTextStyle` 字体族；分享海报浅色图左上角 app icon 未解码（`Image.asset` 在 FakeAsync 下未完成）→ 海报场景改在 `runAsync` 内推进帧；完成弹窗 🎉 因 CI 无 emoji 字体显示豆腐块 → CI 安装 `fonts-noto-color-emoji`，字体助手可选加载 `NotoColorEmoji` 并加入 capture 的 `fontFamilyFallback`。修复后重跑 workflow_dispatch（run 52976435904）4/4 成功，12 张图复核通过。
 
-### `token-allow` 附录（当前累计 41 处，全部为逻辑定时/超时/业务约束/系统回调）
+### common 批次（common commit）
 
-subscriptions 批：24 处（含历史页 100ms 纯调度时钟偏移，注释已明确无视觉动画）。focus 批新增 17 处，全部为逻辑时长/业务约束/缓存 TTL，无视觉停留或动效曲线（礼花曲线走 `context.motionCurve`、纸屑圆角走 `AppFocusPalette.confettiPieceRadius`，均未进 allow）。当前注释行数与审计豁免命中数一致（共 41 处）。
+- 范围：common 共用组件层 = `lib/core/ui` + `lib/core/widgets` + `lib/features/common`，**35 处 / 10 文件**（不是口头估算的 334/66 对应的 12 处 / 6 文件：common 层没有这个规模的天然子集）。全库 `lib/` 设计令牌审计 **346 处 / 72 文件 → 311 处 / 62 文件**（清零 35 处，`token-allow` 豁免 41 → 43）。
+- 清零文件（10）：`lib/core/ui/app_aurora_background.dart`(4)、`app_button.dart`(1)、`app_empty_state.dart`(1)、`app_fade_in.dart`(1)、`app_skeleton.dart`(2)、`lib/core/widgets/editable_card_board.dart`(7)、`editable_card_tile.dart`(9)、`home_theme_background.dart`(7)、`lib/features/common/video_favorites_batch_dialog.dart`(2)、`video_save_destination_dialog.dart`(1)。
+- tokens 增量（`lib/theme/tokens.dart`）：`motion.auroraDrift`(20s)/`staggerStep`(40ms)/`cardWiggle`(920ms)/`cardShift`(160ms)/`cardBurst`(360ms)；`opacity.auroraGlow`(0.10)/`auroraGlowSecondary`(0.07)/`auroraGlowTertiary`(0.05)/`auroraGlowFadeEnd`(0)/`skeletonBase`(0.07)/`skeletonHighlight`(0.13)/`sectionTitleDim`(0.45)。动画控制器时长改在 `didChangeDependencies` 读 token（`AppAuroraBackground`、`EditableCardBoard`、`_DashboardCardPlacementState`、`_EditableCardTileState`）；`_CardShardPainter` 增加 `curve` 字段（`context.motionCurve(motion.easeOutCubic)` 由 build 传入）。
+- 域色预判：**不新建 `palettes/common.dart`**。common 是跨 feature 共用层，没有「common 专属、不随明暗」的内容型色；`home_theme_background` 的渐变/星色用既有 `AppSemanticColors.homeGradientTop/homeGradientBottom/festivalStar`；`editable_card_tile` 的 `Colors.red` → `context.tokens.colors.error`，`Colors.white` → `AppPalette.white`（截图散片淡出用，非域色）。
+- 圆角：`editable_card_tile` 拖动反馈 `BorderRadius.circular(16)` → `context.tokens.radii.card`(22，与卡片主题圆角一致，v1.9.1 起卡片统一 22)；`editable_card_board` 分组改名点击热区 6 → `radii.xs`；`video_save_destination_dialog` 18 → `radii.section`；`video_favorites_batch_dialog` 12 → `radii.panelSmall`。
+- `token-allow`：本批新增 **2 处**（41 → 43）—— `lib/core/widgets/editable_card_board.dart:472` `Duration(milliseconds: 16)`（拖动边缘自动滚动 60fps 轮询，逻辑调度节拍）、`lib/features/common/video_favorites_batch_dialog.dart:264` `Duration(seconds: 30)`（lookupVideo 逐条详情查询超时）。两处已进附录表。
+- 测试壳：common 组 7 文件 / 12 处全部换 `appTestApp`（adaptive_two_column_list 1、core_ui_motion 2、design_tokens 2、drag_checkbox_selection 2、editable_card_board 1、flutter_video_frame_capture 3、video_save_destination_dialog 1）。`core_ui_motion_test` 的深色壳与 `design_tokens_test` 的 `AppTheme.dark()` 壳改 `themeMode: ThemeMode.dark`；`design_tokens_test` 的「缺少扩展时触发断言」保留 `theme: ThemeData()`。
+- **CI 渲染走查**：新增 `test/common_theme_capture_test.dart`，4 个场景明/暗各 1 张 —— 公共组件样张（AppButton 四态/AppCard 三档/AppSkeleton/AppEmptyState）、国庆首页主题背景（`AppTheme.nationalDayRed` + `HomeThemeBackground`）、可编辑卡片看板编辑态（`EditableCardBoard.initialEditing: true`）、视频保存目标对话框；`workflow_dispatch` 增加 `common_scenarios` 列表（`captures/profile-theme` 同一 artifact）。
+- 统一口径核对（common commit 后）：剩余 **12 文件 / 37 处** —— notes 3/11、search 4/9、learning 2/7（`learning_add_sheet_test` 2、`learning_list_page_test` 5）、onboarding 1/1（`first_launch_gate_test`）、classroom 1/2（`course_page_test`）、splash_screen 1/7。全库 `lib/` 设计令牌审计 **311 处 / 62 文件**，`token-allow` 豁免 43 处。
+
+### `token-allow` 附录（当前累计 43 处，全部为逻辑定时/超时/业务约束/系统回调）
+
+subscriptions 批：24 处（含历史页 100ms 纯调度时钟偏移，注释已明确无视觉动画）。focus 批新增 17 处，全部为逻辑时长/业务约束/缓存 TTL，无视觉停留或动效曲线（礼花曲线走 `context.motionCurve`、纸屑圆角走 `AppFocusPalette.confettiPieceRadius`，均未进 allow）。common 批新增 2 处（自动滚动 16ms 轮询节拍、lookupVideo 30s 超时），共 **43 处**；当前注释行数与审计豁免命中数一致。
 
 | 位置 | 上下文摘要 | 理由 |
 | --- | --- | --- |
@@ -254,6 +266,8 @@ subscriptions 批：24 处（含历史页 100ms 纯调度时钟偏移，注释�
 | `lib/features/focus/player_focus_sheet.dart:137` | `minutes: 25, // token-allow: 业务产品时长，25 分钟预设专注档` | 业务产品时长，预设 25 分钟档 |
 | `lib/features/focus/player_focus_sheet.dart:140` | `minutes: 45, // token-allow: 业务产品时长，45 分钟预设专注档` | 业务产品时长，预设 45 分钟档 |
 | `lib/features/focus/player_focus_sheet.dart:193` | `const Duration(minutes: 5), // token-allow: 业务产品时长，每次续时固定 5 分钟` | 业务产品时长，续时固定 5 分钟 |
+| `lib/core/widgets/editable_card_board.dart:472` | `const Duration(milliseconds: 16), // token-allow: 逻辑时长，拖动边缘自动滚动 60fps 轮询` | 逻辑时长，拖动边缘自动滚动 60fps 轮询 |
+| `lib/features/common/video_favorites_batch_dialog.dart:264` | `const Duration(seconds: 30), // token-allow: 逻辑超时，逐条视频详情查询 30 秒上限` | 逻辑超时，逐条视频详情查询 30 秒上限 |
 
 ## 技术债 / 已知问题
 

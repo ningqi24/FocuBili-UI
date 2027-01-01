@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:focubili/core/widgets/drag_checkbox_list.dart';
 import 'package:focubili/core/widgets/drag_checkbox_options.dart';
+import 'support/app_test_harness.dart';
 
 /// 验证长按拖选复选框列表：单击切换、拖选区间、禁用与分组标题。
 void main() {
@@ -14,7 +15,7 @@ void main() {
   }) {
     final controller = ScrollController();
     addTearDown(controller.dispose);
-    return MaterialApp(
+    return appTestApp(
       home: Scaffold(
         body: StatefulBuilder(
           builder: (context, setState) => DragCheckboxList(
@@ -100,7 +101,7 @@ void main() {
   testWidgets('DragCheckboxOptions 提供滚动控制器与复选框行', (tester) async {
     var value = false;
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: Scaffold(
           body: StatefulBuilder(
             builder: (context, setState) => DragCheckboxOptions(

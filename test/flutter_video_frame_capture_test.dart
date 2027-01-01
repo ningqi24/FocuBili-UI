@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:focubili/services/flutter_video_frame_capture.dart';
+import 'support/app_test_harness.dart';
 
 /// 验证 Windows 使用的 Flutter 画面取帧器不依赖播放器原生截图接口。
 void main() {
@@ -10,7 +11,7 @@ void main() {
     final capture = FlutterVideoFrameCapture();
     expect(capture.globalRect, isNull);
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: Center(
           child: Transform.scale(
             scale: 2,
@@ -33,7 +34,7 @@ void main() {
   testWidgets('Flutter 视频画面取帧生成 PNG', (WidgetTester tester) async {
     final FlutterVideoFrameCapture capture = FlutterVideoFrameCapture();
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: Center(
           child: SizedBox(
             width: 80,
@@ -78,7 +79,7 @@ void main() {
 
     for (int index = 0; index < layouts.length * 3; index += 1) {
       await tester.pumpWidget(
-        MaterialApp(
+        appTestApp(
           home: Center(
             child: SizedBox(
               width: 80,

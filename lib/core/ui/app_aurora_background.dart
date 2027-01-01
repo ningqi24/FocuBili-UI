@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../theme/tokens.dart';
+
 /// 极光氛围背景：三团缓慢漂移的柔光，给纯色背景一点空气感。
 ///
 /// 刻意不用片元着色器：着色器需要额外的 .frag 资源与编译验证，
@@ -33,15 +35,13 @@ class AppAuroraBackground extends StatefulWidget {
 
 class _AppAuroraBackgroundState extends State<AppAuroraBackground>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(
-    vsync: this,
-    // 20 秒一轮，慢到几乎察觉不到在动，但能感觉到「活着」。
-    duration: const Duration(seconds: 20),
-  );
+  late final AnimationController _controller = AnimationController(vsync: this);
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    // 20 秒一轮，慢到几乎察觉不到在动，但能感觉到「活着」。
+    _controller.duration = context.tokens.motion.auroraDrift;
     final bool reduceMotion =
         MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     if (!widget.enabled || reduceMotion) {
@@ -74,6 +74,7 @@ class _AppAuroraBackgroundState extends State<AppAuroraBackground>
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
+    final AppSemanticOpacity opacity = context.tokens.opacity;
     // 只保留日间光晕：深色页面上粉色柔光会糊成一片雾，反而脏。
     if (theme.brightness == Brightness.dark) return widget.child;
     final Color accent = widget.accent ?? theme.colorScheme.primary;
@@ -93,6 +94,7 @@ class _AppAuroraBackgroundState extends State<AppAuroraBackground>
                       phase: _controller.value,
                       accent: accent,
                       brightness: theme.brightness,
+                      opacity: opacity,
                     ),
                   ),
                 )
@@ -101,6 +103,7 @@ class _AppAuroraBackgroundState extends State<AppAuroraBackground>
                     phase: 0,
                     accent: accent,
                     brightness: theme.brightness,
+                    opacity: opacity,
                   ),
                 ),
         ),
@@ -116,16 +119,17 @@ class _AuroraPainter extends CustomPainter {
     required this.phase,
     required this.accent,
     required this.brightness,
+    required this.opacity,
   });
 
   final double phase;
   final Color accent;
   final Brightness brightness;
+  final AppSemanticOpacity opacity;
 
   @override
   void paint(Canvas canvas, Size size) {
     // 只在日间绘制（build 已拦掉深色），这里用固定的柔光强度。
-    const double alpha = 0.10;
     final double t = phase * 2 * math.pi;
     final List<_Glow> glows = <_Glow>[
       _Glow(
@@ -134,7 +138,7 @@ class _AuroraPainter extends CustomPainter {
           size.height * (0.12 + 0.04 * math.cos(t)),
         ),
         radius: size.shortestSide * 0.55,
-        color: accent.withValues(alpha: alpha),
+        color: accent.withValues(alpha: opacity.auroraGlow),
       ),
       _Glow(
         center: Offset(
@@ -142,7 +146,7 @@ class _AuroraPainter extends CustomPainter {
           size.height * (0.30 + 0.05 * math.sin(t * 0.7)),
         ),
         radius: size.shortestSide * 0.45,
-        color: accent.withValues(alpha: alpha * 0.7),
+        color: accent.withValues(alpha: opacity.auroraGlowSecondary),
       ),
       _Glow(
         center: Offset(
@@ -150,14 +154,17 @@ class _AuroraPainter extends CustomPainter {
           size.height * (0.92 + 0.03 * math.cos(t * 0.5)),
         ),
         radius: size.shortestSide * 0.60,
-        color: accent.withValues(alpha: alpha * 0.5),
+        color: accent.withValues(alpha: opacity.auroraGlowTertiary),
       ),
     ];
     for (final _Glow glow in glows) {
       final Paint paint = Paint()
         ..shader =
             RadialGradient(
-              colors: <Color>[glow.color, glow.color.withValues(alpha: 0)],
+              colors: <Color>[
+                glow.color,
+                glow.color.withValues(alpha: opacity.auroraGlowFadeEnd),
+              ],
             ).createShader(
               Rect.fromCircle(center: glow.center, radius: glow.radius),
             );
@@ -169,7 +176,8 @@ class _AuroraPainter extends CustomPainter {
   bool shouldRepaint(_AuroraPainter oldDelegate) {
     return oldDelegate.phase != phase ||
         oldDelegate.accent != accent ||
-        oldDelegate.brightness != brightness;
+        oldDelegate.brightness != brightness ||
+        oldDelegate.opacity != opacity;
   }
 }
 

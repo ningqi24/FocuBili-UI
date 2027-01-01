@@ -129,6 +129,11 @@ jobs:
             echo "=== running focus scenario: $s ==="
             timeout 90s flutter test --no-pub --dart-define=BETA3_CAPTURE_DIR=captures/profile-theme --plain-name "$s" test/focus_theme_capture_test.dart || rc=1
           done
+          common_scenarios=('公共组件样张' '国庆首页主题背景' '可编辑卡片看板编辑态' '视频保存目标对话框')
+          for s in "${common_scenarios[@]}"; do
+            echo "=== running common scenario: $s ==="
+            timeout 90s flutter test --no-pub --dart-define=BETA3_CAPTURE_DIR=captures/profile-theme --plain-name "$s" test/common_theme_capture_test.dart || rc=1
+          done
           ls -la captures/profile-theme || true
           exit $rc
 

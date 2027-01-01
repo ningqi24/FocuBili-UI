@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:focubili/core/widgets/editable_card_board.dart';
 import 'package:focubili/models/dashboard_layout.dart' show DashboardLayout;
 import 'package:focubili/services/dashboard_layout_service.dart';
+import 'support/app_test_harness.dart';
 
 /// 构造容易测量和点击的业务卡片，布局组件不能调用其内部动作。
 DashboardCardDefinition card(
@@ -43,7 +44,7 @@ Widget host({
   bool reduced = true,
   int? columns,
   TextScaler textScaler = TextScaler.noScaling,
-}) => MaterialApp(
+}) => appTestApp(
   home: Scaffold(
     body: MediaQuery(
       data: MediaQueryData(

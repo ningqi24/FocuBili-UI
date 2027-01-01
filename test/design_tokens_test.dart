@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:focubili/theme/theme.dart';
+import 'support/app_test_harness.dart';
 
 /// 计算两个颜色的 WCAG 对比度，用于验证正文可读性。
 double contrastRatio(Color a, Color b) {
@@ -76,7 +77,7 @@ void main() {
   group('context.tokens', () {
     testWidgets('缺少扩展时触发断言', (WidgetTester tester) async {
       await tester.pumpWidget(
-        MaterialApp(
+        appTestApp(
           theme: ThemeData(),
           home: Builder(
             builder: (BuildContext context) {
@@ -92,8 +93,8 @@ void main() {
     testWidgets('使用 AppTheme 时可读取对应语义 Token', (WidgetTester tester) async {
       late AppSemanticTokens read;
       await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.dark(),
+        appTestApp(
+          themeMode: ThemeMode.dark,
           home: Builder(
             builder: (BuildContext context) {
               read = context.tokens;

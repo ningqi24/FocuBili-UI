@@ -97,7 +97,7 @@ class AppStaggeredFadeIn extends StatelessWidget {
     super.key,
     required this.child,
     required this.index,
-    this.step = const Duration(milliseconds: 40),
+    this.step = AppMotionRaw.staggerStep,
     this.maxStaggered = 8,
   });
 

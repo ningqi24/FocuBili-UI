@@ -52,11 +52,7 @@ class AppButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final BorderRadius radius = AppRadius.mdAll;
-    const TextStyle textStyle = TextStyle(
-      fontSize: 14,
-      fontWeight: FontWeight.w600,
-      letterSpacing: 0.1,
-    );
+    final TextStyle? textStyle = Theme.of(context).textTheme.labelLarge;
     final Size minimum = Size(expand ? double.infinity : 0, _height);
     final EdgeInsets padding = const EdgeInsets.symmetric(
       horizontal: AppSpacing.lg,

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../theme/tokens.dart';
+
 enum VideoSaveDestination { learning, favorites, offlineCache }
 
 /// 选择一个保存目标，交由下一步确认。
@@ -78,7 +80,7 @@ class _DestinationDialog extends StatelessWidget {
                       backgroundColor: fill,
                       side: BorderSide(color: colors.outlineVariant),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(18),
+                        borderRadius: context.tokens.radii.section,
                       ),
                     ),
                     onPressed: () {

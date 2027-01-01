@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:focubili/features/common/video_save_destination_dialog.dart';
+import 'support/app_test_harness.dart';
 
 /// 验证保存目标对话框的两个平级入口及返回值，不写入任何数据。
 void main() {
@@ -9,7 +10,7 @@ void main() {
     VideoSaveDestination? picked;
     return () async {
       await tester.pumpWidget(
-        MaterialApp(
+        appTestApp(
           home: Builder(
             builder: (context) => Scaffold(
               body: Center(

@@ -33,6 +33,7 @@ class AppEmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
+    final AppSemanticColors colors = context.tokens.colors;
     final String? label = actionLabel;
     final VoidCallback? action = onAction;
     return Center(
@@ -41,11 +42,7 @@ class AppEmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            Icon(
-              icon,
-              size: 44,
-              color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
-            ),
+            Icon(icon, size: 44, color: colors.textDisabled),
             const SizedBox(height: AppSpacing.lg),
             Text(
               title,

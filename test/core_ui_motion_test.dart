@@ -2,12 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:focubili/core/ui/ui.dart';
+import 'support/app_test_harness.dart';
 
 /// 带可配置「减弱动态」的测试宿主。
 Widget host(Widget child, {bool reduceMotion = false}) {
   return MediaQuery(
     data: MediaQueryData(disableAnimations: reduceMotion),
-    child: MaterialApp(
+    child: appTestApp(
       home: Scaffold(body: Center(child: child)),
     ),
   );
@@ -163,8 +164,8 @@ void main() {
       await tester.pumpWidget(
         MediaQuery(
           data: const MediaQueryData(),
-          child: MaterialApp(
-            theme: ThemeData(brightness: Brightness.dark),
+          child: appTestApp(
+            themeMode: ThemeMode.dark,
             home: const Scaffold(
               body: SizedBox(
                 width: 300,

@@ -9,6 +9,7 @@ import '../../services/bilibili_account_data_service.dart';
 import '../../services/bilibili_interaction_service.dart';
 import '../../services/bilibili_service.dart';
 import '../../services/cache_lifecycle.dart';
+import '../../theme/tokens.dart';
 
 /// 本机和 B 站是不同的存储目标。先选夹，明确按“加入”才开始写。
 class VideoFavoritesBatchDialog extends StatefulWidget {
@@ -259,7 +260,9 @@ class _VideoFavoritesBatchDialogState extends State<VideoFavoritesBatchDialog> {
         if (!valid()) break;
         final video = await widget.details
             .lookupVideo(item.bvid)
-            .timeout(const Duration(seconds: 30));
+            .timeout(
+              const Duration(seconds: 30), // token-allow: 逻辑超时，逐条视频详情查询 30 秒上限
+            );
         if (!valid()) break;
         if (video.aid <= 0 ||
             video.bvid.toLowerCase() != item.bvid.toLowerCase()) {
@@ -498,7 +501,7 @@ class _VideoFavoritesBatchDialogState extends State<VideoFavoritesBatchDialog> {
   }) {
     final colors = Theme.of(context).colorScheme;
     final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: context.tokens.radii.panelSmall,
     );
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),

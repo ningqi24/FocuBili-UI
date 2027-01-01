@@ -74,8 +74,13 @@ class _AppSkeletonState extends State<AppSkeleton>
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
-    final Color base = theme.colorScheme.onSurface.withValues(alpha: 0.07);
-    final Color highlight = theme.colorScheme.onSurface.withValues(alpha: 0.13);
+    final AppSemanticOpacity opacity = context.tokens.opacity;
+    final Color base = theme.colorScheme.onSurface.withValues(
+      alpha: opacity.skeletonBase,
+    );
+    final Color highlight = theme.colorScheme.onSurface.withValues(
+      alpha: opacity.skeletonHighlight,
+    );
     final BorderRadius radius =
         widget.borderRadius ??
         BorderRadius.circular((widget.height / 2).clamp(4, 10).toDouble());

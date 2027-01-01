@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
+import '../theme/tokens.dart';
 import '../ui/app_aurora_background.dart';
 
 /// 在国庆红首页的空白处点缀五颗小五角星，适配手机和桌面背景。
@@ -14,13 +15,9 @@ class HomeThemeBackground extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
+    final AppSemanticColors colors = context.tokens.colors;
     final bool decorated =
         theme.extension<AppThemeAccent>()?.isNationalDay ?? false;
-    final bool dark = theme.brightness == Brightness.dark;
-    final Color starColor =
-        (dark ? const Color(0xFFE2BD72) : const Color(0xFFB98727)).withValues(
-          alpha: dark ? 0.48 : 0.42,
-        );
     return Stack(
       fit: StackFit.expand,
       children: <Widget>[
@@ -34,9 +31,10 @@ class HomeThemeBackground extends StatelessWidget {
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: dark
-                        ? const <Color>[Color(0xFF16161B), Color(0xFF121216)]
-                        : const <Color>[Color(0xFFFCFCFA), Color(0xFFF4F4F0)],
+                    colors: <Color>[
+                      colors.homeGradientTop,
+                      colors.homeGradientBottom,
+                    ],
                   ),
                 ),
               ),
@@ -58,11 +56,11 @@ class HomeThemeBackground extends StatelessWidget {
               child: IgnorePointer(
                 child: Stack(
                   children: <Widget>[
-                    _buildStar(0.10, 0.18, 16, starColor),
-                    _buildStar(0.86, 0.27, 22, starColor),
-                    _buildStar(0.15, 0.68, 12, starColor),
-                    _buildStar(0.91, 0.77, 16, starColor),
-                    _buildStar(0.63, 0.91, 13, starColor),
+                    _buildStar(0.10, 0.18, 16, colors.festivalStar),
+                    _buildStar(0.86, 0.27, 22, colors.festivalStar),
+                    _buildStar(0.15, 0.68, 12, colors.festivalStar),
+                    _buildStar(0.91, 0.77, 16, colors.festivalStar),
+                    _buildStar(0.63, 0.91, 13, colors.festivalStar),
                   ],
                 ),
               ),

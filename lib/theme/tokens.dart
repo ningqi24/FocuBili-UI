@@ -123,6 +123,21 @@ abstract final class AppMotionRaw {
   /// 专注完成庆祝礼花单次飘落时长（3000ms）。
   static const Duration celebration = Duration(milliseconds: 3000);
 
+  /// 极光背景漂移一轮（20s）：三团柔光缓慢漂移的完整周期。
+  static const Duration auroraDrift = Duration(seconds: 20);
+
+  /// 列表交错入场每档延迟（40ms）：AppStaggeredFadeIn 的默认步进。
+  static const Duration staggerStep = Duration(milliseconds: 40);
+
+  /// 可编辑卡片编辑抖动周期（920ms）：卡片反复轻微倾斜。
+  static const Duration cardWiggle = Duration(milliseconds: 920);
+
+  /// 可编辑卡片位置过渡（160ms）：拖动换位与滚动对齐。
+  static const Duration cardShift = Duration(milliseconds: 160);
+
+  /// 可编辑卡片移除散片动画（360ms）：十二片向外散开。
+  static const Duration cardBurst = Duration(milliseconds: 360);
+
   /// 缓入缓出曲线：用于双色插值的呼吸过渡。
   static const Curve easeInOut = Curves.easeInOut;
 
@@ -209,6 +224,21 @@ class AppSemanticOpacity {
 
   /// 播放器专注进度轨道未激活段不透明度（0.3）。
   double get focusTrackMuted => 0.3;
+
+  /// 极光背景三团柔光不透明度（0.10 / 0.07 / 0.05）。
+  double get auroraGlow => 0.10;
+  double get auroraGlowSecondary => 0.07;
+  double get auroraGlowTertiary => 0.05;
+
+  /// 极光径向渐变末端完全透明（0）。
+  double get auroraGlowFadeEnd => 0;
+
+  /// 骨架屏基础色/高光不透明度（0.07 / 0.13）。
+  double get skeletonBase => 0.07;
+  double get skeletonHighlight => 0.13;
+
+  /// 可编辑看板停用/收起分组标题不透明度（0.45）。
+  double get sectionTitleDim => 0.45;
 }
 
 /// 模糊半径原始值。
@@ -552,6 +582,11 @@ class AppSemanticMotion {
   Duration get shimmer => AppMotionRaw.shimmer;
   Duration get shimmerPause => AppMotionRaw.shimmerPause;
   Duration get celebration => AppMotionRaw.celebration;
+  Duration get auroraDrift => AppMotionRaw.auroraDrift;
+  Duration get staggerStep => AppMotionRaw.staggerStep;
+  Duration get cardWiggle => AppMotionRaw.cardWiggle;
+  Duration get cardShift => AppMotionRaw.cardShift;
+  Duration get cardBurst => AppMotionRaw.cardBurst;
   Curve get easeInOut => AppMotionRaw.easeInOut;
   Duration get feedbackAnim => AppMotionRaw.feedbackAnim;
   Duration get chapterFill => AppMotionRaw.chapterFill;

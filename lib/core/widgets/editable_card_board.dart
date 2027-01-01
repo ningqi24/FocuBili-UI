@@ -9,6 +9,7 @@ import 'package:flutter/rendering.dart';
 import 'package:focubili/models/dashboard_layout.dart';
 import 'package:focubili/services/dashboard_layout_service.dart';
 
+import '../../theme/tokens.dart';
 import '../ui/app_fade_in.dart';
 
 export 'package:focubili/models/dashboard_layout.dart'
@@ -110,10 +111,7 @@ class _EditableCardBoardState extends State<EditableCardBoard>
     // 首帧就用登记表顺序渲染，避免异步读取布局期间整块卡片缺失。
     _layout = DashboardLayout(order: const <String>[]).reconcile(_cards);
     _service = widget.service ?? DashboardLayoutService();
-    _wiggle = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 920),
-    );
+    _wiggle = AnimationController(vsync: this);
     _load();
   }
 
@@ -121,6 +119,7 @@ class _EditableCardBoardState extends State<EditableCardBoard>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _wiggle.duration = context.tokens.motion.cardWiggle;
     _syncAnimation();
   }
 
@@ -251,10 +250,8 @@ class _EditableCardBoardState extends State<EditableCardBoard>
         target,
         alignment: 1,
         alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
-        duration: MediaQuery.disableAnimationsOf(context)
-            ? Duration.zero
-            : const Duration(milliseconds: 160),
-        curve: Curves.easeOut,
+        duration: context.motionDuration(context.tokens.motion.cardShift),
+        curve: context.motionCurve(context.tokens.motion.easeOut),
       );
     });
   }
@@ -455,9 +452,9 @@ class _EditableCardBoardState extends State<EditableCardBoard>
     if (!mounted || !saved) return;
     _keepFooterVisibleAfterLayout();
     ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-      const SnackBar(
-        content: Text('已恢复默认布局'),
-        duration: Duration(seconds: 2),
+      SnackBar(
+        content: const Text('已恢复默认布局'),
+        duration: context.tokens.motion.snackBarShort,
         persist: false,
       ),
     );
@@ -472,7 +469,7 @@ class _EditableCardBoardState extends State<EditableCardBoard>
     });
     _edgeTimer?.cancel();
     _edgeTimer = Timer.periodic(
-      const Duration(milliseconds: 16),
+      const Duration(milliseconds: 16), // token-allow: 逻辑时长，拖动边缘自动滚动 60fps 轮询
       (_) => _scrollAtEdge(),
     );
   }
@@ -867,7 +864,9 @@ class _BoardSectionLabel extends StatelessWidget {
       section.title,
       style: theme.textTheme.labelSmall?.copyWith(
         color: dimmed
-            ? theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.45)
+            ? theme.colorScheme.onSurfaceVariant.withValues(
+                alpha: context.tokens.opacity.sectionTitleDim,
+              )
             : theme.colorScheme.onSurfaceVariant,
         fontWeight: FontWeight.w600,
         decoration: section.hidden ? TextDecoration.lineThrough : null,
@@ -887,7 +886,7 @@ class _BoardSectionLabel extends StatelessWidget {
             child: InkWell(
               key: ValueKey('dashboard-section-rename-${section.id}'),
               onTap: onRename,
-              borderRadius: BorderRadius.circular(6),
+              borderRadius: context.tokens.radii.xs,
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4),
                 child: title,
