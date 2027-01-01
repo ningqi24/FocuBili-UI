@@ -250,7 +250,7 @@ subscriptions 批：24 处（含历史页 100ms 纯调度时钟偏移，注释�
 | `lib/features/profile/official_web_login_page.dart:172` | `_loginTimer?.cancel(); _loginTimer = Timer.periodic( const Duration(seconds: 5),  token-allow: 逻辑时长，` | 逻辑时长，登录会话轮询间隔。 |
 | `lib/features/profile/official_web_login_page.dart:276` | `await Future<void>.delayed( const Duration( milliseconds: 220,  token-allow: 原生 WebView 平台视图撤下等待 ),` | 原生 WebView 平台视图撤下等待 |
 | `lib/features/subscriptions/subscription_history_page.dart:55` | `100, // token-allow: 纯调度时钟偏移（防定时器早于 deadline 几毫秒触发空转），无视觉动画` | 纯调度时钟偏移，无视觉动画 |
-| `lib/features/focus/focus_completion_dialog.dart:117` | `const Duration(minutes: 5), // token-allow: 业务产品时长，续时固定 5 分钟` | 业务产品时长，完成后续时固定 5 分钟 |
+| `lib/features/focus/focus_completion_dialog.dart:115` | `const Duration(minutes: 5), // token-allow: 业务产品时长，续时固定 5 分钟` | 业务产品时长，完成后续时固定 5 分钟 |
 | `lib/features/focus/focus_dashboard.dart:271` | `const Duration(minutes: 5), // token-allow: 业务产品时长，每次续时固定 5 分钟` | 业务产品时长，续时固定 5 分钟 |
 | `lib/features/focus/focus_interruption_dialog.dart:27` | `const Duration(minutes: 5); // token-allow: 逻辑阈值，剩余 5 分钟视为临近结束` | 逻辑阈值，临近结束判定 |
 | `lib/features/focus/focus_interruption_dialog.dart:252` | `const Duration(minutes: 5), // token-allow: 逻辑超时，等待系统设置返回兜底 5 分钟` | 逻辑超时，等待系统设置返回兜底 |
