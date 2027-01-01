@@ -26,7 +26,11 @@ def check() -> list[str]:
     allowed = collect_allowed()
     _, _, skipped = cdt.scan()
     doc = (ROOT / "docs/theme-phase3b-migration-checklist.md").read_text(encoding="utf-8")
-    rows = re.findall(r"^\| `(lib/[^:]+):(\d+)` \| (.*?) \| (.*?) \|$", doc, re.M)
+    marker = "### `token-allow` 附录"
+    appendix = doc.split(marker, 1)[1] if marker in doc else ""
+    rows = re.findall(
+        r"^\| `(lib/[^:\n]+):(\d+)` \| (.*?) \| (.*?) \|$", appendix, re.M
+    )
     row_locs = {(r, int(n)) for r, n, _, _ in rows}
     errors: list[str] = []
     if len(allowed) != skipped or skipped != len(rows):

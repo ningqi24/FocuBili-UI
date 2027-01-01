@@ -23,7 +23,7 @@ problems = []
 
 def add(path, line, rule, message):
     try:
-        rel = str(path.relative_to(ROOT))
+        rel = str(Path(path).relative_to(ROOT))
     except ValueError:
         rel = str(path)
     problems.append((rel, line, rule, message))
