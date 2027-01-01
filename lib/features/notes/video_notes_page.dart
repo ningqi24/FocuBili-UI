@@ -11,6 +11,8 @@ import '../../services/bilibili_service.dart';
 import '../../services/video_note_service.dart';
 import '../../services/video_note_export_service.dart';
 import '../../services/video_note_share_service.dart';
+import '../../theme/glass.dart';
+import '../../theme/tokens.dart';
 import 'video_note_list_tile.dart';
 import 'video_note_detail_page.dart';
 
@@ -342,11 +344,12 @@ class _VideoNotesPageState extends State<VideoNotesPage> {
 
   /// 询问用户后删除一条笔记，并同步刷新列表。
   Future<void> _deleteNote(VideoNote note) async {
-    final bool? confirmed = await showDialog<bool>(
+    final bool? confirmed = await showAppGlassDialog<bool>(
       context: context,
-      builder: (BuildContext dialogContext) => AlertDialog(
-        title: const Text('删除笔记'),
-        content: Text('确定删除“${note.title}”吗？'),
+      builder: (BuildContext dialogContext) => AppGlassAlertDialog(
+        title: '删除笔记',
+        content: '确定删除“${note.title}”吗？',
+        scrollable: true,
         actions: <Widget>[
           TextButton(
             // 取消删除函数关闭对话框并保留笔记。
@@ -408,17 +411,19 @@ class _VideoNotesPageState extends State<VideoNotesPage> {
                 tooltip: '清空搜索',
               ),
         filled: true,
-        fillColor: colors.surfaceContainerHighest.withValues(alpha: 0.7),
+        fillColor: colors.surfaceContainerHighest.withValues(
+          alpha: context.tokens.opacity.sourceCardFill,
+        ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: context.tokens.radii.section,
           borderSide: BorderSide.none,
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: context.tokens.radii.section,
           borderSide: BorderSide.none,
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: context.tokens.radii.section,
           borderSide: BorderSide(color: colors.primary, width: 1.5),
         ),
       ),

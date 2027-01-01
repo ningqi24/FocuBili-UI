@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:focubili/features/notes/video_note_composer.dart';
+import 'support/app_test_harness.dart';
 
 /// 验证时间点笔记底部操作在宽屏和窄屏都保持稳定的右对齐布局。
 void main() {
@@ -21,7 +22,7 @@ void main() {
     addTearDown(bodyController.dispose);
 
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: Scaffold(
           body: Padding(
             padding: const EdgeInsets.all(16),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../models/video_note.dart';
+import '../../theme/tokens.dart';
 import '../common/app_network_image.dart';
 import 'video_note_composer.dart';
 
@@ -85,7 +86,7 @@ class VideoNoteListTile extends StatelessWidget {
       children: [
         if (note.videoCoverUrl.isNotEmpty) ...[
           ClipRRect(
-            borderRadius: BorderRadius.circular(5),
+            borderRadius: context.tokens.radii.xs,
             child: SizedBox(
               width: 48,
               height: 27,
@@ -146,7 +147,7 @@ class VideoNoteListTile extends StatelessWidget {
       margin: EdgeInsets.zero,
       color: selectedHere ? colors.secondaryContainer : null,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: context.tokens.radii.card,
         side: selectedHere
             ? BorderSide(color: colors.primary, width: 1.5)
             : BorderSide.none,

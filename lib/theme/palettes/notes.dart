@@ -93,6 +93,7 @@ abstract final class AppNotesPalette {
 
   static const double fontMicro = 10;
   static const double fontLabel = 11;
+  static const double fontPaperCaption = 11.5;
   static const double fontCaption = 12;
   static const double fontMeta = 13;
   static const double fontBody = 14;

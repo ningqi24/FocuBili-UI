@@ -239,6 +239,12 @@ class AppSemanticOpacity {
 
   /// 可编辑看板停用/收起分组标题不透明度（0.45）。
   double get sectionTitleDim => 0.45;
+
+  /// 笔记详情视频来源卡底色不透明度（0.70）。
+  double get sourceCardFill => 0.70;
+
+  /// 笔记详情横屏参考区与元信息胶囊底色不透明度（0.72）。
+  double get widePaneFill => 0.72;
 }
 
 /// 模糊半径原始值。
@@ -505,6 +511,9 @@ class AppSemanticSizes {
   double get iconMd => AppSizeRaw.iconMd;
   double get iconLg => AppSizeRaw.iconLg;
   double get barTitle => AppSizeRaw.barTitle;
+
+  /// 笔记分 P 标签文字字号（16）：仅用于笔记编辑器 P 角标，替代 textTheme 覆写数值。
+  double get notePartLabelFontSize => 16;
   double get dialogScrollMaxHeightFactor =>
       AppSizeRaw.dialogScrollMaxHeightFactor;
 }

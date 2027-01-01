@@ -3,9 +3,12 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 
-import '../../core/theme/app_theme.dart';
 import '../../models/video_note.dart';
 import '../../services/video_note_share_service.dart';
+import '../../theme/app_theme.dart';
+import '../../theme/palettes/media.dart';
+import '../../theme/palettes/notes.dart';
+import '../../theme/tokens.dart';
 import 'video_note_composer.dart';
 import 'video_note_frames_view.dart';
 
@@ -90,9 +93,9 @@ class _VideoNoteSharePreviewDialogState
       );
       if (mounted && widget.shareService.copiesToClipboard) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text('图片已复制到剪贴板'),
-            duration: Duration(seconds: 3),
+            duration: context.tokens.motion.snackBar,
           ),
         );
       }
@@ -114,16 +117,19 @@ class _VideoNoteSharePreviewDialogState
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final tokens = context.tokens;
     final dark = theme.brightness == Brightness.dark;
     final seed = theme.extension<AppThemeAccent>()?.seedColor;
     final defaultBlue =
-        !dark && (seed == null || seed == const Color(0xFF1677FF));
-    final accent = defaultBlue ? _PaperNoteShareCard.blue : colors.primary;
-    final shell = dark ? colors.surfaceContainer : const Color(0xFFF0F3F7);
+        !dark && (seed == null || seed == AppNotesPalette.legacySeedBlue);
+    final accent = defaultBlue ? AppNotesPalette.paperAccent : colors.primary;
+    final shell = dark
+        ? colors.surfaceContainer
+        : AppNotesPalette.previewShellLight;
     return Dialog(
       insetPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
       backgroundColor: shell,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+      shape: RoundedRectangleBorder(borderRadius: tokens.radii.card),
       child: ConstrainedBox(
         constraints: BoxConstraints(
           maxWidth: 500,
@@ -142,7 +148,6 @@ class _VideoNoteSharePreviewDialogState
                       child: Text(
                         '笔记分享预览',
                         style: theme.textTheme.titleLarge?.copyWith(
-                          fontSize: 20,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -167,11 +172,11 @@ class _VideoNoteSharePreviewDialogState
                 child: Container(
                   clipBehavior: Clip.antiAlias,
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: tokens.radii.chip,
                     border: Border.all(
                       color: dark
                           ? colors.outlineVariant
-                          : const Color(0xFFD8DFE6),
+                          : AppNotesPalette.previewBorderLight,
                     ),
                   ),
                   child: SingleChildScrollView(
@@ -201,15 +206,16 @@ class _VideoNoteSharePreviewDialogState
                   style: FilledButton.styleFrom(
                     backgroundColor: accent,
                     foregroundColor: defaultBlue
-                        ? Colors.white
+                        ? AppMediaPalette.onMedia
                         : colors.onPrimary,
                     minimumSize: const Size(0, 45),
                     textStyle: theme.textTheme.labelLarge?.copyWith(
-                      fontSize: 15,
                       fontWeight: FontWeight.w600,
                     ),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(13),
+                      borderRadius: BorderRadius.circular(
+                        AppNotesPalette.shareButtonRadius,
+                      ),
                     ),
                   ),
                   icon: _sharing
@@ -251,10 +257,11 @@ class _NoteStylePicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final tokens = context.tokens;
     final dark = colors.brightness == Brightness.dark;
     final track = dark
         ? colors.surfaceContainerHighest
-        : const Color(0xFFE2E8EF);
+        : AppNotesPalette.styleTrackLight;
     return Align(
       alignment: AlignmentDirectional.centerStart,
       child: Padding(
@@ -262,7 +269,7 @@ class _NoteStylePicker extends StatelessWidget {
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: track,
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: tokens.radii.chip,
           ),
           child: Padding(
             padding: const EdgeInsets.all(3),
@@ -276,25 +283,25 @@ class _NoteStylePicker extends StatelessWidget {
                     onSelected: onChanged == null
                         ? null
                         : (_) => onChanged!(style),
-                    labelStyle: TextStyle(
-                      fontSize: 13,
-                      color: selected == style
-                          ? accent
-                          : colors.onSurfaceVariant,
-                      fontWeight: selected == style
-                          ? FontWeight.w600
-                          : FontWeight.w400,
-                    ),
+                    labelStyle: Theme.of(context).textTheme.labelLarge
+                        ?.copyWith(
+                          color: selected == style
+                              ? accent
+                              : colors.onSurfaceVariant,
+                          fontWeight: selected == style
+                              ? FontWeight.w600
+                              : FontWeight.w400,
+                        ),
                     checkmarkColor: accent,
                     selectedColor: dark
                         ? colors.surfaceContainerLow
-                        : Colors.white,
+                        : tokens.colors.surfaceCard,
                     backgroundColor: track,
                     padding: const EdgeInsets.symmetric(horizontal: 6),
                     labelPadding: const EdgeInsets.symmetric(horizontal: 5),
                     side: BorderSide.none,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: tokens.radii.controlSmall,
                     ),
                     materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
@@ -335,9 +342,9 @@ class VideoNoteShareCard extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: <Color>[
-            Color(0xFF111A36),
-            Color(0xFF243F78),
-            Color(0xFF4A376D),
+            AppNotesPalette.classicGradientStart,
+            AppNotesPalette.classicGradientMiddle,
+            AppNotesPalette.classicGradientEnd,
           ],
         ),
       ),
@@ -346,12 +353,18 @@ class VideoNoteShareCard extends StatelessWidget {
           const Positioned(
             top: -70,
             right: -55,
-            child: _NoteShareGlow(size: 190, color: Color(0x334FC3F7)),
+            child: _NoteShareGlow(
+              size: 190,
+              color: AppNotesPalette.classicGlowBlue,
+            ),
           ),
           const Positioned(
             bottom: -85,
             left: -70,
-            child: _NoteShareGlow(size: 210, color: Color(0x33FF8A65)),
+            child: _NoteShareGlow(
+              size: 210,
+              color: AppNotesPalette.classicGlowCoral,
+            ),
           ),
           Padding(
             padding: const EdgeInsets.all(28),
@@ -363,8 +376,8 @@ class VideoNoteShareCard extends StatelessWidget {
                 Text(
                   note.title.trim().isEmpty ? '未命名笔记' : note.title.trim(),
                   style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 29,
+                    color: AppNotesPalette.onClassic,
+                    fontSize: AppNotesPalette.fontHero,
                     height: 1.22,
                     fontWeight: FontWeight.w900,
                   ),
@@ -389,23 +402,30 @@ class VideoNoteShareCard extends StatelessWidget {
                   width: double.infinity,
                   padding: const EdgeInsets.all(15),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.09),
-                    borderRadius: BorderRadius.circular(22),
-                    border: Border.all(color: Colors.white12),
+                    color: AppNotesPalette.classicPanelFill,
+                    borderRadius: BorderRadius.circular(
+                      AppNotesPalette.panelRadius,
+                    ),
+                    border: Border.all(
+                      color: AppNotesPalette.onClassicHairline,
+                    ),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       const Text(
                         '来自视频',
-                        style: TextStyle(color: Colors.white54, fontSize: 11),
+                        style: TextStyle(
+                          color: AppNotesPalette.onClassicFaint,
+                          fontSize: AppNotesPalette.fontLabel,
+                        ),
                       ),
                       const SizedBox(height: 7),
                       Text(
                         note.videoTitle,
                         style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 16,
+                          color: AppNotesPalette.onClassic,
+                          fontSize: AppNotesPalette.fontLead,
                           height: 1.35,
                           fontWeight: FontWeight.w600,
                         ),
@@ -415,8 +435,8 @@ class VideoNoteShareCard extends StatelessWidget {
                         Text(
                           'P${note.partPageNumber} · ${note.partTitle}',
                           style: const TextStyle(
-                            color: Colors.white60,
-                            fontSize: 12,
+                            color: AppNotesPalette.onClassicSubtle,
+                            fontSize: AppNotesPalette.fontCaption,
                           ),
                         ),
                       ],
@@ -428,9 +448,9 @@ class VideoNoteShareCard extends StatelessWidget {
                   body.isEmpty ? '这条笔记还没有正文。' : body,
                   style: TextStyle(
                     color: body.isEmpty
-                        ? Colors.white54
-                        : Colors.white.withValues(alpha: 0.94),
-                    fontSize: 17,
+                        ? AppNotesPalette.onClassicFaint
+                        : AppNotesPalette.onClassicBody,
+                    fontSize: AppNotesPalette.fontHeading,
                     height: 1.68,
                   ),
                 ),
@@ -438,8 +458,8 @@ class VideoNoteShareCard extends StatelessWidget {
                   _NoteShareFrame(
                     index: index,
                     frame: frame,
-                    captionColor: Colors.white70,
-                    placeholderColor: Colors.transparent,
+                    captionColor: AppNotesPalette.onClassicMuted,
+                    placeholderColor: AppPalette.transparent,
                     classic: true,
                   ),
                 const SizedBox(height: 30),
@@ -450,8 +470,8 @@ class VideoNoteShareCard extends StatelessWidget {
                       child: Text(
                         formatVideoNoteDateTime(note.createdAt),
                         style: const TextStyle(
-                          color: Colors.white54,
-                          fontSize: 11,
+                          color: AppNotesPalette.onClassicFaint,
+                          fontSize: AppNotesPalette.fontLabel,
                         ),
                       ),
                     ),
@@ -459,8 +479,8 @@ class VideoNoteShareCard extends StatelessWidget {
                       '笔记 ${videoNoteCharacterCount(note.body)} 字',
                       key: const Key('video-note-share-character-count'),
                       style: const TextStyle(
-                        color: Colors.white54,
-                        fontSize: 11,
+                        color: AppNotesPalette.onClassicFaint,
+                        fontSize: AppNotesPalette.fontLabel,
                       ),
                     ),
                   ],
@@ -486,11 +506,12 @@ class _PaperNoteShareCard extends StatelessWidget {
   final String body;
   final List<VideoNoteFrame> frames;
 
-  static const _paper = Color(0xFFFFFEFA);
-  static const _ink = Color(0xFF192B41);
-  static const _muted = Color(0xFF5C6978);
-  static const blue = Color(0xFF185BB2);
-  static const _line = Color(0xFFDAE1E9);
+  static const _paper = AppNotesPalette.paper;
+  static const _ink = AppNotesPalette.paperInk;
+  static const _muted = AppNotesPalette.paperMuted;
+  static const _body = AppNotesPalette.paperBody;
+  static const blue = AppNotesPalette.paperAccent;
+  static const _line = AppNotesPalette.paperLine;
 
   @override
   Widget build(BuildContext context) {
@@ -509,7 +530,7 @@ class _PaperNoteShareCard extends StatelessWidget {
       child: DefaultTextStyle.merge(
         style: const TextStyle(
           color: _ink,
-          fontSize: 14,
+          fontSize: AppNotesPalette.fontBody,
           height: 1.35,
           letterSpacing: 0,
         ),
@@ -530,7 +551,7 @@ class _PaperNoteShareCard extends StatelessWidget {
                       formatVideoNotePosition(note.position),
                       style: const TextStyle(
                         color: blue,
-                        fontSize: 20,
+                        fontSize: AppNotesPalette.fontTime,
                         fontWeight: FontWeight.w600,
                         letterSpacing: -.65,
                       ),
@@ -541,7 +562,10 @@ class _PaperNoteShareCard extends StatelessWidget {
                   padding: EdgeInsets.only(top: 12),
                   child: Text(
                     '时间点笔记',
-                    style: TextStyle(color: _muted, fontSize: 12),
+                    style: TextStyle(
+                      color: _muted,
+                      fontSize: AppNotesPalette.fontCaption,
+                    ),
                   ),
                 ),
               ],
@@ -550,7 +574,7 @@ class _PaperNoteShareCard extends StatelessWidget {
             Text(
               title.isEmpty ? '未命名笔记' : title,
               style: const TextStyle(
-                fontSize: 31,
+                fontSize: AppNotesPalette.fontPaperTitle,
                 height: 1.28,
                 fontWeight: FontWeight.w800,
                 letterSpacing: -1.1,
@@ -561,9 +585,9 @@ class _PaperNoteShareCard extends StatelessWidget {
               Text(
                 body,
                 style: const TextStyle(
-                  fontSize: 16,
+                  fontSize: AppNotesPalette.fontLead,
                   height: 1.72,
-                  color: Color(0xFF324152),
+                  color: _body,
                 ),
               ),
             ] else if (frames.isEmpty) ...[
@@ -575,7 +599,7 @@ class _PaperNoteShareCard extends StatelessWidget {
                 index: index,
                 frame: frame,
                 captionColor: _muted,
-                placeholderColor: const Color(0xFFEAF1FD),
+                placeholderColor: AppNotesPalette.paperFramePlaceholder,
               ),
             const SizedBox(height: 18),
             const Divider(height: 1, thickness: 1, color: _line),
@@ -599,7 +623,7 @@ class _PaperNoteShareCard extends StatelessWidget {
                       Text(
                         note.videoTitle,
                         style: const TextStyle(
-                          fontSize: 15.5,
+                          fontSize: AppNotesPalette.fontBodyLarge,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -607,7 +631,10 @@ class _PaperNoteShareCard extends StatelessWidget {
                         const SizedBox(height: 3),
                         Text(
                           sourceMeta,
-                          style: const TextStyle(fontSize: 12, color: _muted),
+                          style: const TextStyle(
+                            fontSize: AppNotesPalette.fontCaption,
+                            color: _muted,
+                          ),
                         ),
                       ],
                     ],
@@ -622,18 +649,27 @@ class _PaperNoteShareCard extends StatelessWidget {
               children: [
                 Text(
                   '时间点 · ${formatVideoNotePosition(note.position)}',
-                  style: const TextStyle(color: _muted, fontSize: 11.5),
+                  style: const TextStyle(
+                    color: _muted,
+                    fontSize: AppNotesPalette.fontPaperCaption,
+                  ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   'BV · ${note.bvid}',
-                  style: const TextStyle(color: _muted, fontSize: 11.5),
+                  style: const TextStyle(
+                    color: _muted,
+                    fontSize: AppNotesPalette.fontPaperCaption,
+                  ),
                 ),
                 const SizedBox(height: 2),
                 // 字数统计与经典卡保持同一文案，方便分享者判断内容长度。
                 Text(
                   '笔记 ${videoNoteCharacterCount(note.body)} 字',
-                  style: const TextStyle(color: _muted, fontSize: 11.5),
+                  style: const TextStyle(
+                    color: _muted,
+                    fontSize: AppNotesPalette.fontPaperCaption,
+                  ),
                 ),
               ],
             ),
@@ -649,12 +685,18 @@ class _PaperNoteShareCard extends StatelessWidget {
                 const Expanded(
                   child: Text(
                     '焦点哔哩',
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                    style: TextStyle(
+                      fontSize: AppNotesPalette.fontCaption,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
                 Text(
                   formatVideoNoteDateTime(note.createdAt),
-                  style: const TextStyle(color: _muted, fontSize: 11.5),
+                  style: const TextStyle(
+                    color: _muted,
+                    fontSize: AppNotesPalette.fontPaperCaption,
+                  ),
                 ),
               ],
             ),
@@ -713,7 +755,11 @@ class _NoteShareFrame extends StatelessWidget {
           const SizedBox(height: 8),
         ],
         ClipRRect(
-          borderRadius: BorderRadius.circular(classic ? 18 : 7),
+          borderRadius: BorderRadius.circular(
+            classic
+                ? AppNotesPalette.classicFrameRadius
+                : AppNotesPalette.paperFrameRadius,
+          ),
           child: Image.file(
             File(frame.path),
             key: index == 0
@@ -729,7 +775,9 @@ class _NoteShareFrame extends StatelessWidget {
                   child: Text(
                     '截图无法读取',
                     style: TextStyle(
-                      color: classic ? Colors.white54 : captionColor,
+                      color: classic
+                          ? AppNotesPalette.onClassicFaint
+                          : captionColor,
                     ),
                   ),
                 ),
@@ -740,7 +788,10 @@ class _NoteShareFrame extends StatelessWidget {
         if (!classic) ...[
           const SizedBox(height: 7),
           DefaultTextStyle.merge(
-            style: TextStyle(color: captionColor, fontSize: 11.5),
+            style: TextStyle(
+              color: captionColor,
+              fontSize: AppNotesPalette.fontPaperCaption,
+            ),
             child: Row(
               children: [
                 Expanded(child: Text('画面 ${index + 1}')),
@@ -775,7 +826,7 @@ class _NoteShareBrand extends StatelessWidget {
     return Row(
       children: <Widget>[
         ClipRRect(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(AppNotesPalette.brandLogoRadius),
           child: Image.asset(
             'assets/icon/focubili_icon.png',
             width: 38,
@@ -788,8 +839,8 @@ class _NoteShareBrand extends StatelessWidget {
           child: Text(
             '焦点哔哩',
             style: TextStyle(
-              color: Colors.white,
-              fontSize: 17,
+              color: AppNotesPalette.onClassic,
+              fontSize: AppNotesPalette.fontHeading,
               fontWeight: FontWeight.w800,
             ),
           ),
@@ -797,8 +848,8 @@ class _NoteShareBrand extends StatelessWidget {
         const Text(
           '时间点笔记',
           style: TextStyle(
-            color: Colors.white54,
-            fontSize: 10,
+            color: AppNotesPalette.onClassicFaint,
+            fontSize: AppNotesPalette.fontMicro,
             fontWeight: FontWeight.w600,
             letterSpacing: 1,
           ),
@@ -822,17 +873,20 @@ class _NoteShareTag extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(999),
+        color: AppNotesPalette.classicTagFill,
+        borderRadius: BorderRadius.circular(AppRadiusRaw.pill),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          Icon(icon, color: const Color(0xFFAFCBFF), size: 15),
+          Icon(icon, color: AppNotesPalette.classicTagIcon, size: 15),
           const SizedBox(width: 6),
           Text(
             label,
-            style: const TextStyle(color: Colors.white70, fontSize: 11),
+            style: const TextStyle(
+              color: AppNotesPalette.onClassicMuted,
+              fontSize: AppNotesPalette.fontLabel,
+            ),
           ),
         ],
       ),

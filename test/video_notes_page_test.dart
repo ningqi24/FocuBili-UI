@@ -13,6 +13,9 @@ import 'package:focubili/models/video_note.dart';
 import 'package:focubili/models/video_preview.dart';
 import 'package:focubili/services/bilibili_service.dart';
 import 'package:focubili/services/video_note_service.dart';
+import 'package:focubili/theme/glass.dart';
+import 'package:focubili/theme/palettes/notes.dart';
+import 'support/app_test_harness.dart';
 
 /// 创建绑定到内存 SharedPreferences 的页面测试服务。
 Future<VideoNoteService> _createPageNoteService() async {
@@ -141,7 +144,7 @@ void main() {
     final _FakeNoteVideoService videoService = _FakeNoteVideoService();
     await service.saveNote(_createPageNote());
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: VideoNotesPage(noteService: service, videoService: videoService),
       ),
     );
@@ -202,7 +205,7 @@ void main() {
     final VideoNoteService service = await _createPageNoteService();
     await service.saveNote(_createPageNote());
     await tester.pumpWidget(
-      MaterialApp(home: VideoNotesPage(noteService: service)),
+      appTestApp(home: VideoNotesPage(noteService: service)),
     );
     await tester.pumpAndSettle();
 
@@ -233,7 +236,7 @@ void main() {
     );
     await service.saveNote(_createPageNote());
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: VideoNotesPage(noteService: service, videoService: videoService),
       ),
     );
@@ -257,7 +260,7 @@ void main() {
     final VideoNoteService service = await _createPageNoteService();
     final File frame = File('assets/icon/focubili_icon.png').absolute;
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: VideoNoteDetailPage(
           note: _createPageNote(
             framePath: frame.path,
@@ -337,7 +340,7 @@ void main() {
     final VideoNoteService service = await _createPageNoteService();
     final File frame = File('assets/icon/focubili_icon.png').absolute;
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: VideoNoteDetailPage(
           note: _createPageNote(framePath: frame.path),
           noteService: service,
@@ -374,7 +377,7 @@ void main() {
       '这是一段不会在分享图中被截断的笔记正文。',
     ).join('\n');
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: VideoNoteDetailPage(
           note: _createPageNote(framePath: frame.path).copyWith(body: longBody),
           noteService: service,
@@ -409,7 +412,7 @@ void main() {
     int? openedCid;
     Duration? openedPosition;
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: _NoteDetailTestHost(
           note: _createPageNote(),
           noteService: service,
@@ -472,7 +475,7 @@ void main() {
     addTearDown(bodyController.dispose);
     final File frame = File('assets/icon/focubili_icon.png').absolute;
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: Scaffold(
           body: SingleChildScrollView(
             child: VideoNoteComposer(
@@ -528,7 +531,7 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(340, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: Scaffold(
           body: VideoNoteComposer(
             titleController: titleController,
@@ -562,5 +565,59 @@ void main() {
     expect(recorded.overflow, isNot(TextOverflow.ellipsis));
     expect(tester.getRect(marquee).right, lessThanOrEqualTo(340));
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('笔记删除与未保存确认弹窗走玻璃且列表项零玻璃', (tester) async {
+    final VideoNoteService service = await _createPageNoteService();
+    await service.saveNote(_createPageNote());
+    await tester.pumpWidget(
+      appTestApp(home: VideoNotesPage(noteService: service)),
+    );
+    await tester.pumpAndSettle();
+
+    // 列表项保持 Card（borderRadius/side 语义保留）且无 BackdropFilter。
+    final Card tileCard = tester.widget<Card>(find.byType(Card).first);
+    expect(tileCard.shape, isA<RoundedRectangleBorder>());
+    expect(
+      (tileCard.shape! as RoundedRectangleBorder).borderRadius,
+      BorderRadius.circular(22),
+    );
+    expect((tileCard.shape! as RoundedRectangleBorder).side, BorderSide.none);
+    expect(find.byType(BackdropFilter), findsNothing);
+
+    await tester.tap(
+      find.byKey(const Key('managed-video-note-menu-managed-note')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('删除笔记').last);
+    await tester.pumpAndSettle();
+    expect(find.byType(AppGlassAlertDialog), findsOneWidget);
+    expect(find.byType(BackdropFilter), findsWidgets);
+    await tester.tap(find.widgetWithText(TextButton, '取消'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('managed-video-note-managed-note')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('note-detail-title-field')),
+      '脏标题',
+    );
+    await tester.pump();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(AppGlassAlertDialog), findsOneWidget);
+    expect(find.text('有未保存的修改'), findsOneWidget);
+    await tester.tap(find.text('不保存并退出'));
+    await tester.pumpAndSettle();
+    expect(find.byType(VideoNotesPage), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  test('AppNotesPalette 纸页与经典色板固定不随明暗变化', () {
+    expect(AppNotesPalette.paper, const Color(0xFFFFFEFA));
+    expect(AppNotesPalette.paperInk, const Color(0xFF192B41));
+    expect(AppNotesPalette.paperAccent, const Color(0xFF185BB2));
+    expect(AppNotesPalette.classicGradientStart, const Color(0xFF111A36));
+    expect(AppNotesPalette.classicGradientEnd, const Color(0xFF4A376D));
   });
 }

@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:focubili/features/notes/video_note_detail_page.dart';
 import 'package:focubili/models/video_note.dart';
 import 'package:focubili/services/video_note_service.dart';
+import 'support/app_test_harness.dart';
 
 /// 验证笔记详情页把多张截图按顺序展示，并保留原有的全屏浏览入口。
 void main() {
@@ -124,7 +125,7 @@ void main() {
     return VideoNoteService(preferencesLoader: () async => prefs);
   }
 
-  Widget host(VideoNote note, VideoNoteService noteService) => MaterialApp(
+  Widget host(VideoNote note, VideoNoteService noteService) => appTestApp(
     home: VideoNoteDetailPage(note: note, noteService: noteService),
   );
 

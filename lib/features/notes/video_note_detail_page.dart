@@ -12,6 +12,9 @@ import '../../models/video_preview.dart';
 import '../../services/bilibili_service.dart';
 import '../../services/video_note_service.dart';
 import '../../services/video_note_share_service.dart';
+import '../../theme/glass.dart';
+import '../../theme/palettes/media.dart';
+import '../../theme/tokens.dart';
 import 'video_note_body_editor.dart';
 import 'video_note_composer.dart';
 import 'video_note_frames_view.dart';
@@ -133,11 +136,12 @@ class _VideoNoteDetailPageState extends State<VideoNoteDetailPage> {
 
   /// 二次确认后删除当前笔记和它独占的视频截图，并返回笔记列表。
   Future<void> _deleteNote() async {
-    final bool? confirmed = await showDialog<bool>(
+    final bool? confirmed = await showAppGlassDialog<bool>(
       context: context,
-      builder: (BuildContext dialogContext) => AlertDialog(
-        title: const Text('删除笔记'),
-        content: Text('确定删除“${_note.title}”吗？'),
+      builder: (BuildContext dialogContext) => AppGlassAlertDialog(
+        title: '删除笔记',
+        content: '确定删除“${_note.title}”吗？',
+        scrollable: true,
         actions: <Widget>[
           TextButton(
             // 取消函数关闭确认框并保留当前笔记。
@@ -167,11 +171,12 @@ class _VideoNoteDetailPageState extends State<VideoNoteDetailPage> {
     if (!_hasUnsavedChanges) {
       return true;
     }
-    final bool? discard = await showDialog<bool>(
+    final bool? discard = await showAppGlassDialog<bool>(
       context: context,
-      builder: (BuildContext dialogContext) => AlertDialog(
-        title: const Text('有未保存的修改'),
-        content: const Text('退出后，本次修改会丢失。确定不保存并退出吗？'),
+      builder: (BuildContext dialogContext) => AppGlassAlertDialog(
+        title: '有未保存的修改',
+        content: '退出后，本次修改会丢失。确定不保存并退出吗？',
+        scrollable: true,
         actions: <Widget>[
           TextButton(
             // 继续编辑函数关闭提醒并留在当前详情页。
@@ -350,8 +355,10 @@ class _VideoNoteDetailPageState extends State<VideoNoteDetailPage> {
   Widget _buildSourceCard(ThemeData theme, ColorScheme colors) {
     return Material(
       key: const Key('note-video-source-card'),
-      color: colors.surfaceContainerHighest.withValues(alpha: 0.7),
-      borderRadius: BorderRadius.circular(22),
+      color: colors.surfaceContainerHighest.withValues(
+        alpha: context.tokens.opacity.sourceCardFill,
+      ),
+      borderRadius: context.tokens.radii.card,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         // 视频来源卡点击函数打开对应视频、分P和笔记时间点。
@@ -361,7 +368,7 @@ class _VideoNoteDetailPageState extends State<VideoNoteDetailPage> {
           child: Row(
             children: <Widget>[
               ClipRRect(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: context.tokens.radii.chip,
                 child: SizedBox(
                   width: 132,
                   height: 74,
@@ -504,8 +511,10 @@ class _VideoNoteDetailPageState extends State<VideoNoteDetailPage> {
   Widget _buildWideReferencePane(ThemeData theme, ColorScheme colors) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: colors.surfaceContainerLow.withValues(alpha: 0.72),
-        borderRadius: BorderRadius.circular(20),
+        color: colors.surfaceContainerLow.withValues(
+          alpha: context.tokens.opacity.widePaneFill,
+        ),
+        borderRadius: context.tokens.radii.panel,
         border: Border.all(color: colors.outlineVariant),
       ),
       child: SingleChildScrollView(
@@ -536,7 +545,7 @@ class _VideoNoteDetailPageState extends State<VideoNoteDetailPage> {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colors.surface,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: context.tokens.radii.panel,
         border: Border.all(color: colors.outlineVariant),
       ),
       child: ListView(
@@ -652,8 +661,10 @@ class _NoteMetadataChip extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
         decoration: BoxDecoration(
-          color: colors.surfaceContainerHighest.withValues(alpha: 0.72),
-          borderRadius: BorderRadius.circular(999),
+          color: colors.surfaceContainerHighest.withValues(
+            alpha: context.tokens.opacity.widePaneFill,
+          ),
+          borderRadius: context.tokens.radii.pill,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -719,7 +730,7 @@ class _VideoNoteFrameViewerPageState extends State<VideoNoteFrameViewerPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: AppPalette.black,
       body: Stack(
         fit: StackFit.expand,
         children: <Widget>[
@@ -729,7 +740,9 @@ class _VideoNoteFrameViewerPageState extends State<VideoNoteFrameViewerPage> {
               imageProvider: FileImage(File(widget.framePath)),
               controller: _photoController,
               scaleStateController: _scaleStateController,
-              backgroundDecoration: const BoxDecoration(color: Colors.black),
+              backgroundDecoration: const BoxDecoration(
+                color: AppPalette.black,
+              ),
               basePosition: Alignment.center,
               initialScale: PhotoViewComputedScale.contained,
               minScale: PhotoViewComputedScale.contained,
@@ -758,11 +771,11 @@ class _VideoNoteFrameViewerPageState extends State<VideoNoteFrameViewerPage> {
                     Object error,
                     StackTrace? stackTrace,
                   ) => const ColoredBox(
-                    color: Colors.black,
+                    color: AppPalette.black,
                     child: Center(
                       child: Text(
                         '截图文件不存在或已损坏',
-                        style: TextStyle(color: Colors.white),
+                        style: TextStyle(color: AppMediaPalette.onMedia),
                       ),
                     ),
                   ),

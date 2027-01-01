@@ -134,6 +134,11 @@ jobs:
             echo "=== running common scenario: $s ==="
             timeout 90s flutter test --no-pub --dart-define=BETA3_CAPTURE_DIR=captures/profile-theme --plain-name "$s" test/common_theme_capture_test.dart || rc=1
           done
+          notes_scenarios=('笔记列表卡片' '笔记删除确认玻璃弹窗' '笔记详情工作台' '笔记分享海报纸页与经典长图')
+          for s in "${notes_scenarios[@]}"; do
+            echo "=== running notes scenario: $s ==="
+            timeout 90s flutter test --no-pub --dart-define=BETA3_CAPTURE_DIR=captures/profile-theme --plain-name "$s" test/notes_theme_capture_test.dart || rc=1
+          done
           ls -la captures/profile-theme || true
           exit $rc
 

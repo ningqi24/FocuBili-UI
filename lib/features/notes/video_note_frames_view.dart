@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../models/video_note.dart';
 import '../../services/local_export_service.dart';
+import '../../theme/tokens.dart';
 import 'video_note_composer.dart' show formatVideoNotePosition;
 import 'video_note_frame_save.dart';
 
@@ -121,7 +122,7 @@ class VideoNoteFramesView extends StatelessWidget {
                     ? null
                     : () => saveFrame(frames[index].path),
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: context.tokens.radii.panelSmall,
                   child: ConstrainedBox(
                     constraints: BoxConstraints(maxHeight: maxFrameHeight),
                     child: Image.file(

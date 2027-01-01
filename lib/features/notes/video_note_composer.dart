@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 
+import '../../theme/tokens.dart';
+
 /// 将视频时间点格式化为 mm:ss 或 h:mm:ss。
 String formatVideoNotePosition(Duration position) {
   final int seconds = position.inSeconds.clamp(0, 604800);
@@ -99,19 +101,20 @@ class VideoNoteComposer extends StatelessWidget {
         : formatVideoNoteDateTime(createdAt!);
     final TextStyle titleStyle =
         textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800) ??
-        const TextStyle(fontSize: 14, fontWeight: FontWeight.w800);
-    final TextStyle dateStyle =
-        textTheme.labelSmall ?? const TextStyle(fontSize: 11);
+        const TextStyle(fontWeight: FontWeight.w800);
+    final TextStyle dateStyle = textTheme.labelSmall ?? const TextStyle();
     final TextStyle partStyle =
         textTheme.titleSmall?.copyWith(
-          fontSize: 16,
+          fontSize: context.tokens.sizes.notePartLabelFontSize,
           fontWeight: FontWeight.w900,
           height: 1,
           color: Theme.of(context).colorScheme.onPrimaryContainer,
         ) ??
-        const TextStyle(fontSize: 16, fontWeight: FontWeight.w900);
-    final TextStyle positionStyle =
-        textTheme.labelSmall ?? const TextStyle(fontSize: 11);
+        TextStyle(
+          fontSize: context.tokens.sizes.notePartLabelFontSize,
+          fontWeight: FontWeight.w900,
+        );
+    final TextStyle positionStyle = textTheme.labelSmall ?? const TextStyle();
     final String positionText = '视频位置：${formatVideoNotePosition(position)}';
     final Size dateSize = _measureHeaderText(context, recordedText, dateStyle);
     final Widget title = Text('时间点笔记', style: titleStyle);
@@ -126,7 +129,7 @@ class VideoNoteComposer extends StatelessWidget {
           key: const Key('note-part-label'),
           decoration: BoxDecoration(
             color: Theme.of(context).colorScheme.primaryContainer,
-            borderRadius: BorderRadius.circular(7),
+            borderRadius: context.tokens.radii.controlSmall,
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
@@ -282,12 +285,7 @@ class VideoNoteComposer extends StatelessWidget {
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
                 const SizedBox(width: 5),
-                Flexible(
-                  child: Text(
-                    recordedText,
-                    style: textTheme.bodySmall ?? const TextStyle(fontSize: 12),
-                  ),
-                ),
+                Flexible(child: Text(recordedText, style: textTheme.bodySmall)),
               ],
             ),
             if (partPageNumber != null && partPageNumber! > 0) ...<Widget>[
@@ -295,7 +293,7 @@ class VideoNoteComposer extends StatelessWidget {
                 key: const Key('regular-note-part-label'),
                 decoration: BoxDecoration(
                   color: Theme.of(context).colorScheme.primaryContainer,
-                  borderRadius: BorderRadius.circular(999),
+                  borderRadius: context.tokens.radii.pill,
                 ),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
@@ -315,7 +313,7 @@ class VideoNoteComposer extends StatelessWidget {
             DecoratedBox(
               decoration: BoxDecoration(
                 color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(999),
+                borderRadius: context.tokens.radii.pill,
               ),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -344,7 +342,7 @@ class VideoNoteComposer extends StatelessWidget {
       return Padding(
         padding: const EdgeInsets.only(top: 12),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: context.tokens.radii.panelSmall,
           child: ConstrainedBox(
             constraints: BoxConstraints(
               maxWidth: MediaQuery.sizeOf(context).width,
@@ -355,7 +353,7 @@ class VideoNoteComposer extends StatelessWidget {
             ),
             child: SizedBox(
               child: ColoredBox(
-                color: Colors.black,
+                color: AppPalette.black,
                 child: Image.file(
                   File(path),
                   key: const Key('note-frame-preview'),
@@ -379,7 +377,7 @@ class VideoNoteComposer extends StatelessWidget {
       child: Align(
         alignment: Alignment.centerRight,
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: context.tokens.radii.chip,
           child: ConstrainedBox(
             constraints: BoxConstraints(
               maxWidth: MediaQuery.sizeOf(context).width,
@@ -549,7 +547,7 @@ class VideoNoteComposer extends StatelessWidget {
             labelText: borderless ? null : '笔记标题',
             hintText: '例如：这个观点很重要',
             filled: !borderless,
-            fillColor: borderless ? Colors.transparent : null,
+            fillColor: borderless ? context.tokens.colors.transparent : null,
             border: fieldBorder,
             enabledBorder: fieldBorder,
             focusedBorder: fieldBorder,
@@ -574,7 +572,7 @@ class VideoNoteComposer extends StatelessWidget {
             labelText: borderless ? null : '正文',
             hintText: '写下此刻的想法…',
             filled: !borderless,
-            fillColor: borderless ? Colors.transparent : null,
+            fillColor: borderless ? context.tokens.colors.transparent : null,
             alignLabelWithHint: true,
             border: fieldBorder,
             enabledBorder: fieldBorder,

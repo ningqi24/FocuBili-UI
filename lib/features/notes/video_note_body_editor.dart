@@ -5,6 +5,7 @@ import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 
 import '../../services/app_behavior_preferences_service.dart';
 import '../../services/external_link_service.dart';
+import '../../theme/glass.dart';
 
 /// Keeps the editable source and rendered preview on the same draft.
 class VideoNoteBodyEditor extends StatefulWidget {
@@ -58,12 +59,12 @@ class _VideoNoteBodyEditorState extends State<VideoNoteBodyEditor> {
       return;
     }
 
-    final bool? confirmed = await showDialog<bool>(
+    final bool? confirmed = await showAppGlassDialog<bool>(
       context: context,
-      builder: (BuildContext context) => AlertDialog(
+      builder: (BuildContext context) => AppGlassAlertDialog(
         scrollable: true,
-        title: const Text('即将打开外部链接'),
-        content: SelectableText(uri.toString()),
+        title: '即将打开外部链接',
+        content: uri.toString(),
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
