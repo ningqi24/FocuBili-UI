@@ -114,6 +114,13 @@ def check_syntax():
             add(path, 0, 'syntax', detail.strip())
 
 
+def check_token_allow_consistency():
+    """token-allow 注释行、审计豁免与 checklist 附录三方一致。"""
+    import check_token_allow
+    for err in check_token_allow.check():
+        add('docs/theme-phase3b-migration-checklist.md', 0, 'token_allow', err)
+
+
 def main():
     check_syntax()
     check_format()
@@ -121,6 +128,7 @@ def main():
     check_multi_underscore()
     check_dangling_library_doc()
     check_nullable_const()
+    check_token_allow_consistency()
 
     if not problems:
         print('✅ 静态检查通过')

@@ -7,6 +7,7 @@
 - 扫描 `test/**/*.dart`，**仅排除** `test/support/**` 测试夹具支持文件；包含 `test/widget_test.dart`、`test/splash_screen_test.dart`。
 - 统计 `(?<![A-Za-z0-9_])MaterialApp\s*\(` 的**全部剩余出现次数**，不因文件已引用 `appTestApp` 就整文件跳过（同一文件内混合使用的裸壳也计入）。
 - **统一基线（`684a341` 重算）：93 个文件 / 321 处。** 此前旧口径为 88 文件 / 188 处（只统计整文件未引用 `appTestApp` 的裸壳，且排除 `widget_test` 与 `splash_screen_test`），已废止：188 + `widget_test` 112 + `splash_screen_test` 7 + 混合文件 `tablet_layout_test` 6 + `focus_dashboard_test` 3 + `learning_list_page_test` 5 = 321。此前批次记录里的旧数字只作历史留档；**现行一律以统一口径（93/321）为准**，各批次后的统一口径剩余数见「迁移状态 › 统一口径核对」。
+- **两套独立口径，禁止互相加减**：本清单的裸 `MaterialApp` 测试壳统计是 **Phase 3b 收口软指标**（清零即 Phase 3b 完成）；`python3 tool/check_design_tokens.py`（Phase 5 接 `--strict`/`--check` 强制门禁）统计的 `lib/` 设计令牌审计是 **Phase 5 硬指标**。两者分别计数，不可用一个数去减另一个。
 - 用法：`appTestApp(home: ...)`，来自 `test/support/app_test_harness.dart`；带 `textScaler` / 字体 `builder` 的用例用 `builder:` 参数接原 lambda，`ThemeData(fontFamily: ...)` 改为在 `builder` 里 `Theme.of(context).copyWith(textTheme: ...apply(...))`。
 
 ## 按 feature 分组（统一基线 93 文件 · 321 处；当前剩余见文末）
@@ -222,7 +223,10 @@ profile 批次处理：`favorite_folder_card.dart` 保留 `Card` + `shape: Round
 
 ### `token-allow` 附录（当前累计 43 处，全部为逻辑定时/超时/业务约束/系统回调）
 
-subscriptions 批：24 处（含历史页 100ms 纯调度时钟偏移，注释已明确无视觉动画）。focus 批新增 17 处，全部为逻辑时长/业务约束/缓存 TTL，无视觉停留或动效曲线（礼花曲线走 `context.motionCurve`、纸屑圆角走 `AppFocusPalette.confettiPieceRadius`，均未进 allow）。common 批新增 2 处（自动滚动 16ms 轮询节拍、lookupVideo 30s 超时），共 **43 处**；当前注释行数与审计豁免命中数一致。
+subscriptions 批：24 处（含历史页 100ms 纯调度时钟偏移，注释已明确无视觉动画）。
+
+> 检索方式：**以第 2 列「上下文摘要 + token-allow 理由」为主要查找依据，第 1 列行号为辅助定位**；行号漂移时按摘要搜索即可。
+> 一致性校验：每次提交前 `python3 tool/precheck.py` 已自动调用 `tool/check_token_allow.py`，强制核对「行内 `token-allow` 注释行数 = `check_design_tokens.py` 豁免处数 = 附录表格行数」且三者逐行行号一致、摘要非空。focus 批新增 17 处，全部为逻辑时长/业务约束/缓存 TTL，无视觉停留或动效曲线（礼花曲线走 `context.motionCurve`、纸屑圆角走 `AppFocusPalette.confettiPieceRadius`，均未进 allow）。common 批新增 2 处（自动滚动 16ms 轮询节拍、lookupVideo 30s 超时），共 **43 处**；当前注释行数与审计豁免命中数一致。
 
 | 位置 | 上下文摘要 | 理由 |
 | --- | --- | --- |
@@ -272,6 +276,13 @@ subscriptions 批：24 处（含历史页 100ms 纯调度时钟偏移，注释�
 
 ## 技术债 / 已知问题
 
-- **Apple builds CI（不阻塞 Phase 3b，Phase 5 收口前必须处理）**：`Apple builds` 工作流在基线 `60e917e` 已失败（macOS/quality 成功、iOS 失败或取消），在 profile 批提交 `96918ab` 上仍失败，属于 Phase 3b 之前已存在的基线问题。在 Phase 5 收口前需定位并修复 Apple 构建，不能把该红灯带入 Phase 5 验收。
+- **Apple builds CI（Phase 3b 不阻塞；notes 批复核发现主因是 macOS runner 容量）**：历史上多次出现 `quality` 成功、ios/macos job `cancelled`（如 `96918ab` 后的 52500558403、52503261362、`70f5f5c` 后的 52978784705）。复核 GitHub check-run annotation 确认为 `"The job was not acquired by Runner of type hosted even after multiple attempts"` / `"Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."`（`macos-26` 臂架 runner 排队超时未获分配，job 内 steps 为空）。**最新 push `c5ef741` 的 Apple builds（run 53093927578）ios/macos/quality 已全部 success**。Phase 5 收口前仍需关注 `macos-26` 队列容量与并发取消策略（`concurrency` group `apple-dev` 连推时取消前序 run 也会表现为 cancelled），若 Phase 5 验收时有未取消的真实构建失败再针对性修复。
 - **设备走查替代（CI 渲染走查）**：profile 批的视觉走查通过 GitHub Actions 的 Flutter widget test 真实引擎渲染明/暗 PNG（`test/profile_theme_capture_test.dart`，`FocuBili CI` 的 `workflow_dispatch`（手动触发，位于全量测试之前），artifact `profile-theme-captures`）并人工逐张检查，辅以玻璃滚动比例、媒体角标对比度与布局溢出断言。它不等同于 Android 真机截图走查；手动 APK 安装走查仍可作为补充。
 - **profile 走查结果（已完成）**：6 个场景明/暗 15 张图全部通过并人工复核（明/暗个人中心、玻璃弹窗 60% 滚动、用户主页资料头与投稿角标、320px/180% 字号、收藏夹角标与占位、扫码登录二维码、WebView 登录页）。走查发现并修复 3 个真实问题：用户主页 320px/180% 大字号三处溢出（统计行改用 FittedBox、资料头高度按字号缩放、投稿卡按内容撑高）、WebView 登录页 WebView 区域补白底（`AppMediaPalette.webViewBackground`）、捕获测试字体回退与 path_provider/回环服务器夹具。修复后 6/6 场景通过。
+
+- **Linux builds 基线红（push 触发；Phase 5 收口前处理）**：`.github/workflows/linux-build.yml:39` 固定 `flutter-version: '3.47.5'` 并跑 `dart format --output=none --set-exit-if-changed lib test tool/linux_runtime_probe.dart`。3.47.5 的 Dart formatter 会改动 `test/profile_theme_capture_test.dart`（与 CI 3.44.6 的格式输出不同）。已核对：**本仓代码在 3.44.6（`FocuBili CI` 的 analyze/test/build 全绿）与本地 Dart 3.12.2 下 `dart format` 均为 0 改动**，Linux builds 失败纯属 3.47.5 格式化器版本差异。Phase 5 收口前二选一：把 linux-build.yml 的 Flutter 版本对齐 `3.44.6`（最小改动），或全仓按 3.47.5 重跑 `dart format` 并同步 CI 版本（大 diff，需避开迁移批次冲突）。
+- **TextPainter 字体族隐患（notes 批全局 grep 盘点；Phase 5 收口清单）**：`lib/` 共 22 处 `TextPainter(`（10 个文件），focus 批已修 7 处（`focus_share_preview` 3、`focus_statistics_page` 3、`focus_ruler_share_cards` 1），notes 批内其余 TextPainter 均无 Canvas 文字风险（见下）。剩余 4 处文件清单与批次安排：
+  - **高风险 — `lib/features/player/player_danmaku_rendering.dart:169,182`**：`_DanmakuPainter.textStyleFor`（第 290 行）只给 `fontSize/fontWeight/height` 未带 `fontFamily/fontFamilyFallback`，且 TextPainter 在 Canvas 直接 `paint` 弹幕到播放器画面（`lib/` 全局唯一无字体族的 Canvas 直绘文字）→ 中文/emoji 可能豆腐块或字体不一致。**处理批次**：按钉点单独一个 commit 修掉（notes 批之后、search 批之前），把主题字体族注入 `_DanmakuPainter`。
+  - **低风险 — `lib/features/profile/user_profile_page.dart:1180`**：`TextPainter` 仅用于测量标题高度判断 2 行溢出，不直接 `paint` 文字（实际渲染走带主题 `textTheme` 的 `Text`）；测量字宽在无 fontFamily 时可能有细微偏差。**处理批次**：Phase 5 收口。
+  - **低风险 — `lib/features/player/player_layout_widgets.dart:355,376`**：`_PartTitleMarquee` 溢出测量 `widget.style`（调用方 `player_collection_view.dart:266` 传 `const TextStyle(fontWeight: w600, height: 1.25)`、`:272` 传 `TextStyle(color, fontSize)` 均无 fontFamily）；只用于测宽判定是否滚动，绘制用 `Text`。**处理批次**：Phase 5 收口（调用方补 `DefaultTextStyle` 或 `textTheme` 合并）。
+  - **低风险 — `lib/features/player/player_layout_widgets.dart:532`**：`_AutoScrollingText` 同理（`widget.style` 测宽）；另核对同仓 `notes/video_note_composer.dart:693` 的 `_VideoNoteOverflowMarquee` 调用方传入的是 `textTheme.labelSmall`（有字体族，OK）。**处理批次**：Phase 5 收口（随 player_layout_widgets 一并处理）。
