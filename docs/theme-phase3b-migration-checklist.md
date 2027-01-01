@@ -108,11 +108,11 @@
 - [x] `test/flutter_video_frame_capture_test.dart` (3)
 - [x] `test/video_save_destination_dialog_test.dart` (1)
 
-### notes — 3 文件 / 11 处
+### notes — 3 文件 / 11 处（本批全部划掉）
 
-- [ ] `test/video_note_composer_layout_test.dart` (1)
-- [ ] `test/video_note_detail_frames_test.dart` (1)
-- [ ] `test/video_notes_page_test.dart` (9)
+- [x] `test/video_note_composer_layout_test.dart` (1)
+- [x] `test/video_note_detail_frames_test.dart` (1)
+- [x] `test/video_notes_page_test.dart` (9)
 
 ### search — 4 文件 / 9 处
 
@@ -220,6 +220,18 @@ profile 批次处理：`favorite_folder_card.dart` 保留 `Card` + `shape: Round
 - **CI 渲染走查**：新增 `test/common_theme_capture_test.dart`，4 个场景明/暗各 1 张 —— 公共组件样张（AppButton 四态/AppCard 三档/AppSkeleton/AppEmptyState）、国庆首页主题背景（`AppTheme.nationalDayRed` + `HomeThemeBackground`）、可编辑卡片看板编辑态（`EditableCardBoard.initialEditing: true`）、视频保存目标对话框；`workflow_dispatch` 增加 `common_scenarios` 列表（`captures/profile-theme` 同一 artifact）。
 - 统一口径核对（common commit 后）：剩余 **11 文件 / 32 处** —— notes 3/11、search 4/9、learning 1/2（`learning_add_sheet_test` 2）、onboarding 1/1（`first_launch_gate_test`）、classroom 1/2（`course_page_test`）、splash_screen 1/7。全库 `lib/` 设计令牌审计 **311 处 / 62 文件**，`token-allow` 豁免 43 处。
 - **意外顺带修复**：`test/learning_list_page_test.dart` 5 处裸壳在 common 批之后失败（`AppSkeleton` 改读 `context.tokens` 后裸 `MaterialApp` 无 `AppSemanticTokens` 触发断言，3 个用例红）→ 该文件 5 处一并换 `appTestApp`（其中 2 处 `theme: AppTheme.dark()/light()` 改走 `appTestApp(theme: ...)`，语义不变）。统一口径因此从 12/37 降到 11/32（不是 common 组清单内的 12 处）。
+
+### notes 批次（notes commit）
+
+- 范围：notes 域 `lib/features/notes`（**6 个文件 / 107 处审计命中**，非 checklist 测试壳的 3 文件/11 处）。全库 `lib/` 设计令牌审计 **311 处 / 62 文件 → 204 处 / 56 文件**（清零 107 处）；checklist 测试壳剩余 **11 文件 / 32 处 → 8 文件 / 21 处**。两套口径独立计数。
+- 清零文件（6）：`video_note_share_preview.dart`(74)、`video_note_composer.dart`(14)、`video_note_detail_page.dart`(12)、`video_notes_page.dart`(4)、`video_note_list_tile.dart`(2)、`video_note_frames_view.dart`(1)。
+- **域色预判与 palette 边界**：笔记列表/详情/编辑页全部走 `context.tokens` 与 `ColorScheme`（高亮关键词用 `colors.primary`，封面占位底色复用 `colors.surfaceContainerHighest`），**无荧光笔/标签专属全局色**；只有 `video_note_share_preview.dart` 的「纸页 / 经典」长图导出画布是固定美术稿、不随明暗变化，故新建 **`AppNotesPalette`**（`lib/theme/palettes/notes.dart`）并**单独成 commit** 先落库。画布纯白色 `onClassic` 直接引用 `AppPalette.white`（不重复定义纯白）；预览弹窗外壳中跟随明暗/seedColor 的部分仍走语义 token（按钮 `accent` 默认蓝时取 `paperAccent`，其他 seed 时取 `colors.primary`，前景 `AppMediaPalette.onMedia` 或 `colors.onPrimary`）。
+- tokens 增量：`sizes.notePartLabelFontSize`(16，仅笔记 P 角标) + `opacity.sourceCardFill`(0.70) + `opacity.widePaneFill`(0.72)。`AppNotesPalette` 增补 `fontPaperCaption`(11.5)。
+- **`video_note_list_tile.dart` 处理**：确认在 notes 批范围内；**保留 `Card`（不换裸 AppCard）**、保留 `shape: RoundedRectangleBorder(borderRadius: context.tokens.radii.card, side: selectedHere ? BorderSide(color: colors.primary, width: 1.5) : BorderSide.none)` 与 `clipBehavior: Clip.antiAlias`、`InkWell` 长按/删除菜单/选择态 `MergeSemantics` 语义。封面 `borderRadius.circular(5)` → `radii.xs`(6)。新增单测断言未选中态 `Card.shape` 圆角 22、`side == BorderSide.none`。
+- **玻璃**：简单确认型 4 处改 `showAppGlassDialog` + `AppGlassAlertDialog` —— 列表删除笔记、详情删除笔记、详情退出未保存确认、正文外链确认（原 `SelectableText` 链接改为正文纯文本 `uri.toString()`，可滚动）。**保留不透明**：笔记分享预览 Dialog（预览复杂画布，非确认型）、导出格式选择底部面板（选择型，非确认型）；`dialogTheme` 未改，笔记列表项零玻璃（有测试断言列表项 `BackdropFilter` 为 0）。
+- **CI 渲染走查**：新增 `test/notes_theme_capture_test.dart`，4 个场景共 10 张明/暗截图 —— 笔记列表卡片（明暗 2）、笔记删除确认玻璃弹窗（明暗 2）、笔记详情工作台（明暗 2）、笔记分享海报纸页与经典长图（2 款 × 明暗 = 4）；`workflow_dispatch` 增加 `notes_scenarios` 列表。
+- **`token-allow` 与全量回归**：本批 **0 新增** `token-allow`，总数仍为 **43**（与 `precheck.py` 新接入的 `tool/check_token_allow.py` 三方一致校验通过）。notes 批迁移前已在 dev 基线跑全量 Dart test（CI run 53137408309 的 Dart test / analyze / Android / Windows 全绿）；notes 批 commit 后同样以 CI `Dart test` 全量回归验证涟漪（本地无 Flutter SDK）。另核对 `VideoNoteComposer` 的引用方测试（`player_v18_visual_test`、`widget_test` 内联笔记用例）均已在 `appTestApp` 下运行，无新增缺 token 风险；未触碰 common 组件签名。
+- 统一口径核对（notes commit 后）：剩余 **8 文件 / 21 处** —— search 4/9（`review_pr29_regression_test` 1、`search_content_filter_test` 5、`search_multi_part_fallback_test` 2、`search_page_layout_test` 1）、learning 1/2（`learning_add_sheet_test`）、onboarding 1/1（`first_launch_gate_test`）、classroom 1/2（`course_page_test`）、splash_screen 1/7。全库 `lib/` 设计令牌审计 **204 处 / 56 文件**，`token-allow` 豁免 **43 处**。后续批次顺序按建议：**learning + onboarding + classroom 合并批（4 文件 / 5 处）→ search（4/9）→ splash（1/7，放最后单独做冷启动无闪烁走查）**。
 
 ### `token-allow` 附录（当前累计 43 处，全部为逻辑定时/超时/业务约束/系统回调）
 
