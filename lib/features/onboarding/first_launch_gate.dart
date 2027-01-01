@@ -8,6 +8,7 @@ import '../../services/first_launch_service.dart';
 import '../../services/app_layout_preferences_service.dart';
 import '../../core/layout/device_orientation_policy.dart';
 import '../../platform/app_platform.dart';
+import '../../theme/glass.dart';
 import '../profile/personalization_settings_page.dart';
 import 'user_agreement_page.dart';
 
@@ -86,21 +87,24 @@ class _FirstLaunchGateState extends State<FirstLaunchGate> {
   void _startUnlockCountdown() {
     _unlockTimer?.cancel();
     _secondsRemaining = _unlockDelaySeconds;
-    _unlockTimer = Timer.periodic(const Duration(seconds: 1), (Timer timer) {
-      if (!mounted) {
-        timer.cancel();
-        return;
-      }
-      setState(() {
-        _secondsRemaining = (_secondsRemaining - 1)
-            .clamp(0, _unlockDelaySeconds)
-            .toInt();
-      });
-      if (_secondsRemaining == 0) {
-        timer.cancel();
-        _unlockTimer = null;
-      }
-    });
+    _unlockTimer = Timer.periodic(
+      const Duration(seconds: 1), // token-allow: 逻辑时长，协议阅读倒计时每秒刷新
+      (Timer timer) {
+        if (!mounted) {
+          timer.cancel();
+          return;
+        }
+        setState(() {
+          _secondsRemaining = (_secondsRemaining - 1)
+              .clamp(0, _unlockDelaySeconds)
+              .toInt();
+        });
+        if (_secondsRemaining == 0) {
+          timer.cancel();
+          _unlockTimer = null;
+        }
+      },
+    );
   }
 
   /// 保存协议同意状态；只有写入成功后才进入主页并安排登录引导。
@@ -199,12 +203,10 @@ class _FirstLaunchGateState extends State<FirstLaunchGate> {
       barrierDismissible: false,
       builder: (context) => PopScope(
         canPop: false,
-        child: AlertDialog(
+        child: AppGlassAlertDialog(
           key: const Key('tablet-layout-guide'),
-          title: const Text('大屏布局'),
-          content: const Text(
-            'FocuBili-UI为大屏设备设计了横屏布局，具有更棒的使用体验，现已为你启用，你也可以切换到竖屏布局',
-          ),
+          title: '大屏布局',
+          content: 'FocuBili-UI为大屏设备设计了横屏布局，具有更棒的使用体验，现已为你启用，你也可以切换到竖屏布局',
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(true),
@@ -258,11 +260,11 @@ class _FirstLaunchGateState extends State<FirstLaunchGate> {
           context: context,
           barrierDismissible: false,
           // 登录引导构建函数只说明登录收益，不会自动读取账号或打开网页。
-          builder: (BuildContext dialogContext) => AlertDialog(
+          builder: (BuildContext dialogContext) => AppGlassAlertDialog(
             key: const Key('first-login-guide-dialog'),
             icon: const Icon(Icons.account_circle_outlined),
-            title: const Text('登录 B 站账号'),
-            content: const Text('登录后，您可以播放高清视频，并使用您的收藏夹等内容。'),
+            title: '登录 B 站账号',
+            content: '登录后，您可以播放高清视频，并使用您的收藏夹等内容。',
             actions: <Widget>[
               TextButton(
                 // 暂不登录按钮函数关闭本次且以后不再重复的登录引导。

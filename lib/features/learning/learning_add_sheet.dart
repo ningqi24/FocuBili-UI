@@ -7,6 +7,7 @@ import '../../models/public_profile.dart';
 import '../../services/bilibili_service.dart';
 import '../../services/bilibili_public_content_service.dart';
 import '../../services/learning_list_service.dart';
+import '../../theme/glass.dart';
 
 /// Shared explicit selection and capacity preview for every learning entry point.
 abstract final class LearningAddSheet {
@@ -47,15 +48,13 @@ abstract final class LearningAddSheet {
     }
     final videos = details.videos, failed = details.failed;
     if (failed.isNotEmpty) {
-      final confirmed = await showDialog<bool>(
+      final confirmed = await showAppGlassDialog<bool>(
         context: context,
-        builder: (dialog) => AlertDialog(
-          title: const Text('部分视频详情读取失败'),
-          content: SingleChildScrollView(
-            child: Text(
+        builder: (dialog) => AppGlassAlertDialog(
+          title: '部分视频详情读取失败',
+          content:
               '失败 ${failed.length} 支：${failed.join('、')}\n可继续选择已读取的 ${videos.length} 支视频，失败项不会加入。',
-            ),
-          ),
+          scrollable: true,
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialog, false),
@@ -103,15 +102,13 @@ abstract final class LearningAddSheet {
     if (details == null || !context.mounted) return null;
     final videos = details.videos, failed = details.failed;
     if (failed.isNotEmpty) {
-      final confirmed = await showDialog<bool>(
+      final confirmed = await showAppGlassDialog<bool>(
         context: context,
-        builder: (dialog) => AlertDialog(
-          title: const Text('部分视频详情读取失败'),
-          content: SingleChildScrollView(
-            child: Text(
+        builder: (dialog) => AppGlassAlertDialog(
+          title: '部分视频详情读取失败',
+          content:
               '${failed.length} 支失败：${failed.join('、')}\n可继续选择已读取的 ${videos.length} 支视频，失败项不会加入。',
-            ),
-          ),
+          scrollable: true,
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialog, false),
@@ -188,7 +185,9 @@ class _CollectionDetailLoaderState extends State<_CollectionDetailLoader> {
       try {
         final video = await widget.service
             .lookupVideo(item.bvid)
-            .timeout(const Duration(seconds: 30));
+            .timeout(
+              const Duration(seconds: 30), // token-allow: 逻辑时长，单条视频详情读取超时
+            );
         if (!mounted) return;
         videos.add(video);
       } catch (_) {
@@ -458,7 +457,9 @@ class _CollectionSelectionState extends State<_CollectionSelection> {
             widget.collectionId,
             page: _page,
           )
-          .timeout(const Duration(seconds: 30));
+          .timeout(
+            const Duration(seconds: 30), // token-allow: 逻辑时长，合集视频列表读取超时
+          );
       if (!mounted) return;
       setState(() {
         final seen = _videos.map((e) => e.bvid).toSet();

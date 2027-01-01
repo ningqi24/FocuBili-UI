@@ -7,6 +7,7 @@ import '../../services/bilibili_auth_service.dart';
 import '../../services/bilibili_course_link.dart';
 import '../../services/bilibili_course_service.dart';
 import '../../services/cache_lifecycle.dart';
+import '../../theme/tokens.dart';
 import '../profile/login_page.dart';
 import 'course_page.dart';
 
@@ -478,7 +479,7 @@ class _CourseCover extends StatelessWidget {
         child: AspectRatio(
           aspectRatio: 16 / 9,
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: context.tokens.radii.controlSmall,
             child: url == null
                 ? placeholder
                 // No session headers, purchase-record persistence or disk image

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../models/learning_subject_folder.dart';
+import '../../theme/palettes/learning.dart';
+import '../../theme/tokens.dart';
 
 /// Stable stored IDs are kept separate from their localized labels and glyphs.
 class LearningFolderIcon {
@@ -39,13 +41,13 @@ const learningFolderIcons = <LearningFolderIcon>[
 ];
 
 const learningFolderColors = <LearningFolderColor>[
-  LearningFolderColor('blue', '蓝色', Color(0xff638eff)),
-  LearningFolderColor('teal', '青色', Color(0xff36d7ca)),
-  LearningFolderColor('green', '绿色', Color(0xff69d677)),
-  LearningFolderColor('yellow', '黄色', Color(0xffffc346)),
-  LearningFolderColor('pink', '粉色', Color(0xffff729f)),
-  LearningFolderColor('purple', '紫色', Color(0xffb99bff)),
-  LearningFolderColor('orange', '橙色', Color(0xffff9366)),
+  LearningFolderColor('blue', '蓝色', AppLearningPalette.folderBlue),
+  LearningFolderColor('teal', '青色', AppLearningPalette.folderTeal),
+  LearningFolderColor('green', '绿色', AppLearningPalette.folderGreen),
+  LearningFolderColor('yellow', '黄色', AppLearningPalette.folderYellow),
+  LearningFolderColor('pink', '粉色', AppLearningPalette.folderPink),
+  LearningFolderColor('purple', '紫色', AppLearningPalette.folderPurple),
+  LearningFolderColor('orange', '橙色', AppLearningPalette.folderOrange),
 ];
 
 LearningFolderIcon learningFolderIcon(String id) =>
@@ -78,11 +80,13 @@ class LearningFolderBadge extends StatelessWidget {
     final color = learningFolderColor(colorId).color;
     final dark = Theme.of(context).brightness == Brightness.dark;
     final background = Color.lerp(
-      dark ? Colors.black : Colors.white,
+      dark ? AppPalette.black : AppPalette.white,
       color,
       0.18,
     )!;
-    final foreground = dark ? color : Color.lerp(Colors.black, color, 0.52)!;
+    final foreground = dark
+        ? color
+        : Color.lerp(AppPalette.black, color, 0.52)!;
     return Container(
       width: size,
       height: size,
@@ -118,7 +122,7 @@ class LearningFolderGlyph extends StatelessWidget {
         size: Size.square(size),
         painter: _LearningGlyphPainter(
           iconId,
-          color ?? IconTheme.of(context).color ?? Colors.black,
+          color ?? IconTheme.of(context).color ?? AppPalette.black,
         ),
       );
     }

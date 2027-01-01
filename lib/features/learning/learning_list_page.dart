@@ -12,6 +12,7 @@ import '../../models/learning_subject_folder.dart';
 import 'learning_folder_appearance.dart';
 import '../../services/bilibili_service.dart';
 import '../../services/learning_list_service.dart';
+import '../../theme/glass.dart';
 import 'learning_video_launcher.dart';
 import '../../../core/ui/ui.dart';
 
@@ -287,13 +288,12 @@ class _LearningListPageState extends State<LearningListPage> {
 
   /// 询问后移除单个视频分 P，避免误触清掉同一视频的其他学习计划。
   Future<void> _confirmRemove(LearningListEntry entry) async {
-    final bool? confirmed = await showDialog<bool>(
+    final bool? confirmed = await showAppGlassDialog<bool>(
       context: context,
-      builder: (BuildContext dialogContext) => AlertDialog(
-        title: const Text('移出学习清单'),
-        content: Text(
-          '确定移除“${entry.title}”的 P${entry.partPageNumber} 吗？观看记录和笔记不会被删除。',
-        ),
+      builder: (BuildContext dialogContext) => AppGlassAlertDialog(
+        title: '移出学习清单',
+        content:
+            '确定移除“${entry.title}”的 P${entry.partPageNumber} 吗？观看记录和笔记不会被删除。',
         actions: <Widget>[
           TextButton(
             // 取消函数只关闭确认框，保持学习任务不变。
@@ -373,11 +373,11 @@ class _LearningListPageState extends State<LearningListPage> {
   }
 
   Future<void> _removeSelected() async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showAppGlassDialog<bool>(
       context: context,
-      builder: (dialog) => AlertDialog(
-        title: const Text('移除所选学习任务'),
-        content: Text('移除 ${_selected.length} 条任务？观看记录和笔记保留。'),
+      builder: (dialog) => AppGlassAlertDialog(
+        title: '移除所选学习任务',
+        content: '移除 ${_selected.length} 条任务？观看记录和笔记保留。',
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialog, false),
@@ -570,9 +570,8 @@ class _LearningListPageState extends State<LearningListPage> {
                                         filled: true,
                                         fillColor: colors.surfaceContainerLow,
                                         border: OutlineInputBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            12,
-                                          ),
+                                          borderRadius:
+                                              sheet.tokens.radii.panelSmall,
                                           borderSide: BorderSide.none,
                                         ),
                                         errorText: error,
@@ -615,7 +614,7 @@ class _LearningListPageState extends State<LearningListPage> {
                                                 'learning-folder-icon-${item.id}',
                                               ),
                                               borderRadius:
-                                                  BorderRadius.circular(10),
+                                                  sheet.tokens.radii.chip,
                                               onTap: saving
                                                   ? null
                                                   : () => updateSheet(
@@ -625,7 +624,7 @@ class _LearningListPageState extends State<LearningListPage> {
                                                 margin: const EdgeInsets.all(3),
                                                 decoration: BoxDecoration(
                                                   borderRadius:
-                                                      BorderRadius.circular(10),
+                                                      sheet.tokens.radii.chip,
                                                   color: item.id == iconId
                                                       ? colors.primaryContainer
                                                       : colors
@@ -635,7 +634,10 @@ class _LearningListPageState extends State<LearningListPage> {
                                                         ? Theme.of(
                                                             sheet,
                                                           ).colorScheme.primary
-                                                        : Colors.transparent,
+                                                        : sheet
+                                                              .tokens
+                                                              .colors
+                                                              .transparent,
                                                     width: 2,
                                                   ),
                                                 ),
@@ -677,9 +679,8 @@ class _LearningListPageState extends State<LearningListPage> {
                                           key: Key(
                                             'learning-folder-color-${item.id}',
                                           ),
-                                          borderRadius: BorderRadius.circular(
-                                            24,
-                                          ),
+                                          borderRadius:
+                                              sheet.tokens.radii.panel,
                                           onTap: saving
                                               ? null
                                               : () => updateSheet(
@@ -699,7 +700,10 @@ class _LearningListPageState extends State<LearningListPage> {
                                                         ? Theme.of(sheet)
                                                               .colorScheme
                                                               .onSurface
-                                                        : Colors.transparent,
+                                                        : sheet
+                                                              .tokens
+                                                              .colors
+                                                              .transparent,
                                                     width: 2,
                                                   ),
                                                 ),
@@ -707,7 +711,7 @@ class _LearningListPageState extends State<LearningListPage> {
                                                     ? const Icon(
                                                         Icons.check,
                                                         size: 17,
-                                                        color: Colors.black,
+                                                        color: AppPalette.black,
                                                       )
                                                     : null,
                                               ),
@@ -787,12 +791,12 @@ class _LearningListPageState extends State<LearningListPage> {
   }
 
   Future<bool> _deleteFolder(LearningSubjectFolder folder) async {
-    final bool? confirmed = await showDialog<bool>(
+    final bool? confirmed = await showAppGlassDialog<bool>(
       context: context,
-      builder: (dialog) => AlertDialog(
+      builder: (dialog) => AppGlassAlertDialog(
         scrollable: true,
-        title: const Text('删除学科分组'),
-        content: Text('删除“${folder.name}”？组内学习任务会移到“未分组”，学习进度、观看记录和笔记保留。'),
+        title: '删除学科分组',
+        content: '删除“${folder.name}”？组内学习任务会移到“未分组”，学习进度、观看记录和笔记保留。',
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.pop(dialog, false),
@@ -882,7 +886,9 @@ class _LearningListPageState extends State<LearningListPage> {
 
   /// 返回最近 7 天内标记完成的任务数，作为本周进度概览的计算口径。
   int get _weekDoneCount {
-    final DateTime weekStart = DateTime.now().subtract(const Duration(days: 7));
+    final DateTime weekStart = DateTime.now().subtract(
+      const Duration(days: 7), // token-allow: 逻辑时长，本周目标任务统计窗口（最近 7 天）
+    );
     return _entries
         .where(
           (LearningListEntry entry) =>
@@ -928,7 +934,7 @@ class _LearningListPageState extends State<LearningListPage> {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
         color: AppTheme.sunkenOf(context),
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: context.tokens.radii.pill,
         border: Border.all(color: AppTheme.ruleOf(context)),
       ),
       child: Text(
@@ -992,7 +998,7 @@ class _LearningListPageState extends State<LearningListPage> {
                     width: 96,
                     height: 60,
                     child: ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: context.tokens.radii.panelSmall,
                       child: _buildThumbnail(entry),
                     ),
                   ),
@@ -1075,7 +1081,7 @@ class _LearningListPageState extends State<LearningListPage> {
                       child: LinearProgressIndicator(
                         value: completed ? 1 : progress,
                         minHeight: 5,
-                        borderRadius: BorderRadius.circular(999),
+                        borderRadius: context.tokens.radii.pill,
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -1231,7 +1237,7 @@ class _LearningListPageState extends State<LearningListPage> {
             LinearProgressIndicator(
               value: percent,
               minHeight: 6,
-              borderRadius: BorderRadius.circular(999),
+              borderRadius: context.tokens.radii.pill,
             ),
             const SizedBox(height: 10),
             Row(
