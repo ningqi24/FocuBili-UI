@@ -405,6 +405,31 @@ void main() {
     );
   });
 
+  /// 验证 390 宽窄屏下分享预览弹窗用 FittedBox 缩放固定宽度海报，不溢出。
+  testWidgets('窄屏 390 宽下笔记分享预览不溢出', (WidgetTester tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final VideoNoteService service = await _createPageNoteService();
+    final File frame = File('assets/icon/focubili_icon.png').absolute;
+    await tester.pumpWidget(
+      appTestApp(
+        home: VideoNoteDetailPage(
+          note: _createPageNote(framePath: frame.path),
+          noteService: service,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('share-note-from-detail')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('笔记分享预览'), findsOneWidget);
+    expect(find.byType(VideoNoteShareCard), findsOneWidget);
+    expect(find.byType(FittedBox), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
   /// 验证视频来源卡会传递正确分P和时间点，未保存退出时必须确认。
   testWidgets('详情来源可跳转对应分P时间点且退出前提醒保存', (WidgetTester tester) async {
     final VideoNoteService service = await _createPageNoteService();

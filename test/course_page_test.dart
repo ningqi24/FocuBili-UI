@@ -5,6 +5,8 @@ import 'package:focubili/features/classroom/course_page.dart';
 import 'package:focubili/models/video_preview.dart';
 import 'package:focubili/services/bilibili_course_service.dart';
 
+import 'support/app_test_harness.dart';
+
 /// 只记录调用的替身服务，避免访问网络，也不触发真实播放器。
 class _RecordingCourseService implements BilibiliCourseService {
   _RecordingCourseService({this.error});
@@ -48,7 +50,7 @@ void main() {
   ) async {
     final service = _RecordingCourseService();
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: CoursePage(
           uri: Uri.parse('https://www.bilibili.com/cheese/play/ss42'),
           service: service,
@@ -76,7 +78,7 @@ void main() {
       error: const CourseLookupException('需要登录购买账号'),
     );
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: CoursePage(
           uri: Uri.parse('https://www.bilibili.com/cheese/play/ss42'),
           service: service,

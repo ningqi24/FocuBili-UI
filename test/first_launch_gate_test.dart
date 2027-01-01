@@ -5,13 +5,15 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:focubili/features/onboarding/first_launch_gate.dart';
 import 'package:focubili/services/first_launch_service.dart';
 
+import 'support/app_test_harness.dart';
+
 /// 为首次启动门禁创建一个可识别的测试主页。
 Widget _buildGate({
   Future<void> Function()? exitApplication,
   Future<void> Function(BuildContext context)? openLoginPage,
   VoidCallback? onReady,
 }) {
-  return MaterialApp(
+  return appTestApp(
     home: FirstLaunchGate(
       exitApplication: exitApplication,
       openLoginPage: openLoginPage,

@@ -8,12 +8,15 @@ import 'package:focubili/core/theme/app_theme.dart';
 import 'package:focubili/features/focus/focus_timer_controller.dart';
 import 'package:focubili/features/focus/focus_timer_scope.dart';
 import 'package:focubili/features/home/home_page.dart';
+import 'package:focubili/features/learning/learning_folder_appearance.dart';
 import 'package:focubili/features/learning/learning_list_page.dart';
 import 'package:focubili/features/shell/main_shell.dart';
 import 'package:focubili/models/learning_list_entry.dart';
 import 'package:focubili/models/video_preview.dart';
 import 'package:focubili/services/bilibili_auth_service.dart';
 import 'package:focubili/services/learning_list_service.dart';
+import 'package:focubili/theme/glass.dart';
+import 'package:focubili/theme/palettes/learning.dart';
 import 'support/app_test_harness.dart';
 
 /// 创建没有远程封面的单P测试视频，保证清单页面测试不依赖网络图片加载。
@@ -314,5 +317,34 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  /// 验证学习清单卡片零玻璃，删除分组确认走玻璃弹窗，分组色板来自域调色板。
+  testWidgets('学习清单卡片零玻璃且删除分组确认走玻璃弹窗', (WidgetTester tester) async {
+    final service = await _learningListService();
+    await service.addVideo(_learningVideo());
+    final state = await service.createFolder(
+      '数学',
+      iconId: 'sigma',
+      colorId: 'blue',
+    );
+    await tester.pumpWidget(
+      appTestApp(home: LearningListPage(learningListService: service)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(BackdropFilter), findsNothing);
+    expect(learningFolderColor('blue').color, AppLearningPalette.folderBlue);
+    expect(learningFolderColor('blue').color, isNot(Colors.blue));
+
+    final folderId = state.folders.single.id;
+    await tester.tap(find.byKey(Key('manage-learning-folder-$folderId')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('delete-learning-folder')));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AppGlassAlertDialog), findsOneWidget);
+    expect(find.text('删除学科分组'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

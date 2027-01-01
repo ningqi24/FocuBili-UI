@@ -11,6 +11,7 @@ import 'package:focubili/services/bilibili_service.dart';
 import 'package:focubili/services/bilibili_public_content_service.dart';
 import 'package:focubili/models/public_profile.dart';
 import 'learning_batch_test.dart' show video;
+import 'support/app_test_harness.dart';
 
 VideoPreview partsVideo() => VideoPreview(
   bvid: 'BVparts',
@@ -75,7 +76,7 @@ void main() {
     return LearningListService(preferencesLoader: () async => prefs);
   }
 
-  Widget host(LearningListService service, {double scale = 1}) => MaterialApp(
+  Widget host(LearningListService service, {double scale = 1}) => appTestApp(
     home: Builder(
       builder: (context) => MediaQuery(
         data: MediaQuery.of(
@@ -160,7 +161,7 @@ void main() {
     CollectionDetails details,
   ) async {
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: Builder(
           builder: (context) => Scaffold(
             body: TextButton(
