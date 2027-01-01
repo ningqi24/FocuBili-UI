@@ -268,7 +268,10 @@ void main() {
         ),
       );
       await settleFrames(tester);
-      await tester.tap(find.byKey(Key('manage-learning-folder-$folderId')));
+      final manageFinder = find.byKey(Key('manage-learning-folder-$folderId'));
+      await tester.ensureVisible(manageFinder);
+      await tester.pumpAndSettle();
+      await tester.tap(manageFinder);
       await settleFrames(tester);
       await tester.tap(find.byKey(const Key('delete-learning-folder')));
       await settleFrames(tester);

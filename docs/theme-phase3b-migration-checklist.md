@@ -242,7 +242,7 @@ profile 批次处理：`favorite_folder_card.dart` 保留 `Card` + `shape: Round
   - `lib/` 业务代码 **5 文件 / 27 处**：learning 3 文件 25 处（`learning_list_page.dart` 12、`learning_folder_appearance.dart` 11、`learning_add_sheet.dart` 2）、onboarding 1 文件 1 处（`first_launch_gate.dart`）、classroom 1 文件 1 处（`purchased_courses_page.dart`）。全库 `lib/` 设计令牌审计 **204 处 / 56 文件 → 177 处 / 51 文件**。
 - **域色与 palette 边界**：仅学科分组的 7 个固定外观色（用户保存的 `colorId` 对应色板，不随明暗/seedColor 变化）新建 **`AppLearningPalette`**（`lib/theme/palettes/learning.dart`，单独 commit 落库）；徽标黑/白混合基色用 `AppPalette.black` / `AppPalette.white`，页面其余颜色/圆角/进度条全部走 `context.tokens` / `ColorScheme`。无业务文件自造 token。
 - **玻璃**：确认/信息型弹窗 **7 处**改 `showAppGlassDialog` + `AppGlassAlertDialog` —— 学习清单移除单个分 P、移除所选任务、删除学科分组、批量添加部分视频详情读取失败（2 处）、首次启动大屏布局引导、登录引导。**保留不透明**：学习清单「移动到学科分组」`SimpleDialog`（选择型）、读取所选视频分 P 的进度弹窗（加载态）、已购课程「打开课程链接」`AlertDialog`（输入型）。`dialogTheme` 未改仍不透明；列表卡片/分组项零玻璃（截图断言 `BackdropFilter` 为 0）。
-- **`token-allow`**：本批新增 **4 处**（**43 → 47**，三方一致）：`learning_list_page.dart:890` 最近 7 天本周统计窗口、`learning_add_sheet.dart:189` 单条视频详情 30s 超时、`learning_add_sheet.dart:461` 合集列表 30s 超时、`first_launch_gate.dart:91` 协议阅读倒计时每秒刷新。全部为逻辑时长/超时，非视觉动效。
+- **`token-allow`**：本批新增 **4 处**（**43 → 47**，三方一致）：`learning_list_page.dart:889` 最近 7 天本周统计窗口、`learning_add_sheet.dart:189` 单条视频详情 30s 超时、`learning_add_sheet.dart:461` 合集列表 30s 超时、`first_launch_gate.dart:91` 协议阅读倒计时每秒刷新。全部为逻辑时长/超时，非视觉动效。
 - **`check_token_allow.py` 强制门**：已接入 `tool/precheck.py` 与 `.github/workflows/ci.yml` 的 `Dart analyze` job（独立步骤 `Check token-allow consistency`），本地和 CI 双门禁。**fail 处理**：脚本报 `附录缺少/多余` 或数量不一致时，按源码当前 `token-allow` 行号同步更新本节附录表格行号/摘要（同一 commit 提交），不得删除源码注释绕过；若某处已迁移为语义 token/动效 token，则删注释并同时删附录行；仅当确实新增逻辑定时/超时/业务约束时才同时加注释与附录行。
 - **CI 渲染走查**：新增 `test/learning_theme_capture_test.dart`（场景：学习清单与分组徽标、删除分组玻璃确认弹窗、首次启动协议页、已购课程页，明/暗各 2 = 8 张），`workflow_dispatch` 增加 `learning_scenarios` 列表并上传同一 artifact。
 - **统一口径核对（合并批 commit 后）**：剩余 **5 文件 / 16 处** —— search 4/9（`review_pr29_regression_test` 1、`search_content_filter_test` 5、`search_multi_part_fallback_test` 2、`search_page_layout_test` 1）、splash 1/7（`splash_screen_test`）。全库 `lib/` 设计令牌审计 **177 处 / 51 文件**，`token-allow` 豁免 **47 处**。
@@ -332,7 +332,7 @@ subscriptions 批：24 处（含历史页 100ms 纯调度时钟偏移，注释�
 | `lib/features/focus/player_focus_sheet.dart:193` | `const Duration(minutes: 5), // token-allow: 业务产品时长，每次续时固定 5 分钟` | 业务产品时长，续时固定 5 分钟 |
 | `lib/core/widgets/editable_card_board.dart:472` | `const Duration(milliseconds: 16), // token-allow: 逻辑时长，拖动边缘自动滚动 60fps 轮询` | 逻辑时长，拖动边缘自动滚动 60fps 轮询 |
 | `lib/features/common/video_favorites_batch_dialog.dart:264` | `const Duration(seconds: 30), // token-allow: 逻辑超时，逐条视频详情查询 30 秒上限` | 逻辑超时，逐条视频详情查询 30 秒上限 |
-| `lib/features/learning/learning_list_page.dart:890` | `const Duration(days: 7), // token-allow: 逻辑时长，本周目标任务统计窗口（最近 7 天）` | 逻辑时长，本周目标任务统计窗口 |
+| `lib/features/learning/learning_list_page.dart:889` | `const Duration(days: 7), // token-allow: 逻辑时长，本周目标任务统计窗口（最近 7 天）` | 逻辑时长，本周目标任务统计窗口 |
 | `lib/features/learning/learning_add_sheet.dart:189` | `const Duration(seconds: 30), // token-allow: 逻辑时长，单条视频详情读取超时` | 逻辑时长，单条视频详情读取超时 |
 | `lib/features/learning/learning_add_sheet.dart:461` | `const Duration(seconds: 30), // token-allow: 逻辑时长，合集视频列表读取超时` | 逻辑时长，合集视频列表读取超时 |
 | `lib/features/onboarding/first_launch_gate.dart:91` | `const Duration(seconds: 1), // token-allow: 逻辑时长，协议阅读倒计时每秒刷新` | 逻辑时长，协议阅读倒计时每秒刷新 |
