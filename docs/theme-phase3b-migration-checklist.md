@@ -8,7 +8,7 @@
 - 统计 `(?<![A-Za-z0-9_])MaterialApp\s*\(` 的**全部剩余出现次数**，不因文件已引用 `appTestApp` 就整文件跳过（同一文件内混合使用的裸壳也计入）。
 - **统一基线（`684a341` 重算）：93 个文件 / 321 处。** 此前旧口径为 88 文件 / 188 处（只统计整文件未引用 `appTestApp` 的裸壳，且排除 `widget_test` 与 `splash_screen_test`），已废止：188 + `widget_test` 112 + `splash_screen_test` 7 + 混合文件 `tablet_layout_test` 6 + `focus_dashboard_test` 3 + `learning_list_page_test` 5 = 321。此前批次记录里的旧数字只作历史留档；**现行一律以统一口径（93/321）为准**，各批次后的统一口径剩余数见「迁移状态 › 统一口径核对」。
 - **两套独立口径，禁止互相加减**：本清单的裸 `MaterialApp` 测试壳统计是 **Phase 3b 收口软指标**（清零即 Phase 3b 完成）；`python3 tool/check_design_tokens.py`（Phase 5 接 `--strict`/`--check` 强制门禁）统计的 `lib/` 设计令牌审计是 **Phase 5 硬指标**。两者分别计数，不可用一个数去减另一个。
-- **Phase 3b 收口条件**：测试壳线 = checklist 剩余裸 `MaterialApp` 清零（合并批后 5 文件/16 处，search 批后剩 splash 1 文件/7 处）；`lib/` 审计线 = 交给 Phase 5 收口（`check_design_tokens.py --strict` 清零；search 批后 155 处/48 文件）。两条线独立验收；不要求 Phase 3b 清零 lib 审计，也不允许用 lib 数字相减推算 checklist 剩余。
+- **Phase 3b 收口条件（已达成）**：测试壳线 = checklist 剩余裸 `MaterialApp` 清零 —— **splash 批后 0 文件 / 0 处**（合并批 5/16 → search 1/7 → splash 0/0）；`lib/` 审计线 = 交给 Phase 5 收口（`check_design_tokens.py --strict` 清零；splash 批后 **146 处 / 47 文件**）。两条线独立验收；不要求 Phase 3b 清零 lib 审计，也不允许用 lib 数字相减推算 checklist 剩余。
 - 用法：`appTestApp(home: ...)`，来自 `test/support/app_test_harness.dart`；带 `textScaler` / 字体 `builder` 的用例用 `builder:` 参数接原 lambda，`ThemeData(fontFamily: ...)` 改为在 `builder` 里 `Theme.of(context).copyWith(textTheme: ...apply(...))`。
 
 ## 按 feature 分组（统一基线 93 文件 · 321 处；当前剩余见文末）
@@ -306,12 +306,12 @@ profile 批次处理：`favorite_folder_card.dart` 保留 `Card` + `shape: Round
 - **分类口径**：① 真美学值（硬编码颜色/圆角/字号/曲线等，需迁 `context.tokens` 或 `palettes/`）；② 逻辑时长（requestTimeout、缓存 TTL、轮询周期等，标 `token-allow` 或明确豁免规则，不必改成 motion token）；③ 可删的冗余硬编码（重复/无效字面量）。
 - **注意**：`check_design_tokens.py` 的 `literal_duration` 规则会把逻辑超时也计入，当前 155 处中 duration 占比最高，盘点时优先区分逻辑时长与视觉动效，避免误改。
 
-### `token-allow` 附录（当前累计 51 处，全部为逻辑定时/超时/业务约束/系统回调）
+### `token-allow` 附录（当前累计 52 处，全部为逻辑定时/超时/业务约束/系统回调）
 
 subscriptions 批：24 处（含历史页 100ms 纯调度时钟偏移，注释已明确无视觉动画）。
 
 > 检索方式：**以第 2 列「上下文摘要 + token-allow 理由」为主要查找依据，第 1 列行号为辅助定位**；行号漂移时按摘要搜索即可。
-> 一致性校验：每次提交前 `python3 tool/precheck.py` 已自动调用 `tool/check_token_allow.py`，强制核对「行内 `token-allow` 注释行数 = `check_design_tokens.py` 豁免处数 = 附录表格行数」且三者逐行行号一致、摘要非空。focus 批新增 17 处，全部为逻辑时长/业务约束/缓存 TTL，无视觉停留或动效曲线（礼花曲线走 `context.motionCurve`、纸屑圆角走 `AppFocusPalette.confettiPieceRadius`，均未进 allow）。common 批新增 2 处（自动滚动 16ms 轮询节拍、lookupVideo 30s 超时），共 43 处；合并批新增 4 处（学习清单 7 天统计窗口、批量读取详情 30s 超时 ×2、协议倒计时 1s 周期），共 47 处；search 批新增 4 处（候选词输入防抖 350ms、发布日期相对时间 1 小时/1 天/7 天换算），共 **51 处**；当前注释行数与审计豁免命中数一致。CI 的 `Dart analyze` job 与本地 `precheck.py` 均运行 `tool/check_token_allow.py`，失败时按源码新行号同步附录或删除已迁移项（见合并批条目）。
+> 一致性校验：每次提交前 `python3 tool/precheck.py` 已自动调用 `tool/check_token_allow.py`，强制核对「行内 `token-allow` 注释行数 = `check_design_tokens.py` 豁免处数 = 附录表格行数」且三者逐行行号一致、摘要非空。focus 批新增 17 处，全部为逻辑时长/业务约束/缓存 TTL，无视觉停留或动效曲线（礼花曲线走 `context.motionCurve`、纸屑圆角走 `AppFocusPalette.confettiPieceRadius`，均未进 allow）。common 批新增 2 处（自动滚动 16ms 轮询节拍、lookupVideo 30s 超时），共 43 处；合并批新增 4 处（学习清单 7 天统计窗口、批量读取详情 30s 超时 ×2、协议倒计时 1s 周期），共 47 处；search 批新增 4 处（候选词输入防抖 350ms、发布日期相对时间 1 小时/1 天/7 天换算），共 51 处；splash 批新增 1 处（启动预热 8 秒逻辑超时），共 **52 处**；当前注释行数与审计豁免命中数一致。CI 的 `Dart analyze` job 与本地 `precheck.py` 均运行 `tool/check_token_allow.py`，失败时按源码新行号同步附录或删除已迁移项（见合并批条目）。
 
 | 位置 | 上下文摘要 | 理由 |
 | --- | --- | --- |
@@ -366,6 +366,7 @@ subscriptions 批：24 处（含历史页 100ms 纯调度时钟偏移，注释�
 | `lib/features/search/search_page.dart:1385` | `const Duration(hours: 1) // token-allow: 逻辑时长，发布日期相对时间换算` | 逻辑时长，发布日期相对时间换算 |
 | `lib/features/search/search_page.dart:1392` | `const Duration(days: 1) // token-allow: 逻辑时长，发布日期相对时间换算` | 逻辑时长，发布日期相对时间换算 |
 | `lib/features/search/search_page.dart:1398` | `const Duration(days: 7) // token-allow: 逻辑时长，发布日期相对时间换算` | 逻辑时长，发布日期相对时间换算 |
+| `lib/features/splash/splash_screen.dart:111` | `seconds: 8, // token-allow: 逻辑超时，启动预热最长等待 8 秒` | 逻辑超时，启动预热最长等待 8 秒 |
 
 ## 技术债 / 已知问题
 
