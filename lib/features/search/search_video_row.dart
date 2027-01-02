@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../theme/tokens.dart';
 
 /// 让搜索结果的封面、标题和操作随实际宽度与文字大小排布。
 class SearchVideoRow extends StatelessWidget {
@@ -71,7 +72,7 @@ class SearchVideoRow extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: AppTheme.sunkenOf(context),
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: context.tokens.radii.pill,
         border: Border.all(color: AppTheme.ruleOf(context)),
       ),
       child: Padding(
@@ -176,10 +177,10 @@ class SearchVideoRow extends StatelessWidget {
           160.0,
         );
         return Material(
-          color: Colors.transparent,
+          color: context.tokens.colors.transparent,
           child: InkWell(
             key: rowKey,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: context.tokens.radii.panelSmall,
             onTap: onTap,
             child: Padding(
               // 右侧留出桌面滚动条区域，避免更多菜单被滚动条抢走点击。

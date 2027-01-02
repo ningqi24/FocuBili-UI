@@ -277,9 +277,12 @@ class _SearchPageState extends State<SearchPage> {
       return;
     }
     setState(() {});
-    _suggestionDebounce = Timer(const Duration(milliseconds: 350), () {
-      unawaited(_loadSuggestions(input));
-    });
+    _suggestionDebounce = Timer(
+      const Duration(milliseconds: 350), // token-allow: 逻辑时长，候选词输入防抖
+      () {
+        unawaited(_loadSuggestions(input));
+      },
+    );
   }
 
   /// 请求并显示与当前输入完全对应的候选词，忽略已经过时的异步结果。
@@ -562,13 +565,13 @@ class _SearchPageState extends State<SearchPage> {
   /// 先询问用户，只有明确确认后才清空设备中的全部搜索记录。
   Future<void> _clearSearchHistory() async {
     final bool confirmed =
-        await showDialog<bool>(
+        await showAppGlassDialog<bool>(
           context: context,
           builder: (BuildContext dialogContext) {
-            return AlertDialog(
+            return AppGlassAlertDialog(
               key: const Key('clear-search-history-dialog'),
-              title: const Text('清除搜索记录？'),
-              content: const Text('确定清除全部搜索记录吗？此操作无法撤销。'),
+              title: '清除搜索记录？',
+              content: '确定清除全部搜索记录吗？此操作无法撤销。',
               actions: <Widget>[
                 TextButton(
                   key: const Key('cancel-clear-search-history'),
@@ -705,7 +708,10 @@ class _SearchPageState extends State<SearchPage> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(content: Text(message), duration: const Duration(seconds: 3)),
+        SnackBar(
+          content: Text(message),
+          duration: context.tokens.motion.snackBar,
+        ),
       );
   }
 
@@ -784,14 +790,13 @@ class _SearchPageState extends State<SearchPage> {
       return;
     }
     final bool confirmed =
-        await showDialog<bool>(
+        await showAppGlassDialog<bool>(
           context: context,
           builder: (BuildContext dialogContext) {
-            return AlertDialog(
-              title: const Text('取消加入学习清单？'),
-              content: Text(
-                '这只会移除 P${video.initialPart.pageNumber} 的学习任务，不会删除同视频其他 P、观看记录和笔记。',
-              ),
+            return AppGlassAlertDialog(
+              title: '取消加入学习清单？',
+              content:
+                  '这只会移除 P${video.initialPart.pageNumber} 的学习任务，不会删除同视频其他 P、观看记录和笔记。',
               actions: <Widget>[
                 TextButton(
                   // 取消按钮函数关闭询问框并保留当前学习任务。
@@ -1375,14 +1380,23 @@ class _SearchPageState extends State<SearchPage> {
     }
     final DateTime now = DateTime.now();
     final Duration difference = now.difference(dateTime);
-    if (!difference.isNegative && difference < const Duration(hours: 1)) {
+    if (!difference.isNegative &&
+        difference <
+            const Duration(hours: 1) // token-allow: 逻辑时长，发布日期相对时间换算
+            ) {
       final int minutes = difference.inMinutes.clamp(1, 59).toInt();
       return '$minutes分钟前';
     }
-    if (!difference.isNegative && difference < const Duration(days: 1)) {
+    if (!difference.isNegative &&
+        difference <
+            const Duration(days: 1) // token-allow: 逻辑时长，发布日期相对时间换算
+            ) {
       return '${difference.inHours}小时前';
     }
-    if (!difference.isNegative && difference < const Duration(days: 7)) {
+    if (!difference.isNegative &&
+        difference <
+            const Duration(days: 7) // token-allow: 逻辑时长，发布日期相对时间换算
+            ) {
       return '${difference.inDays}天前';
     }
     final String month = dateTime.month.toString().padLeft(2, '0');
@@ -1509,7 +1523,7 @@ class _SearchPageState extends State<SearchPage> {
       // 搜索页没有 AppBar，Scaffold 的 body 边界与其它页不同，自己再铺一层
       // 不透明底色时，底栏下方会和 body 内的内容产生色差。让背景透明，
       // 整块底色统一由下面的 ColoredBox 负责，边界就消失了。
-      backgroundColor: Colors.transparent,
+      backgroundColor: context.tokens.colors.transparent,
       // 底部不额外留出安全区内边距：否则内容到不了底栏区域，
       // 玻璃在那一块只能采到 Scaffold 底色，看起来就是一层遮罩。
       // 只保留顶部状态栏内边距；底部交给各结果列表自己预留，让 body 铺满整屏，
@@ -1607,7 +1621,7 @@ class _SearchPageState extends State<SearchPage> {
               height: 48,
               decoration: BoxDecoration(
                 color: AppTheme.sunkenOf(context),
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: context.tokens.radii.control,
                 // 聚焦时用 2px 静谧蓝描边提示输入位置。
                 border: focused
                     ? Border.all(color: colors.primary, width: 2)
@@ -1730,7 +1744,7 @@ class _SearchPageState extends State<SearchPage> {
             key: ValueKey<String>('search-suggestion-$index-$suggestion'),
             // 候选词点击函数立即执行所选关键词搜索。
             onTap: () => _selectSuggestedQuery(suggestion),
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: context.tokens.radii.controlSmall,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
               child: _buildHighlightedSuggestion(suggestion),
@@ -1916,7 +1930,7 @@ class _SearchPageState extends State<SearchPage> {
                     ).colorScheme.surfaceContainerHighest,
                     side: BorderSide.none,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: context.tokens.radii.chip,
                     ),
                     label: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 220),
@@ -2073,7 +2087,7 @@ class _SearchPageState extends State<SearchPage> {
             DecoratedBox(
               decoration: BoxDecoration(
                 color: Theme.of(context).colorScheme.primaryContainer,
-                borderRadius: BorderRadius.circular(4),
+                borderRadius: context.tokens.radii.micro,
               ),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
@@ -2260,7 +2274,7 @@ class _SearchPageState extends State<SearchPage> {
       width: width,
       height: width * 9 / 16,
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: context.tokens.radii.panelSmall,
         child: Stack(
           fit: StackFit.expand,
           children: <Widget>[
@@ -2299,7 +2313,7 @@ class _SearchPageState extends State<SearchPage> {
     return ColoredBox(
       color: Theme.of(context).colorScheme.surfaceContainerHighest,
       child: const Center(
-        child: Icon(Icons.image_outlined, color: Colors.black38),
+        child: Icon(Icons.image_outlined, color: AppMediaPalette.loadingScrim),
       ),
     );
   }
@@ -2316,14 +2330,16 @@ class _SearchPageState extends State<SearchPage> {
   Widget _buildThumbnailBadge(String text) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.72),
-        borderRadius: BorderRadius.circular(4),
+        color: AppMediaPalette.badgeSoft,
+        borderRadius: context.tokens.radii.xs,
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
         child: Text(
           text,
-          style: const TextStyle(color: Colors.white, fontSize: 11),
+          style: Theme.of(
+            context,
+          ).textTheme.labelSmall?.copyWith(color: AppMediaPalette.onMedia),
         ),
       ),
     );

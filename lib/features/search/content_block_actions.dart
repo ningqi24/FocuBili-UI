@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../services/content_blocklist_service.dart';
+import '../../theme/tokens.dart';
 
 /// Shared immediate block + undo behavior for search and player menus.
 class ContentBlockActions {
@@ -84,8 +85,6 @@ class _BlockNotice {
 class _BlockFeedbackChannel {
   _BlockFeedbackChannel(this._messenger);
 
-  static const _normalDuration = Duration(seconds: 4);
-  static const _accessibleInfoDuration = Duration(seconds: 8);
   final ScaffoldMessengerState _messenger;
   _BlockNotice? _shown;
   _BlockNotice? _next;
@@ -110,11 +109,14 @@ class _BlockFeedbackChannel {
     }
     final accessible = MediaQuery.accessibleNavigationOf(notice.context);
     final undo = notice.undo;
+    final tokens = notice.context.tokens;
     final controller = _messenger.showSnackBar(
       SnackBar(
         // With an action, null defaults to a persistent SnackBar.
         persist: accessible && undo != null,
-        duration: accessible ? _accessibleInfoDuration : _normalDuration,
+        duration: accessible
+            ? tokens.motion.snackBarNotice * 2
+            : tokens.motion.snackBarNotice,
         showCloseIcon: true,
         content: Builder(
           builder: (context) {
