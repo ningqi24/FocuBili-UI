@@ -5,10 +5,13 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:focubili/features/splash/splash_handwriting.dart';
 import 'package:focubili/features/splash/splash_screen.dart';
+import 'package:focubili/theme/theme.dart';
+
+import 'support/app_test_harness.dart';
 
 void main() {
   testWidgets('启动页绘制手写动画而不是静态图', (WidgetTester tester) async {
-    await tester.pumpWidget(const MaterialApp(home: SplashScreen()));
+    await tester.pumpWidget(appTestApp(home: const SplashScreen()));
     await tester.pump(const Duration(milliseconds: 100));
 
     // 手写动画是一块 CustomPaint，不再有图片组件。
@@ -18,7 +21,7 @@ void main() {
   });
 
   testWidgets('书写动画会持续推进直到写完', (WidgetTester tester) async {
-    await tester.pumpWidget(const MaterialApp(home: SplashScreen()));
+    await tester.pumpWidget(appTestApp(home: const SplashScreen()));
     await tester.pump(const Duration(milliseconds: 200));
     final CustomPaint early = tester.widget<CustomPaint>(
       find.byKey(const Key('splash-handwriting')),
@@ -40,10 +43,7 @@ void main() {
 
   testWidgets('深色模式同样能完成首帧绘制', (WidgetTester tester) async {
     await tester.pumpWidget(
-      MaterialApp(
-        theme: ThemeData(brightness: Brightness.dark),
-        home: const SplashScreen(),
-      ),
+      appTestApp(themeMode: ThemeMode.dark, home: const SplashScreen()),
     );
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.byKey(const Key('splash-handwriting')), findsOneWidget);
@@ -52,8 +52,8 @@ void main() {
 
   testWidgets('启动门控至少展示书写与停留时长', (WidgetTester tester) async {
     await tester.pumpWidget(
-      const MaterialApp(
-        home: SplashGate(
+      appTestApp(
+        home: const SplashGate(
           warmUp: _fastWarmUp,
           child: Scaffold(body: Text('主界面')),
         ),
@@ -77,7 +77,7 @@ void main() {
   testWidgets('资源加载完成前保持启动页', (WidgetTester tester) async {
     final Completer<void> pending = Completer<void>();
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: SplashGate(
           warmUp: () => pending.future,
           child: const Scaffold(body: Text('主界面')),
@@ -101,7 +101,7 @@ void main() {
   testWidgets('资源加载超时后仍进入主界面', (WidgetTester tester) async {
     final Completer<void> pending = Completer<void>();
     await tester.pumpWidget(
-      MaterialApp(
+      appTestApp(
         home: SplashGate(
           warmUp: () => pending.future,
           child: const Scaffold(body: Text('主界面')),
@@ -121,13 +121,80 @@ void main() {
 
   testWidgets('关闭启动页时直接显示主界面', (WidgetTester tester) async {
     await tester.pumpWidget(
-      const MaterialApp(
-        home: SplashGate(enabled: false, child: Scaffold(body: Text('主界面'))),
+      appTestApp(
+        home: const SplashGate(
+          enabled: false,
+          child: Scaffold(body: Text('主界面')),
+        ),
       ),
     );
 
     expect(find.text('主界面'), findsOneWidget);
     expect(find.byType(SplashScreen), findsNothing);
+  });
+
+  testWidgets('首帧主题恢复：系统浅色 + 用户选深色时启动页仍为恒白底且笔迹用深色强调色', (
+    WidgetTester tester,
+  ) async {
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+    await tester.pumpWidget(
+      appTestApp(
+        initialTheme: const AppThemeBootstrap(mode: ThemeMode.dark),
+        home: const SplashScreen(),
+      ),
+    );
+    final BuildContext context = tester.element(
+      find.byKey(const Key('splash-handwriting')),
+    );
+    final ThemeData theme = Theme.of(context);
+    final AppSemanticTokens tokens = context.tokens;
+    expect(theme.brightness, Brightness.dark);
+    expect(tokens.colors.splashBackground, AppPalette.white);
+    final Scaffold scaffold = tester.widget<Scaffold>(
+      find.byType(Scaffold).first,
+    );
+    expect(scaffold.backgroundColor, AppPalette.white);
+    final CustomPaint paint = tester.widget<CustomPaint>(
+      find.byKey(const Key('splash-handwriting')),
+    );
+    expect(
+      (paint.painter! as SplashHandwritingPainter).color,
+      tokens.colors.splashInk,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('首帧主题恢复：系统深色 + 用户选浅色时启动页仍为恒白底且笔迹用浅色强调色', (
+    WidgetTester tester,
+  ) async {
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+    await tester.pumpWidget(
+      appTestApp(
+        initialTheme: const AppThemeBootstrap(mode: ThemeMode.light),
+        home: const SplashScreen(),
+      ),
+    );
+    final BuildContext context = tester.element(
+      find.byKey(const Key('splash-handwriting')),
+    );
+    final ThemeData theme = Theme.of(context);
+    final AppSemanticTokens tokens = context.tokens;
+    expect(theme.brightness, Brightness.light);
+    expect(tokens.colors.splashBackground, AppPalette.white);
+    final Scaffold scaffold = tester.widget<Scaffold>(
+      find.byType(Scaffold).first,
+    );
+    expect(scaffold.backgroundColor, AppPalette.white);
+    final CustomPaint paint = tester.widget<CustomPaint>(
+      find.byKey(const Key('splash-handwriting')),
+    );
+    expect(
+      (paint.painter! as SplashHandwritingPainter).color,
+      tokens.colors.splashInk,
+    );
+    expect(tester.takeException(), isNull);
   });
 
   test('手写笔顺覆盖整个单词且可分段截取', () {

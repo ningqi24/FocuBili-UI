@@ -152,6 +152,11 @@ jobs:
             echo "=== running search scenario: $s ==="
             timeout 90s flutter test --no-pub --dart-define=BETA3_CAPTURE_DIR=captures/profile-theme --plain-name "$s" test/search_theme_capture_test.dart || rc=1
           done
+          splash_scenarios=('启动页明暗截图' '冷启动首帧主题恢复截图')
+          for s in "${splash_scenarios[@]}"; do
+            echo "=== running splash scenario: $s ==="
+            timeout 90s flutter test --no-pub --dart-define=BETA3_CAPTURE_DIR=captures/profile-theme --plain-name "$s" test/splash_theme_capture_test.dart || rc=1
+          done
           ls -la captures/profile-theme || true
           exit $rc
 
