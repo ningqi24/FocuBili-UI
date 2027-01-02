@@ -332,7 +332,8 @@ void main() {
       );
       await tester.testTextInput.receiveAction(TextInputAction.search);
       await settleFrames(tester);
-      expect(find.text('没有找到相关公开视频，可以调整筛选或更换关键词。'), findsOneWidget);
+      // 空结果页：加载到第 1 页但没有任何结果时显示“暂无符合筛选条件”空状态。
+      expect(find.text('已加载结果中暂无符合筛选条件的视频。'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await capture(
         tester,
