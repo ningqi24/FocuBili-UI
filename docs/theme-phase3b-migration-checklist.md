@@ -292,6 +292,7 @@ profile 批次处理：`favorite_folder_card.dart` 保留 `Card` + `shape: Round
 - **涟漪排查**：引用 `SearchPage`/`SearchVideoRow` 的其他测试（`app_text_scale_test`、`tablet_layout_test`、`user_search_test`、`widget_test`）均已使用 `appTestApp`；`widget_test.dart` 未新增裸壳。CI `Dart test` 跑全量回归。
 - **CI 渲染走查**：新增 `test/search_theme_capture_test.dart`，4 场景共 8 张明/暗截图 —— 搜索结果高亮/匹配文字（候选词前缀高亮）、搜索框聚焦态（2px 主色描边）、空结果状态（无历史）、搜索历史与候选词列表；`workflow_dispatch` 增加 `search_scenarios` 列表。
 - **统一口径核对（search commit 后）**：剩余 **1 文件 / 7 处**（`splash_screen_test.dart`）；全库 `lib/` 审计 **155 处 / 48 文件**，`token-allow` 豁免 **51 处**。
+- **search 走查结果（已完成，commit `00fa79e`）**：4 场景 8 张明/暗截图全部人工复核通过（搜索框聚焦态明暗 2px 主色描边、候选词前缀高亮与历史 chip 明暗、搜索历史与候选词列表明暗、空结果状态明暗）。首轮走查发现并修复 1 个问题：空结果场景断言文案与真实空态不符（提交搜索后进入「已加载结果中暂无符合筛选条件的视频。」分支，而非初始无结果文案）→ 修正 capture 断言。修复后重跑 `workflow_dispatch`（run 53290310189，head `00fa79e`）4/4 成功（Dart analyze / Dart test / Android debug / Windows debug），8 张图复核通过。
 
 ### splash 批固定约束（不可违反）
 
