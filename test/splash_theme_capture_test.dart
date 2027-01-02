@@ -134,12 +134,6 @@ void main() {
     ),
   );
 
-  Future<void> settleFrames(WidgetTester tester) async {
-    for (var i = 0; i < 20; i++) {
-      await tester.pump(const Duration(milliseconds: 40));
-    }
-  }
-
   Future<void> capture(WidgetTester tester, GlobalKey key, String name) async {
     const directory = String.fromEnvironment('BETA3_CAPTURE_DIR');
     if (directory.isEmpty) return;
