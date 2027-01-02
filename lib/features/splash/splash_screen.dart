@@ -2,18 +2,16 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../theme/tokens.dart';
 import 'splash_handwriting.dart';
 
 /// 启动页：白底上用手写动画写出「FocuBili」，写完停留片刻再交给主界面。
 class SplashScreen extends StatefulWidget {
   /// 创建启动页；动画时长可通过 [duration] 缩短，便于测试。
-  const SplashScreen({super.key, this.duration = _defaultDuration});
+  const SplashScreen({super.key, this.duration});
 
-  /// 默认书写时长；写完后的停留与淡出由 [SplashGate] 统一控制。
-  static const Duration _defaultDuration = Duration(milliseconds: 1600);
-
-  /// 笔画从空白写到完整的时长。
-  final Duration duration;
+  /// 笔画从空白写到完整的时长；为空时取语义动效 token。
+  final Duration? duration;
 
   @override
   State<SplashScreen> createState() => _SplashScreenState();
@@ -21,13 +19,17 @@ class SplashScreen extends StatefulWidget {
 
 class _SplashScreenState extends State<SplashScreen>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
+  late final AnimationController _controller = AnimationController(vsync: this);
+  bool _started = false;
 
   @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(vsync: this, duration: widget.duration)
-      ..forward();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _controller.duration = widget.duration ?? context.tokens.motion.splashWrite;
+    if (!_started) {
+      _started = true;
+      _controller.forward();
+    }
   }
 
   @override
@@ -38,13 +40,11 @@ class _SplashScreenState extends State<SplashScreen>
 
   @override
   Widget build(BuildContext context) {
-    // 品牌色：深色模式用更亮的粉保证对比度，浅色直接用 B站粉。
-    final Color ink = Theme.of(context).brightness == Brightness.dark
-        ? const Color(0xFFFFB3C8)
-        : const Color(0xFFFB7299);
+    final tokens = context.tokens;
+    // 品牌色随用户强调色与明暗变化；背景恒白，与原生启动图同色，避免切换时闪烁。
+    final Color ink = tokens.colors.splashInk;
     return Scaffold(
-      // 与原生启动背景同色，避免从系统启动屏切过来时闪一下。
-      backgroundColor: Colors.white,
+      backgroundColor: tokens.colors.splashBackground,
       body: Center(
         // 尺寸只算一次：LayoutBuilder 放在动画外面，避免每帧重新布局。
         child: LayoutBuilder(
@@ -61,9 +61,9 @@ class _SplashScreenState extends State<SplashScreen>
                   animation: _controller,
                   builder: (BuildContext context, Widget? child) {
                     // easeInOutCubic：起笔稍慢、中段流畅、收笔回缓。
-                    final double eased = Curves.easeInOutCubic.transform(
-                      _controller.value,
-                    );
+                    final double eased = context
+                        .motionCurve(tokens.motion.easeInOutCubic)
+                        .transform(_controller.value);
                     return CustomPaint(
                       key: const Key('splash-handwriting'),
                       painter: SplashHandwriting.painter(
@@ -106,24 +106,29 @@ class SplashGate extends StatefulWidget {
 
 /// 协调书写动画、停留与资源加载，最后淡出到主界面。
 class _SplashGateState extends State<SplashGate> {
-  /// 手写动画本身的时长；与 [SplashScreen] 的默认值保持一致。
-  static const Duration _writeDuration = Duration(milliseconds: 1600);
-
-  /// 写完后停留，让用户看清完整的字。
-  static const Duration _holdDuration = Duration(milliseconds: 400);
-
   /// 资源加载的最长等待；插件 Future 卡住时也要放行，避免永久停留启动页。
-  static const Duration _warmUpTimeout = Duration(seconds: 8);
+  static const Duration _warmUpTimeout = Duration(
+    seconds: 8, // token-allow: 逻辑超时，启动预热最长等待 8 秒
+  );
 
   bool _ready = false;
+  bool _started = false;
 
   @override
   void initState() {
     super.initState();
     if (!widget.enabled) {
       _ready = true;
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!widget.enabled || _started) {
       return;
     }
+    _started = true;
     unawaited(_runStartup());
   }
 
@@ -131,7 +136,9 @@ class _SplashGateState extends State<SplashGate> {
   Future<void> _runStartup() async {
     final Future<void> warmUp = _warmUpSafely();
     await Future.wait<void>(<Future<void>>[
-      Future<void>.delayed(_writeDuration + _holdDuration),
+      Future<void>.delayed(
+        context.tokens.motion.splashWrite + context.tokens.motion.splashHold,
+      ),
       warmUp,
     ]);
     if (mounted) {
@@ -152,7 +159,7 @@ class _SplashGateState extends State<SplashGate> {
   @override
   Widget build(BuildContext context) {
     return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 320),
+      duration: context.tokens.motion.splashSwitch,
       child: _ready
           ? widget.child
           : const SplashScreen(key: ValueKey<String>('splash-screen')),

@@ -138,6 +138,18 @@ abstract final class AppMotionRaw {
   /// 可编辑卡片移除散片动画（360ms）：十二片向外散开。
   static const Duration cardBurst = Duration(milliseconds: 360);
 
+  /// 启动页手写动画书写时长（1600ms）：笔画从空白写到完整。
+  static const Duration splashWrite = Duration(milliseconds: 1600);
+
+  /// 启动页写完后的停留时长（400ms）：让用户看清完整的字。
+  static const Duration splashHold = Duration(milliseconds: 400);
+
+  /// 启动页淡出切换到主界面的时长（320ms）。
+  static const Duration splashSwitch = Duration(milliseconds: 320);
+
+  /// 启动页手写缓入缓出曲线：起笔稍慢、中段流畅、收笔回缓。
+  static const Curve easeInOutCubic = Curves.easeInOutCubic;
+
   /// 缓入缓出曲线：用于双色插值的呼吸过渡。
   static const Curve easeInOut = Curves.easeInOut;
 
@@ -596,6 +608,9 @@ class AppSemanticMotion {
   Duration get cardWiggle => AppMotionRaw.cardWiggle;
   Duration get cardShift => AppMotionRaw.cardShift;
   Duration get cardBurst => AppMotionRaw.cardBurst;
+  Duration get splashWrite => AppMotionRaw.splashWrite;
+  Duration get splashHold => AppMotionRaw.splashHold;
+  Duration get splashSwitch => AppMotionRaw.splashSwitch;
   Curve get easeInOut => AppMotionRaw.easeInOut;
   Duration get feedbackAnim => AppMotionRaw.feedbackAnim;
   Duration get chapterFill => AppMotionRaw.chapterFill;
@@ -604,6 +619,7 @@ class AppSemanticMotion {
   Curve get easeIn => AppMotionRaw.easeIn;
   Curve get easeOutCubic => AppMotionRaw.easeOutCubic;
   Curve get easeInCubic => AppMotionRaw.easeInCubic;
+  Curve get easeInOutCubic => AppMotionRaw.easeInOutCubic;
 }
 
 /// 语义玻璃材质：模糊半径、染色与发丝线。
