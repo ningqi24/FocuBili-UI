@@ -256,7 +256,7 @@ profile 批次处理：`favorite_folder_card.dart` 保留 `Card` + `shape: Round
 | --- | ---: | ---: | --- |
 | `lib/features/search` | 22 处 / 3 文件 | 22 / 3 | `search_page.dart`(17)、`search_video_row.dart`(3)、`content_block_actions.dart`(2) |
 | `lib/features/learning` | 25 处 / 3 文件 | 0 / 0 | `learning_list_page.dart`(12)、`learning_folder_appearance.dart`(11)、`learning_add_sheet.dart`(2) → 合并批清零 |
-| `lib/features/splash` | 9 处 / 1 文件 | 9 / 1 | `splash_screen.dart`(9) |
+| `lib/features/splash` | 9 处 / 1 文件 | 0 / 0 | `splash_screen.dart`(9) → splash 批清零 |
 | `lib/features/shell` | 8 处 / 1 文件 | 8 / 1 | `main_shell.dart`(8) |
 | `lib/features/profile` | 6 处 / 1 文件 | 6 / 1 | `double_tap_regions_page.dart`(6) |
 | `lib/features/onboarding` | 1 处 / 1 文件 | 0 / 0 | `first_launch_gate.dart`(1) → 合并批清零 |
@@ -264,14 +264,14 @@ profile 批次处理：`favorite_folder_card.dart` 保留 `Card` + `shape: Round
 | `lib/services` | 110 处 / 36 文件 | 110 / 36 | 热点：`windows_playback_service.dart`(11)、`course_cache_access.dart`(9)、`bilibili_course_service.dart`(8)、`subscription_service.dart`(8)、`resumable_media_download.dart`(7)、`desktop_player_overlay_service.dart`(6)、`image_resource_cache.dart`(6)、`windows_official_login_service.dart`(5) 等 |
 | `lib/models` | 18 处 / 7 文件 | 18 / 7 | 热点：`focus_statistics.dart`(6)、`player_overlay_data.dart`(4) 等 |
 | `lib/app.dart` + `lib/main.dart` | 4 处 / 2 文件 | 4 / 2 | `app.dart`(3)、`main.dart`(1) |
-| **合计** | **204 / 56** | **177 / 51** | notes 批后 → 合并批后；Phase 5 收口目标为 0 |
+| **合计** | **204 / 56** | **146 / 47** | notes 批后 → splash 批后（合并批 177/51 → search 155/48 → splash 146/47）；Phase 5 收口目标为 0 |
 
 ### Phase 3b 收口条件（两线独立验收）
 
-- **线 A（Phase 3b 软指标）**：本清单裸 `MaterialApp` 测试壳清零 = search（4 文件/9 处）+ splash（1 文件/7 处）迁完；合并批后剩余 **5 文件 / 16 处**。
-- **线 B（Phase 5 硬指标）**：`lib/` 设计令牌审计（`check_design_tokens.py`）清零；合并批后剩余 **177 处 / 51 文件**（另行按 Phase 5 批次/规则处理，不在 Phase 3b 内清零）。
+- **线 A（Phase 3b 软指标）——已达成**：本清单裸 `MaterialApp` 测试壳清零 = search（4 文件/9 处）+ splash（1 文件/7 处）迁完；**splash 批后剩余 0 文件 / 0 处**。
+- **线 B（Phase 5 硬指标）**：`lib/` 设计令牌审计（`check_design_tokens.py`）清零；splash 批后剩余 **146 处 / 47 文件**（另行按 Phase 5 批次/规则处理，不在 Phase 3b 内清零）。
 - 两条线分别计数、分别验收；**不得再用一个数去减另一个数**（例如把测试壳剩余 16 当成 lib 减少量）。Phase 3b 完成 = 线 A 清零，不代表线 B 清零。
-- `token-allow` 三方一致（注释 = 审计豁免 = 附录）始终由 precheck + CI `Check token-allow consistency` 强制，合并批后计数为 **47**。
+- `token-allow` 三方一致（注释 = 审计豁免 = 附录）始终由 precheck + CI `Check token-allow consistency` 强制，splash 批后计数为 **52**。
 
 
 ### 后续批次注意事项（search / splash）
@@ -293,6 +293,36 @@ profile 批次处理：`favorite_folder_card.dart` 保留 `Card` + `shape: Round
 - **CI 渲染走查**：新增 `test/search_theme_capture_test.dart`，4 场景共 8 张明/暗截图 —— 搜索结果高亮/匹配文字（候选词前缀高亮）、搜索框聚焦态（2px 主色描边）、空结果状态（无历史）、搜索历史与候选词列表；`workflow_dispatch` 增加 `search_scenarios` 列表。
 - **统一口径核对（search commit 后）**：剩余 **1 文件 / 7 处**（`splash_screen_test.dart`）；全库 `lib/` 审计 **155 处 / 48 文件**，`token-allow` 豁免 **51 处**。
 - **search 走查结果（已完成，commit `00fa79e`）**：4 场景 8 张明/暗截图全部人工复核通过（搜索框聚焦态明暗 2px 主色描边、候选词前缀高亮与历史 chip 明暗、搜索历史与候选词列表明暗、空结果状态明暗）。首轮走查发现并修复 1 个问题：空结果场景断言文案与真实空态不符（提交搜索后进入「已加载结果中暂无符合筛选条件的视频。」分支，而非初始无结果文案）→ 修正 capture 断言。修复后重跑 `workflow_dispatch`（run 53290310189，head `00fa79e`）4/4 成功（Dart analyze / Dart test / Android debug / Windows debug），8 张图复核通过。
+
+### splash 批次（Phase 3b 收口）
+
+- **范围**：测试壳 **1 文件 / 7 处**（`test/splash_screen_test.dart`）；`lib/` **1 文件 / 9 处**（`lib/features/splash/splash_screen.dart`）。全库 `lib/` 审计 **155 处 / 48 文件 → 146 处 / 47 文件**；checklist 测试壳 **1 文件 / 7 处 → 0 文件 / 0 处（Phase 3b 测试壳线收口）**。
+- **`splash_screen.dart` 逐处迁移**：背景 `Colors.white` → `context.tokens.colors.splashBackground`（恒白，**不随明暗/seed 变化**）；笔迹色 `brightness ? Color(0xFFFFB3C8) : Color(0xFFFB7299)`（按 brightness 分支）→ `context.tokens.colors.splashInk`（随用户强调色与明暗变化，与 Phase 2 主题恢复一致）；曲线 `Curves.easeInOutCubic` → `context.motionCurve(tokens.motion.easeInOutCubic)`（减弱动态退化为线性）；时长 token 化：`motion.splashWrite(1600ms)` / `splashHold(400ms)` / `splashSwitch(320ms)`，动画控制器时长改在 `didChangeDependencies` 读 token；预热超时 8 秒进 `token-allow`（`splash_screen.dart:111`）。迁移后 `splash_screen.dart` 零 `Colors.` / 零 `AppPalette.` 直接引用。
+- **测试壳**：`splash_screen_test.dart` 7 处裸 `MaterialApp` 全换 `appTestApp`（深色用例改 `themeMode: ThemeMode.dark`）；**新增 2 条 `initialTheme` 非系统主题用例**：① 系统浅色 + 用户选深色 → 首帧 `Theme.brightness == dark`、`splashBackground == AppPalette.white`（Scaffold 背景白）、笔迹色 == `splashInk`；② 系统深色 + 用户选浅色 → 首帧 `brightness == light`、背景仍白、笔迹色 == `splashInk`。把 Phase 2 首帧恢复与恒白约束绑定验证。
+- **原生启动屏配置检查（两端均白底，无需改代码）**：
+  - Android：`values/colors.xml` 与 `values-night/colors.xml` 的 `splash_background` 均为 `#FFFFFF`；`values/styles.xml` 与 `values-night/styles.xml` 的 `LaunchTheme.windowBackground` 均指向 `@drawable/launch_background`（`splash_background` 白底 + `drawable-nodpi/splash_background.png`，图四角纯白 255/255/255）；`values-v31` 与 `values-night-v31` 的 `windowSplashScreenBackground` 均为 `@color/splash_background`，图标为透明 1dp 占位。`values-night` 的 `LaunchTheme` parent 为 `Theme.Black.NoTitleBar` 但 `windowBackground` 已覆盖为白色 drawable，不影响底色。
+  - iOS：`LaunchScreen.storyboard` 的 `backgroundColor` 为 `white="1"`（纯白，固定白底，无 dark appearance 变体）；`LaunchSplash` 图四角纯白。无深色 launch 变体。
+  - Linux 桌面 runner `my_application.cc:147` 的 FlView 背景为 `#000000`（仅桌面窗口首帧前，属既有桌面行为，非移动冷启动闪烁；记录为 Phase 5 可选清理项）。
+- **冷启动时序走查（真机/模拟器）**：见下方「splash 冷启动走查」条目。
+- **`token-allow`**：本批新增 **1 处**（**51 → 52**，三方一致）：`splash_screen.dart:111` 启动预热 8 秒逻辑超时。
+- **玻璃**：本批不涉及弹窗，`dialogTheme` 未改仍不透明。
+- **CI 渲染走查**：新增 `test/splash_theme_capture_test.dart`，2 场景共 4 张截图 —— 启动页明暗 2（`splash-light/dark`）、冷启动首帧主题恢复 2（`splash-cold-systemlight-userdark` / `splash-cold-systemdark-userlight`）；`workflow_dispatch` 增加 `splash_scenarios` 列表。
+- **统一口径核对（splash commit 后）**：测试壳 **0 文件 / 0 处**（Phase 3b 收口）；全库 `lib/` 审计 **146 处 / 47 文件**，`token-allow` 豁免 **52 处**。
+
+### splash 冷启动走查（真机/模拟器）
+
+**状态：⏳ 待人工在真机/模拟器执行（本机环境无法完成——无 Flutter SDK，无 Android 模拟器/emulator，adb 为 x86 二进制无法在 aarch64 运行，手机操控开关处于关闭状态），不冒充已走查。**
+
+已完成的替代证据（CI 可测部分）：
+- `test/splash_screen_test.dart` 新增 2 条 `initialTheme` 用例（系统浅色+用户选深色 / 系统深色+用户选浅色）：首帧 `Theme.brightness` 跟随用户选择、`splashBackground == AppPalette.white`、Scaffold 背景恒白、笔迹色 == `splashInk`。
+- `test/splash_theme_capture_test.dart` 的 `冷启动首帧主题恢复截图` 场景（`splash-cold-systemlight-userdark` / `splash-cold-systemdark-userlight`）：通过 `appTestApp(themeMode: ThemeMode.system, initialTheme: AppThemeBootstrap(...))` 模拟系统亮度与用户选择，验证首帧 Theme 与笔迹色。
+- 原生启动屏配置静态核对（见上条：Android/iOS 两端均恒白）。
+
+**真机/模拟器走查清单（需人工执行后把结论回填本条）**：
+1. **系统浅色 + 用户选深色，冷启动**：手机系统设为浅色，App 内 设置 → 外观 选「深色」；杀进程冷启动。观察：原生启动屏白底 → Flutter 首帧白底（`splashBackground` 恒白）→ 手写笔迹为深色强调色（`splashInk`）→ 进入首页为深色，**无「白→暗」闪一下**。
+2. **系统深色 + 用户选浅色，冷启动**：手机系统设为深色，App 内选「浅色」；杀进程冷启动。观察：原生白屏 → Flutter 首帧白底 → 笔迹为浅色强调色 → 首页浅色，**无「白→暗」或「暗→白」闪烁**。
+3. 可选：系统深色 + 用户选「跟随系统」冷启动（应白屏→深色首页，笔迹深色强调色）。
+4. 记录方式：手机屏幕录制或逐帧截图，写入本条并注明设备型号/系统版本/日期。
 
 ### splash 批固定约束（不可违反）
 
