@@ -8,6 +8,8 @@ import 'package:focubili/features/search/search_page.dart';
 import 'package:focubili/models/video_preview.dart';
 import 'package:focubili/services/bilibili_service.dart';
 
+import 'support/app_test_harness.dart';
+
 /// 创建一个固定的关键词搜索结果，减少各个搜索组件测试中的重复数据。
 VideoSearchResult _searchResult({
   required String bvid,
@@ -149,7 +151,7 @@ void main() {
       failingBvids: <String>{failureBvid},
     );
 
-    await tester.pumpWidget(MaterialApp(home: SearchPage(service: service)));
+    await tester.pumpWidget(appTestApp(home: SearchPage(service: service)));
     await _submitKeywordSearch(tester, '测试关键词');
     await tester.pumpAndSettle();
 
@@ -203,7 +205,7 @@ void main() {
       pendingLookups: pendingLookups,
     );
 
-    await tester.pumpWidget(MaterialApp(home: SearchPage(service: service)));
+    await tester.pumpWidget(appTestApp(home: SearchPage(service: service)));
     await _submitKeywordSearch(tester, '并发测试');
     await tester.pump();
 

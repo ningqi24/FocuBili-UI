@@ -8,6 +8,8 @@ import 'package:focubili/models/video_preview.dart';
 import 'package:focubili/services/bilibili_service.dart';
 import 'package:focubili/services/search_content_filter_service.dart';
 
+import 'support/app_test_harness.dart';
+
 /// Generates metadata-rich results without depending on a live search endpoint.
 VideoSearchResult result(
   String title, {
@@ -104,7 +106,7 @@ void main() {
     'empty and filtered pages auto-load until the viewport has results or ends',
     (tester) async {
       final service = FilterPages();
-      await tester.pumpWidget(MaterialApp(home: SearchPage(service: service)));
+      await tester.pumpWidget(appTestApp(home: SearchPage(service: service)));
       await tester.pumpAndSettle();
       await tester.enterText(find.byKey(const Key('search-input-field')), '编程');
       await tester.testTextInput.receiveAction(TextInputAction.search);
@@ -120,7 +122,7 @@ void main() {
     'automatic pagination stops on failure and exposes an explicit retry',
     (tester) async {
       final service = FilterPages()..failOnce = true;
-      await tester.pumpWidget(MaterialApp(home: SearchPage(service: service)));
+      await tester.pumpWidget(appTestApp(home: SearchPage(service: service)));
       await tester.pumpAndSettle();
       await tester.enterText(find.byKey(const Key('search-input-field')), '编程');
       await tester.testTextInput.receiveAction(TextInputAction.search);
@@ -137,7 +139,7 @@ void main() {
     'search sheet saves exact custom number and cancel does not change saved filters',
     (tester) async {
       await tester.pumpWidget(
-        MaterialApp(home: SearchPage(service: FilterPages())),
+        appTestApp(home: SearchPage(service: FilterPages())),
       );
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('筛选'));
@@ -188,7 +190,7 @@ void main() {
     addTearDown(tester.view.resetViewPadding);
     addTearDown(tester.view.resetViewInsets);
     await tester.pumpWidget(
-      MaterialApp(home: SearchPage(service: FilterPages())),
+      appTestApp(home: SearchPage(service: FilterPages())),
     );
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('筛选'));
@@ -233,7 +235,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(
-      MaterialApp(home: SearchPage(service: FilterPages())),
+      appTestApp(home: SearchPage(service: FilterPages())),
     );
     await tester.pumpAndSettle();
     final strip = find

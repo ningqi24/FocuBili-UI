@@ -8,6 +8,8 @@ import 'package:focubili/models/video_preview.dart';
 import 'package:focubili/services/bilibili_service.dart';
 import 'package:focubili/services/learning_list_service.dart';
 
+import 'support/app_test_harness.dart';
+
 /// 为搜索页布局测试提供可记录请求的固定视频服务，避免测试访问真实网络。
 class _SearchPageTestService implements BilibiliService {
   /// 创建带固定候选词、搜索结果和视频详情的本地服务替身。
@@ -110,7 +112,7 @@ Future<void> _pumpSearchPage(
   await tester.binding.setSurfaceSize(surfaceSize);
   addTearDown(() => tester.binding.setSurfaceSize(null));
   await tester.pumpWidget(
-    MaterialApp(
+    appTestApp(
       builder: (context, child) => MediaQuery(
         data: MediaQuery.of(
           context,

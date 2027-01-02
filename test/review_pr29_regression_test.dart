@@ -5,6 +5,8 @@ import 'package:focubili/features/search/search_page.dart';
 import 'package:focubili/models/video_preview.dart';
 import 'package:focubili/services/bilibili_service.dart';
 
+import 'support/app_test_harness.dart';
+
 /// Returns two pages so filtering the first must not hide the second.
 class ReviewSearchService implements BilibiliService {
   final List<int> requestedPages = <int>[];
@@ -60,7 +62,7 @@ void main() {
             '{"learningOnly":true,"minimumPlayCount":${enabled ? 500000 : 0}}',
       });
       final service = ReviewSearchService();
-      await tester.pumpWidget(MaterialApp(home: SearchPage(service: service)));
+      await tester.pumpWidget(appTestApp(home: SearchPage(service: service)));
       await tester.pumpAndSettle();
       await tester.enterText(
         find.byKey(const Key('search-input-field')),

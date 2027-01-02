@@ -147,6 +147,11 @@ jobs:
             echo "=== running learning scenario: $s ==="
             timeout 90s flutter test --no-pub --dart-define=BETA3_CAPTURE_DIR=captures/profile-theme --plain-name "$s" test/learning_theme_capture_test.dart || rc=1
           done
+          search_scenarios=('搜索框聚焦态' '搜索结果与候选词高亮' '搜索历史与候选词列表' '搜索空结果空状态')
+          for s in "${search_scenarios[@]}"; do
+            echo "=== running search scenario: $s ==="
+            timeout 90s flutter test --no-pub --dart-define=BETA3_CAPTURE_DIR=captures/profile-theme --plain-name "$s" test/search_theme_capture_test.dart || rc=1
+          done
           ls -la captures/profile-theme || true
           exit $rc
 
