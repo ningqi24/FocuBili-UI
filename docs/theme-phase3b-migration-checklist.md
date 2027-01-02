@@ -8,7 +8,7 @@
 - 统计 `(?<![A-Za-z0-9_])MaterialApp\s*\(` 的**全部剩余出现次数**，不因文件已引用 `appTestApp` 就整文件跳过（同一文件内混合使用的裸壳也计入）。
 - **统一基线（`684a341` 重算）：93 个文件 / 321 处。** 此前旧口径为 88 文件 / 188 处（只统计整文件未引用 `appTestApp` 的裸壳，且排除 `widget_test` 与 `splash_screen_test`），已废止：188 + `widget_test` 112 + `splash_screen_test` 7 + 混合文件 `tablet_layout_test` 6 + `focus_dashboard_test` 3 + `learning_list_page_test` 5 = 321。此前批次记录里的旧数字只作历史留档；**现行一律以统一口径（93/321）为准**，各批次后的统一口径剩余数见「迁移状态 › 统一口径核对」。
 - **两套独立口径，禁止互相加减**：本清单的裸 `MaterialApp` 测试壳统计是 **Phase 3b 收口软指标**（清零即 Phase 3b 完成）；`python3 tool/check_design_tokens.py`（Phase 5 接 `--strict`/`--check` 强制门禁）统计的 `lib/` 设计令牌审计是 **Phase 5 硬指标**。两者分别计数，不可用一个数去减另一个。
-- **Phase 3b 收口条件**：测试壳线 = checklist 剩余裸 `MaterialApp` 清零（当前 search 4 文件/9 处 + splash 1 文件/7 处，合并批后共 5 文件/16 处）；`lib/` 审计线 = 交给 Phase 5 收口（`check_design_tokens.py --strict` 清零）。两条线独立验收；不要求 Phase 3b 清零 lib 审计，也不允许用 lib 数字相减推算 checklist 剩余。
+- **Phase 3b 收口条件**：测试壳线 = checklist 剩余裸 `MaterialApp` 清零（合并批后 5 文件/16 处，search 批后剩 splash 1 文件/7 处）；`lib/` 审计线 = 交给 Phase 5 收口（`check_design_tokens.py --strict` 清零；search 批后 155 处/48 文件）。两条线独立验收；不要求 Phase 3b 清零 lib 审计，也不允许用 lib 数字相减推算 checklist 剩余。
 - 用法：`appTestApp(home: ...)`，来自 `test/support/app_test_harness.dart`；带 `textScaler` / 字体 `builder` 的用例用 `builder:` 参数接原 lambda，`ThemeData(fontFamily: ...)` 改为在 `builder` 里 `Theme.of(context).copyWith(textTheme: ...apply(...))`。
 
 ## 按 feature 分组（统一基线 93 文件 · 321 处；当前剩余见文末）
@@ -117,23 +117,23 @@
 
 ### search — 4 文件 / 9 处
 
-- [ ] `test/review_pr29_regression_test.dart` (1)
-- [ ] `test/search_content_filter_test.dart` (5)
-- [ ] `test/search_multi_part_fallback_test.dart` (2)
-- [ ] `test/search_page_layout_test.dart` (1)
+- [x] `test/review_pr29_regression_test.dart` (1)
+- [x] `test/search_content_filter_test.dart` (5)
+- [x] `test/search_multi_part_fallback_test.dart` (2)
+- [x] `test/search_page_layout_test.dart` (1)
 
 ### onboarding — 2 文件 / 3 处
 
-- [ ] `test/first_launch_gate_test.dart` (1)
+- [x] `test/first_launch_gate_test.dart` (1)
 - [x] `test/tablet_layout_preferences_test.dart` (2)
 
 ### classroom — 1 文件 / 2 处
 
-- [ ] `test/course_page_test.dart` (2)
+- [x] `test/course_page_test.dart` (2)
 
 ### learning — 1 文件 / 2 处
 
-- [ ] `test/learning_add_sheet_test.dart` (2)
+- [x] `test/learning_add_sheet_test.dart` (2)
 
 ### subscriptions 批次（subscriptions commit）
 
@@ -281,12 +281,36 @@ profile 批次处理：`favorite_folder_card.dart` 保留 `Card` + `shape: Round
   1. **冷启动首帧无主题闪烁**：验证 Phase 2 `AppThemeBootstrap` 预读恢复路径（用户选择深色 → 冷启动首帧即为深色，不先闪浅色再切）；
   2. **启动页笔迹/品牌色在明暗 + 用户选择非系统主题下正确**：当前 `splash_screen.dart` 用 `Theme.of(context).brightness == Brightness.dark` 分支选 `Color(0xFFFFB3C8)`/`Color(0xFFFB7299)`，且背景硬编码 `Colors.white`；迁移时改语义 token/域调色板，并验证「系统浅色 + 用户选深色」「系统深色 + 用户选浅色」两种组合下启动页颜色跟随用户主题而非系统亮度。
 
-### `token-allow` 附录（当前累计 47 处，全部为逻辑定时/超时/业务约束/系统回调）
+### search 批次（search commit）
+
+- **范围（测试壳 + lib 一并迁移）**：
+  - checklist 测试壳 **4 文件 / 9 处**：`review_pr29_regression_test.dart`(1)、`search_content_filter_test.dart`(5)、`search_multi_part_fallback_test.dart`(2)、`search_page_layout_test.dart`(1)。search 批后 checklist 剩余 **1 文件 / 7 处**（仅 splash）。
+  - `lib/` 业务代码 **3 文件 / 22 处**：`search_page.dart`(17)、`search_video_row.dart`(3)、`content_block_actions.dart`(2)。全库 `lib/` 审计 **177 处 / 51 文件 → 155 处 / 48 文件**。
+- **域色预判**：**不新建 `palettes/search.dart`**。三个文件无「搜索专属、不随明暗、不被其他层复用」的固定美术稿色：候选词/用户认证高亮走 `colors.primary`，等级角标走 `colors.primaryContainer`，历史 chip 走 `surfaceContainerHighest`，封面角标/占位图标复用既有 **`AppMediaPalette`**（`badgeSoft`/`onMedia`/`loadingScrim`，与收藏/历史/播放器同口径），其余圆角/时长走 `context.tokens`。
+- **玻璃**：确认型弹窗 2 处改 `showAppGlassDialog` + `AppGlassAlertDialog`（清空搜索历史确认、取消加入学习清单确认）；筛选面板、用户搜索类型底部面板保留不透明（选择型）；`dialogTheme` 未改，搜索结果列表项零玻璃（截图断言 `BackdropFilter` 为 0）。
+- **`token-allow`**：本批新增 **4 处**（**47 → 51**，三方一致）：`search_page.dart:281` 候选词输入防抖 350ms、`:1385/:1392/:1398` 发布日期相对时间 1 小时/1 天/7 天换算；均为逻辑时长。搜索错误提示 3 秒改走 `context.tokens.motion.snackBar`、屏蔽反馈 4 秒/8 秒改走 `context.tokens.motion.snackBarNotice`（无障碍 ×2）。
+- **涟漪排查**：引用 `SearchPage`/`SearchVideoRow` 的其他测试（`app_text_scale_test`、`tablet_layout_test`、`user_search_test`、`widget_test`）均已使用 `appTestApp`；`widget_test.dart` 未新增裸壳。CI `Dart test` 跑全量回归。
+- **CI 渲染走查**：新增 `test/search_theme_capture_test.dart`，4 场景共 8 张明/暗截图 —— 搜索结果高亮/匹配文字（候选词前缀高亮）、搜索框聚焦态（2px 主色描边）、空结果状态（无历史）、搜索历史与候选词列表；`workflow_dispatch` 增加 `search_scenarios` 列表。
+- **统一口径核对（search commit 后）**：剩余 **1 文件 / 7 处**（`splash_screen_test.dart`）；全库 `lib/` 审计 **155 处 / 48 文件**，`token-allow` 豁免 **51 处**。
+
+### splash 批固定约束（不可违反）
+
+- **`splashBackground` 恒白**：原生启动屏恒白，`context.tokens.colors.splashBackground` 在明/暗语义映射中都是 `AppPalette.white`。**禁止**改成 `surfaceCanvas` 或按 `Theme.of(context).brightness` 分支变暗色，否则冷启动出现「原生白屏 → 应用黑屏」闪烁。迁移 `splash_screen.dart` 的 `Colors.white` 背景时直接用 `context.tokens.colors.splashBackground`。
+- **`splashInk` 可随强调色变**，但背景必须恒白。
+- splash 批走查仍保留两条 Phase 2 复核项：① 冷启动首帧无主题闪烁（`AppThemeBootstrap` 预读恢复）；② 系统明暗与用户非系统主题组合下启动页笔迹/品牌色正确。
+
+### Phase 5 预盘点：`lib/services`（110 处 / 36 文件，search 批后仍为最大块）
+
+- **建议时间点**：splash 批完成后（Phase 3b 收口）、Phase 4 开工前，对 `lib/services` 做一次逐文件盘点，结果决定 Phase 5 工期。
+- **分类口径**：① 真美学值（硬编码颜色/圆角/字号/曲线等，需迁 `context.tokens` 或 `palettes/`）；② 逻辑时长（requestTimeout、缓存 TTL、轮询周期等，标 `token-allow` 或明确豁免规则，不必改成 motion token）；③ 可删的冗余硬编码（重复/无效字面量）。
+- **注意**：`check_design_tokens.py` 的 `literal_duration` 规则会把逻辑超时也计入，当前 155 处中 duration 占比最高，盘点时优先区分逻辑时长与视觉动效，避免误改。
+
+### `token-allow` 附录（当前累计 51 处，全部为逻辑定时/超时/业务约束/系统回调）
 
 subscriptions 批：24 处（含历史页 100ms 纯调度时钟偏移，注释已明确无视觉动画）。
 
 > 检索方式：**以第 2 列「上下文摘要 + token-allow 理由」为主要查找依据，第 1 列行号为辅助定位**；行号漂移时按摘要搜索即可。
-> 一致性校验：每次提交前 `python3 tool/precheck.py` 已自动调用 `tool/check_token_allow.py`，强制核对「行内 `token-allow` 注释行数 = `check_design_tokens.py` 豁免处数 = 附录表格行数」且三者逐行行号一致、摘要非空。focus 批新增 17 处，全部为逻辑时长/业务约束/缓存 TTL，无视觉停留或动效曲线（礼花曲线走 `context.motionCurve`、纸屑圆角走 `AppFocusPalette.confettiPieceRadius`，均未进 allow）。common 批新增 2 处（自动滚动 16ms 轮询节拍、lookupVideo 30s 超时），共 43 处；合并批新增 4 处（学习清单 7 天统计窗口、批量读取详情 30s 超时 ×2、协议倒计时 1s 周期），共 **47 处**；当前注释行数与审计豁免命中数一致。CI 的 `Dart analyze` job 与本地 `precheck.py` 均运行 `tool/check_token_allow.py`，失败时按源码新行号同步附录或删除已迁移项（见合并批条目）。
+> 一致性校验：每次提交前 `python3 tool/precheck.py` 已自动调用 `tool/check_token_allow.py`，强制核对「行内 `token-allow` 注释行数 = `check_design_tokens.py` 豁免处数 = 附录表格行数」且三者逐行行号一致、摘要非空。focus 批新增 17 处，全部为逻辑时长/业务约束/缓存 TTL，无视觉停留或动效曲线（礼花曲线走 `context.motionCurve`、纸屑圆角走 `AppFocusPalette.confettiPieceRadius`，均未进 allow）。common 批新增 2 处（自动滚动 16ms 轮询节拍、lookupVideo 30s 超时），共 43 处；合并批新增 4 处（学习清单 7 天统计窗口、批量读取详情 30s 超时 ×2、协议倒计时 1s 周期），共 47 处；search 批新增 4 处（候选词输入防抖 350ms、发布日期相对时间 1 小时/1 天/7 天换算），共 **51 处**；当前注释行数与审计豁免命中数一致。CI 的 `Dart analyze` job 与本地 `precheck.py` 均运行 `tool/check_token_allow.py`，失败时按源码新行号同步附录或删除已迁移项（见合并批条目）。
 
 | 位置 | 上下文摘要 | 理由 |
 | --- | --- | --- |
@@ -337,6 +361,10 @@ subscriptions 批：24 处（含历史页 100ms 纯调度时钟偏移，注释�
 | `lib/features/learning/learning_add_sheet.dart:189` | `const Duration(seconds: 30), // token-allow: 逻辑时长，单条视频详情读取超时` | 逻辑时长，单条视频详情读取超时 |
 | `lib/features/learning/learning_add_sheet.dart:461` | `const Duration(seconds: 30), // token-allow: 逻辑时长，合集视频列表读取超时` | 逻辑时长，合集视频列表读取超时 |
 | `lib/features/onboarding/first_launch_gate.dart:91` | `const Duration(seconds: 1), // token-allow: 逻辑时长，协议阅读倒计时每秒刷新` | 逻辑时长，协议阅读倒计时每秒刷新 |
+| `lib/features/search/search_page.dart:281` | `const Duration(milliseconds: 350), // token-allow: 逻辑时长，候选词输入防抖` | 逻辑时长，候选词输入防抖 |
+| `lib/features/search/search_page.dart:1385` | `const Duration(hours: 1) // token-allow: 逻辑时长，发布日期相对时间换算` | 逻辑时长，发布日期相对时间换算 |
+| `lib/features/search/search_page.dart:1392` | `const Duration(days: 1) // token-allow: 逻辑时长，发布日期相对时间换算` | 逻辑时长，发布日期相对时间换算 |
+| `lib/features/search/search_page.dart:1398` | `const Duration(days: 7) // token-allow: 逻辑时长，发布日期相对时间换算` | 逻辑时长，发布日期相对时间换算 |
 
 ## 技术债 / 已知问题
 
