@@ -324,6 +324,8 @@ profile 批次处理：`favorite_folder_card.dart` 保留 `Card` + `shape: Round
 3. 可选：系统深色 + 用户选「跟随系统」冷启动（应白屏→深色首页，笔迹深色强调色）。
 4. 记录方式：手机屏幕录制或逐帧截图，写入本条并注明设备型号/系统版本/日期。
 
+- **splash 走查结果（CI 渲染部分已完成，commit `d081a32`）**：`test/splash_theme_capture_test.dart` 2 场景 4 张截图人工复核通过 —— `splash-light`（浅色强调笔迹粉色 #FB7299 / 白底）、`splash-dark`（深色强调笔迹浅粉 / 白底）、`splash-cold-systemlight-userdark`（系统浅色+用户选深色 → 首帧深色主题、白底、深色 splashInk）、`splash-cold-systemdark-userlight`（系统深色+用户选浅色 → 首帧浅色主题、白底、浅色 splashInk）；4 张图背景均纯白（恒白约束生效）。修复后重跑 `workflow_dispatch`（run 53300235440，head `d081a32`）4/4 成功（Dart analyze / Dart test / Android debug / Windows debug）。**真机/模拟器时序走查仍待人工执行（见上条）**。
+
 ### splash 批固定约束（不可违反）
 
 - **`splashBackground` 恒白**：原生启动屏恒白，`context.tokens.colors.splashBackground` 在明/暗语义映射中都是 `AppPalette.white`。**禁止**改成 `surfaceCanvas` 或按 `Theme.of(context).brightness` 分支变暗色，否则冷启动出现「原生白屏 → 应用黑屏」闪烁。迁移 `splash_screen.dart` 的 `Colors.white` 背景时直接用 `context.tokens.colors.splashBackground`。
